@@ -172,7 +172,28 @@ describe('CreatorDirectory', () => {
     )
     expect(container.querySelectorAll('.creator-monthly-card')).toHaveLength(2)
     expect(container.querySelectorAll('.creator-world')).toHaveLength(2)
-    expect(screen.getAllByText('비공개')).toHaveLength(2)
+    // 팔로워 수를 숨긴 작가는 그 칸을 아예 두지 않는다.
+    expect(screen.queryByText('팔로워')).toBeNull()
+  })
+
+  it('opens a long list twelve creators at a time', () => {
+    const { container } = render(
+      <CreatorDirectory
+        initialCreators={Array.from({ length: 15 }).flatMap((_, index) =>
+          creators.map((creator) => ({
+            ...creator,
+            handle: `${creator.handle}-${String(index)}`,
+          })),
+        )}
+      />,
+    )
+    const rows = () => container.querySelectorAll('.creator-world').length
+    expect(rows()).toBe(12)
+    fireEvent.click(screen.getByRole('button', { name: '작가 더 보기' }))
+    expect(rows()).toBe(24)
+    fireEvent.click(screen.getByRole('button', { name: '작가 더 보기' }))
+    expect(rows()).toBe(30)
+    expect(screen.queryByRole('button', { name: '작가 더 보기' })).toBeNull()
   })
 
   it('shows exactly five distinct best creators in the selected order', () => {

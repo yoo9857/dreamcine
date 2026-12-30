@@ -27,6 +27,7 @@ import {
   type CreatorDirectoryItem,
 } from '@/src/services/user/get-featured-creators'
 
+import '@/src/components/creator/creator-fonts.css'
 import '@/src/styles/creators-gallery.css'
 
 const developmentPreviewUser = {

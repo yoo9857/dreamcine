@@ -2,24 +2,31 @@
 
 import type { EpisodeResponse, WorkType } from '@aidream/core'
 import { Button, Input, Textarea } from '@aidream/ui'
-import { Save, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import React, { useState, type ReactNode, type SyntheticEvent } from 'react'
 
 import type { StudioAssetOption } from '@/src/services/studio/get-studio-dashboard'
 
-import { AiDisclosureField } from './AiDisclosureField'
+import { EpisodeCoverField } from './EpisodeCoverField'
+import { ReplaceVideoField } from './ReplaceVideoField'
+import { ToolsField } from './ToolsField'
+import styles from './works.module.css'
 
 export function EditEpisodeForm({
   availableAssets,
   episode,
   onClose,
+  onSwapping,
+  swapping = false,
   seasonNumber = 1,
   workType = 'SERIES',
 }: {
   readonly availableAssets: readonly StudioAssetOption[]
   readonly episode: EpisodeResponse
   readonly onClose: () => void
+  /** 새 영상을 올리는 동안은 폼을 닫지 않는다. 닫으면 전송이 끊긴다. */
+  readonly swapping?: boolean
+  readonly onSwapping?: (swapping: boolean) => void
   readonly seasonNumber?: number
   readonly workType?: WorkType
 }): ReactNode {
@@ -27,18 +34,20 @@ export function EditEpisodeForm({
   const [aiDisclosure, setAiDisclosure] = useState(episode.aiDisclosure ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
   const episodic = workType === 'SERIES'
 
   async function submit(event: SyntheticEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
     if (aiDisclosure.trim() === '') {
-      setError('AI 제작 표기를 입력해 주세요.')
+      setError('사용한 AI 도구를 골라주세요.')
       return
     }
     const data = new FormData(event.currentTarget)
     const description = data.get('description')
     const assetId = data.get('assetId')
     setBusy(true)
+    setSaved(false)
     setError('')
     const response = await fetch(`/api/episodes/${episode.id}`, {
       method: 'PATCH',
@@ -58,9 +67,24 @@ export function EditEpisodeForm({
     })
     setBusy(false)
     if (!response.ok) {
-      setError(
-        '에피소드 정보를 저장하지 못했습니다. 입력 내용을 확인해 주세요.',
-      )
+      setError('저장하지 못했어요. 쓴 내용을 확인해 주세요.')
+      return
+    }
+    if (swapping) setSaved(true)
+    else onClose()
+    router.refresh()
+  }
+
+  async function remove(): Promise<void> {
+    if (!window.confirm(`“${episode.title}” 을 삭제할까요?`)) return
+    setBusy(true)
+    setError('')
+    const response = await fetch(`/api/episodes/${episode.id}`, {
+      method: 'DELETE',
+    }).catch(() => null)
+    setBusy(false)
+    if (response?.ok !== true) {
+      setError('삭제하지 못했어요. 잠시 후 다시 해주세요.')
       return
     }
     onClose()
@@ -69,10 +93,26 @@ export function EditEpisodeForm({
 
   return (
     <form
-      className="studio-episode-editor"
+      className={styles.form}
+      data-wide="true"
       onSubmit={(event) => void submit(event)}
     >
-      <div className="studio-episode-edit-grid">
+      <Input
+        label="제목"
+        name="title"
+        defaultValue={episode.title}
+        required
+        maxLength={160}
+      />
+      <Textarea
+        label="내용"
+        name="description"
+        rows={3}
+        defaultValue={episode.description ?? ''}
+        maxLength={2000}
+      />
+      <ToolsField value={aiDisclosure} onChange={setAiDisclosure} />
+      <div className={styles.fields}>
         {episodic ? (
           <Input
             label="시즌"
@@ -86,22 +126,15 @@ export function EditEpisodeForm({
           <input type="hidden" name="seasonNumber" value="1" />
         )}
         <Input
-          label={episodic ? '회차' : '영상 순서'}
+          label={episodic ? '회차' : '순서'}
           name="number"
           type="number"
           min={1}
           defaultValue={episode.number}
           required
         />
-        <Input
-          label={episodic ? '회차 제목' : '영상 제목'}
-          name="title"
-          defaultValue={episode.title}
-          required
-          maxLength={160}
-        />
-        <label className="studio-field-label">
-          관람 등급
+        <label>
+          <span>관람 등급</span>
           <select name="ageRating" defaultValue={episode.ageRating}>
             <option value="ALL">전체 관람가</option>
             <option value="A12">12세 이상</option>
@@ -109,49 +142,40 @@ export function EditEpisodeForm({
             <option value="A19">19세 이상</option>
           </select>
         </label>
-        <Textarea
-          label="설명"
-          name="description"
-          defaultValue={episode.description ?? ''}
-          maxLength={2000}
-        />
-        <label className="studio-field-label">
-          <span>연결 영상</span>
-          <select
-            name="assetId"
-            defaultValue={episode.assetId ?? ''}
-            disabled={episode.assetId === null && availableAssets.length === 0}
-          >
-            {episode.assetId === null ? (
-              <option value="">연결된 영상 없음</option>
-            ) : (
-              <option value={episode.assetId}>현재 연결 영상 유지</option>
-            )}
-            {availableAssets.map((asset) => (
-              <option key={asset.id} value={asset.id}>
-                {asset.fileName}
-              </option>
-            ))}
-          </select>
-          <small>사용 가능한 영상으로 교체할 수 있습니다.</small>
-        </label>
-        <AiDisclosureField
-          value={aiDisclosure}
-          onChange={setAiDisclosure}
-          {...(error === '' ? {} : { error })}
-        />
       </div>
-      <div className="studio-episode-edit-actions">
+      {episode.assetId === null ? null : (
+        <EpisodeCoverField episodeId={episode.id} workType={workType} />
+      )}
+      <ReplaceVideoField
+        episodeId={episode.id}
+        assetId={episode.assetId}
+        availableAssets={availableAssets}
+        {...(onSwapping === undefined ? {} : { onBusy: onSwapping })}
+      />
+      <div className={styles.formEnd}>
+        <button
+          type="button"
+          className={styles.remove}
+          disabled={busy || swapping}
+          onClick={() => void remove()}
+        >
+          삭제하기
+        </button>
+        {error === '' ? (
+          <p role="status">{saved ? '저장했어요' : ''}</p>
+        ) : (
+          <p role="alert">{error}</p>
+        )}
         <Button
           type="button"
           variant="secondary"
-          disabled={busy}
+          disabled={busy || swapping}
           onClick={onClose}
         >
-          <X aria-hidden="true" /> 취소
+          취소
         </Button>
         <Button type="submit" disabled={busy}>
-          <Save aria-hidden="true" /> {busy ? '저장 중…' : '변경사항 저장'}
+          {busy ? '저장하는 중' : '저장하기'}
         </Button>
       </div>
     </form>

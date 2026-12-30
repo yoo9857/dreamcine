@@ -340,6 +340,14 @@ export {
   type UpdateEpisodeInput,
 } from './schemas/episode.schema.js'
 export {
+  ReleaseTargetSchema,
+  ReleaseVideoResultSchema,
+  ReleaseVideoSchema,
+  type ReleaseTarget,
+  type ReleaseVideoInput,
+  type ReleaseVideoResult,
+} from './schemas/release.schema.js'
+export {
   checkEpisodeTransition,
   type TransitionActor,
   type TransitionContext,

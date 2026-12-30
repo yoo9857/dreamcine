@@ -1,14 +1,13 @@
 import type { EpisodeResponse } from '@aidream/core'
-import { Eye, Film } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { EpisodeCreateWorkspace } from '@/src/components/studio/EpisodeCreateWorkspace'
-import { EpisodeTable } from '@/src/components/studio/EpisodeTable'
-import { SeriesPosterUploader } from '@/src/components/studio/SeriesPosterUploader'
+import { EpisodeList } from '@/src/components/studio/EpisodeList'
 import { StudioShell } from '@/src/components/studio/StudioShell'
 import { WorkCreateFlow } from '@/src/components/studio/WorkCreateFlow'
+import styles from '@/src/components/studio/works.module.css'
 
 // 스타일은 스튜디오 라우트에서만 받는다. 예전에는 루트 레이아웃이 들고 있어
 // 스튜디오를 열지 않는 방문자도 3,257줄을 내려받았다. `(admin)` 이 이미
@@ -113,6 +112,7 @@ export default async function StudioPreviewPage({
           seasonTitle: null,
           thumbKey: null,
           thumbUrl: '/brand/works/red-horizon.png',
+          assetStatus: 'READY' as const,
           durationSec: 125,
           viewCount: '0',
           impressionCount: '0',
@@ -130,58 +130,34 @@ export default async function StudioPreviewPage({
 
   return (
     <StudioShell displayName="Administrator" handle="admin">
-      <main className="studio-series-page">
-        <header className="studio-series-header">
-          <SeriesPosterUploader seriesId="preview_series" workType="SERIES" />
-          <div>
-            <span>WORK · SERIES</span>
-            <h1>작품 제목</h1>
-            <p>작품 소개가 이곳에 표시됩니다.</p>
-            <div className="studio-series-meta">
-              <span>
-                <Film aria-hidden="true" /> 0개 회차
-              </span>
-              <span>
-                <Eye aria-hidden="true" /> 0회 조회
-              </span>
-            </div>
-          </div>
-        </header>
-
-        <section className="studio-series-section" id="episodes">
-          <div className="studio-section-title-row">
-            <div>
-              <span>EPISODE MANAGEMENT</span>
-              <h2>작품 제목의 회차 관리</h2>
-              <p>작품 안의 1화·2화·3화를 각각 수정하고 공개·예약·분석합니다.</p>
-            </div>
-            <EpisodeCreateWorkspace
-              seriesId="preview_series"
-              availableAssets={assets}
-              workType="SERIES"
-            />
-          </div>
-          <nav className="studio-preview-switch" aria-label="회차 화면 예시">
-            <Link
-              href="/studio-preview#episodes"
-              aria-current={!filled ? 'page' : undefined}
-            >
-              빈 상태
-            </Link>
-            <Link
-              href="/studio-preview?state=filled#episodes"
-              aria-current={filled ? 'page' : undefined}
-            >
-              등록 후 화면
-            </Link>
-          </nav>
-          <EpisodeTable
-            episodes={episodes}
+      <main className={styles.page}>
+        <header className={styles.header}>
+          <h1>작품 제목</h1>
+          <EpisodeCreateWorkspace
+            seriesId="preview_series"
             availableAssets={assets}
-            structure={structure}
             workType="SERIES"
           />
-        </section>
+        </header>
+        <nav className={styles.tabs} aria-label="회차 화면 예시">
+          <Link
+            href="/studio-preview"
+            aria-current={!filled ? 'page' : undefined}
+          >
+            빈 상태
+          </Link>
+          <Link
+            href="/studio-preview?state=filled"
+            aria-current={filled ? 'page' : undefined}
+          >
+            등록 후 화면
+          </Link>
+        </nav>
+        <EpisodeList
+          episodes={episodes}
+          structure={structure}
+          availableAssets={assets}
+        />
       </main>
     </StudioShell>
   )

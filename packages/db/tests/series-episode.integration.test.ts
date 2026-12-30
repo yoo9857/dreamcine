@@ -283,6 +283,14 @@ describe('T08 series/episode repositories', () => {
     await expect(
       repo.listScheduledEpisodesDue(new Date(due.getTime() - 1), 100),
     ).resolves.toHaveLength(0)
+    // 변환이 끝날 때까지는 도래했어도 고르지 않는다.
+    await database.videoAsset.update({
+      where: { id: data.assetId },
+      data: { status: 'TRANSCODING' },
+    })
+    await expect(repo.listScheduledEpisodesDue(due, 100)).resolves.toHaveLength(
+      0,
+    )
   })
 
   it('공개 목록과 상세에는 PUBLISHED 에피소드만 노출한다', async () => {
@@ -307,6 +315,74 @@ describe('T08 series/episode repositories', () => {
     await expect(
       repo.findPublicSeriesDetail(data.seriesId),
     ).resolves.toMatchObject({ episodes: [{ id: episode.id }] })
+  })
+
+  it('스튜디오 목록에 최근 회차 네 개와 상태별 수를 준다', async () => {
+    const data = await fixture('studio')
+    const seasons = await Promise.all(
+      [1, 2].map((number) =>
+        database.season.create({ data: { seriesId: data.seriesId, number } }),
+      ),
+    )
+    const add = (
+      season: number,
+      number: number,
+      status: 'PUBLISHED' | 'DRAFT',
+      extra: { assetId?: string; deletedAt?: Date; viewCount?: bigint } = {},
+    ): Promise<unknown> =>
+      database.episode.create({
+        data: {
+          seriesId: data.seriesId,
+          seasonId: seasons[season - 1]?.id ?? null,
+          number,
+          title: `S${String(season)}E${String(number)}`,
+          status,
+          ...extra,
+        },
+      })
+    await add(1, 1, 'PUBLISHED', { viewCount: 7n })
+    await add(1, 2, 'PUBLISHED')
+    await add(1, 3, 'PUBLISHED', { viewCount: 5n })
+    await add(2, 1, 'PUBLISHED')
+    await add(2, 2, 'DRAFT', { assetId: data.assetId })
+    await add(2, 3, 'DRAFT', { deletedAt: new Date() })
+    await database.series.create({
+      data: {
+        ownerId: data.ownerId,
+        slug: 'gone',
+        title: 'gone',
+        deletedAt: new Date(),
+      },
+    })
+
+    const works = await repo.listStudioWorkRecords(data.ownerId)
+    expect(works).toHaveLength(1)
+    expect(works[0]?.counts).toEqual({ PUBLISHED: 4, DRAFT: 1 })
+    expect(works[0]?.recent.map((episode) => episode.title)).toEqual([
+      'S1E2',
+      'S1E3',
+      'S2E1',
+      'S2E2',
+    ])
+    expect(works[0]?.recent.map((episode) => episode.assetStatus)).toEqual([
+      null,
+      null,
+      null,
+      'READY',
+    ])
+    await expect(repo.getStudioTotals(data.ownerId)).resolves.toEqual({
+      views: '12',
+      followers: 0,
+      likes: 0,
+      comments: 0,
+    })
+
+    // 올리기 화면이 "다음 화" 를 셀 때 쓰는 것과 같은 회차를 가리켜야 한다.
+    await expect(repo.listSeriesPlaces(data.ownerId)).resolves.toMatchObject([
+      { id: data.seriesId, season: 2, recent: [{ number: 1 }, { number: 2 }] },
+    ])
+    await expect(repo.latestSeasonNumber(data.seriesId)).resolves.toBe(2)
+    await expect(repo.nextEpisodeNumber(data.seriesId, 2)).resolves.toBe(3)
   })
 
   it('시리즈를 소프트 삭제하고 연결 자산 id를 반환한다', async () => {
@@ -376,5 +452,68 @@ describe('T08 series/episode repositories', () => {
     // 공개 회차가 없으면 비율을 모른다 — 형식만으로 판정한다
     expect(ratios.has(empty.seriesId)).toBe(false)
     expect((await repo.findSeriesAspectRatios([])).size).toBe(0)
+  })
+  it('작가 페이지는 지금 볼 수 있는 회차만 첫 화와 최근 네 화로 읽는다', async () => {
+    const data = await fixture('opening')
+    const empty = await fixture('opening_none')
+    const [one, two] = await Promise.all(
+      [1, 2].map((number) =>
+        database.season.create({
+          data: {
+            seriesId: data.seriesId,
+            number,
+            title: `S${String(number)}`,
+          },
+        }),
+      ),
+    )
+    const rows = [
+      { season: one, number: 1 },
+      { season: one, number: 2 },
+      { season: one, number: 3, hidden: true },
+      { season: two, number: 1 },
+      { season: two, number: 2 },
+      { season: two, number: 3 },
+    ]
+    for (const [index, row] of rows.entries()) {
+      const { assetId } =
+        index === 0 ? data : await fixture(`opening_${String(index)}`)
+      await database.videoAsset.update({
+        where: { id: assetId },
+        data: { status: 'READY', durationSec: 60 + index },
+      })
+      await database.episode.create({
+        data: {
+          seriesId: data.seriesId,
+          seasonId: row.season?.id ?? null,
+          assetId,
+          number: row.number,
+          title: `S${String(row.season?.number)}E${String(row.number)}`,
+          status: 'PUBLISHED',
+          visibility: row.hidden === true ? 'PRIVATE' : 'PUBLIC',
+          publishedAt: new Date(),
+        },
+      })
+    }
+
+    const openings = await repo.listSeriesOpenings([
+      data.seriesId,
+      empty.seriesId,
+    ])
+    const opening = openings.get(data.seriesId)
+    expect(opening?.episodeCount).toBe(5)
+    expect(opening?.first).toMatchObject({
+      title: 'S1E1',
+      seasonNumber: 1,
+      durationSec: 60,
+    })
+    expect(opening?.recent.map((episode) => episode.title)).toEqual([
+      'S1E2',
+      'S2E1',
+      'S2E2',
+      'S2E3',
+    ])
+    expect(openings.has(empty.seriesId)).toBe(false)
+    expect((await repo.listSeriesOpenings([])).size).toBe(0)
   })
 })

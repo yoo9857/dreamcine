@@ -3,43 +3,12 @@
 import { Textarea } from '@aidream/ui'
 import React, { useId, useState, type ReactNode } from 'react'
 
-const AI_TOOLS = [
-  'ChatGPT',
-  'Claude',
-  'Gemini',
-  'Midjourney',
-  'Seedance',
-  'Higgsfield',
-  'Runway',
-  'Pika',
-  'Kling',
-  'ElevenLabs',
-  'Suno',
-] as const
-const TOOLS_PREFIX = '사용 도구: '
-const DETAILS_SEPARATOR = '\n제작 설명: '
-
-function readDisclosure(value: string): { tools: string[]; details: string } {
-  if (!value.startsWith(TOOLS_PREFIX)) return { tools: [], details: value }
-  const [header = '', ...lines] = value.split('\n')
-  const tools = header.slice(TOOLS_PREFIX.length).split(', ').filter(Boolean)
-  // 기존 자유 서술에 같은 문구가 있더라도 알 수 없는 내용은 그대로 보존한다.
-  if (!tools.every((tool) => AI_TOOLS.some((known) => known === tool)))
-    return { tools: [], details: value }
-  const remainder = lines.join('\n')
-  return {
-    tools,
-    details: remainder.startsWith('제작 설명: ')
-      ? remainder.slice('제작 설명: '.length)
-      : remainder,
-  }
-}
-
-function formatDisclosure(tools: readonly string[], details: string): string {
-  if (tools.length === 0) return details
-  const header = TOOLS_PREFIX + tools.join(', ')
-  return details === '' ? header : header + DETAILS_SEPARATOR + details
-}
+import {
+  AI_TOOLS,
+  disclosureOverhead,
+  formatDisclosure,
+  readDisclosure,
+} from '@/src/lib/ai-disclosure'
 
 export interface AiDisclosureFieldProps {
   readonly value: string
@@ -55,10 +24,7 @@ export function AiDisclosureField({
   const { tools, details } = readDisclosure(value)
   const hintId = useId()
   const [selectionError, setSelectionError] = useState<string | null>(null)
-  const overhead =
-    tools.length === 0
-      ? 0
-      : (TOOLS_PREFIX + tools.join(', ') + DETAILS_SEPARATOR).length
+  const overhead = disclosureOverhead(tools)
   const update = (nextTools: readonly string[], nextDetails: string): void => {
     const next = formatDisclosure(nextTools, nextDetails)
     if (next.length > 500) {
@@ -77,7 +43,10 @@ export function AiDisclosureField({
           사용한 AI 도구 <span>여러 개 선택 가능</span>
         </legend>
         <div className="studio-ai-tool-options">
-          {AI_TOOLS.map((tool) => (
+          {[
+            ...AI_TOOLS,
+            ...tools.filter((tool) => !AI_TOOLS.includes(tool)),
+          ].map((tool) => (
             <button
               key={tool}
               type="button"

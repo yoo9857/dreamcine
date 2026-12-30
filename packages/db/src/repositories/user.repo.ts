@@ -303,7 +303,14 @@ export function listCreatorDirectory(options: {
                 title: true,
                 thumbKey: true,
                 publishedAt: true,
-                asset: { select: { posterKey: true, durationSec: true } },
+                asset: {
+                  select: {
+                    posterKey: true,
+                    durationSec: true,
+                    width: true,
+                    height: true,
+                  },
+                },
               },
             },
           },
@@ -346,6 +353,8 @@ export function listCreatorDirectory(options: {
                   episode.asset?.posterKey ??
                   null,
                 durationSec: episode.asset?.durationSec ?? null,
+                isPortrait:
+                  (episode.asset?.height ?? 0) > (episode.asset?.width ?? 0),
               },
             ]
       }),

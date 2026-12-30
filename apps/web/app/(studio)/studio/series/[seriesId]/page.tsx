@@ -1,179 +1,171 @@
-import { ArrowLeft, ChevronRight, Eye, Film } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { requireCapability } from '@/src/auth/server-session'
 import { EpisodeCreateWorkspace } from '@/src/components/studio/EpisodeCreateWorkspace'
-import { EditSeriesForm } from '@/src/components/studio/EditSeriesForm'
-import { EpisodeTable } from '@/src/components/studio/EpisodeTable'
+import { EpisodeList } from '@/src/components/studio/EpisodeList'
+import { EpisodeState } from '@/src/components/studio/EpisodeState'
 import { SeriesPerformancePanel } from '@/src/components/studio/SeriesPerformancePanel'
 import { SeriesPosterUploader } from '@/src/components/studio/SeriesPosterUploader'
+import { countLabel } from '@/src/components/studio/studio-format'
 import { workTypeLabel } from '@/src/components/studio/work-types'
+import { WorkForm } from '@/src/components/studio/WorkForm'
+import styles from '@/src/components/studio/works.module.css'
 import { getStudioSeries } from '@/src/services/series/get-studio-series'
 import {
   getAvailableStudioAssets,
   getStudioSeriesAnalytics,
 } from '@/src/services/studio/get-studio-dashboard'
 
+export const metadata: Metadata = { title: '작품 관리 · ILOG' }
+
+type Tab = 'episodes' | 'stats' | 'settings'
+
 export default async function StudioSeriesPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ seriesId: string }>
+  readonly searchParams: Promise<{ tab?: string | string[] }>
 }): Promise<ReactNode> {
   const { seriesId } = await params
-  const session = await requireCapability(
-    'episode.create',
-    `/studio/series/${seriesId}`,
-  )
+  const { tab: asked } = await searchParams
+  const place = `/studio/series/${seriesId}`
+  const session = await requireCapability('episode.create', place)
   const [detail, availableAssets, analytics] = await Promise.all([
     getStudioSeries(session, seriesId).catch(() => null),
     getAvailableStudioAssets(session),
     getStudioSeriesAnalytics(session, seriesId),
   ])
   if (detail === null || analytics === null) notFound()
-  const seasonCount = new Set(
-    analytics.episodes.map((episode) => episode.seasonNumber ?? 1),
-  ).size
-  const episodic = detail.series.workType === 'SERIES'
+
+  const { episodes, series } = detail
+  const serial = series.workType === 'SERIES'
+  // 한 편짜리는 작품이 곧 영상이다. 회차 목록 없이 바로 고친다.
+  const only = !serial && episodes.length === 1 ? episodes[0] : undefined
+  const tabs: readonly { readonly value: Tab; readonly label: string }[] =
+    only === undefined
+      ? [
+          { value: 'episodes', label: serial ? '회차' : '영상' },
+          { value: 'stats', label: '분석' },
+          { value: 'settings', label: '작품 정보' },
+        ]
+      : [
+          { value: 'settings', label: '작품 정보' },
+          { value: 'stats', label: '분석' },
+        ]
+  const tab =
+    tabs.find((item) => item.value === asked)?.value ??
+    (only === undefined ? 'episodes' : 'settings')
+  const latest = analytics.episodes.at(-1)
+  const open = episodes.some((episode) => episode.status === 'PUBLISHED')
 
   return (
-    <main className="studio-series-page">
-      <Link href="/studio/content" className="studio-back-link">
-        <ArrowLeft aria-hidden="true" /> 콘텐츠로 돌아가기
+    <main className={styles.page}>
+      <Link href="/studio" className={styles.back}>
+        <ArrowLeft aria-hidden="true" /> 내 작품
       </Link>
-      <header className="studio-series-header">
-        <SeriesPosterUploader
-          seriesId={seriesId}
-          workType={detail.series.workType}
-          {...(detail.series.posterUrl === undefined
-            ? {}
-            : { posterUrl: detail.series.posterUrl })}
-        />
+      <header className={styles.header}>
         <div>
-          <span>
-            WORK · {workTypeLabel(detail.series.workType).toUpperCase()}
-          </span>
-          <h1>{detail.series.title}</h1>
+          <h1>{series.title}</h1>
           <p>
-            {detail.series.synopsis ??
-              '시리즈 소개를 추가하면 공개 페이지의 완성도가 높아집니다.'}
+            {workTypeLabel(series.workType)}
+            {only === undefined
+              ? ` · ${serial ? `총 ${String(episodes.length)}화` : `영상 ${String(episodes.length)}개`}`
+              : ''}
+            {series.isCompleted ? ' · 완결' : ''} · 조회{' '}
+            {countLabel(series.totalViews)}
           </p>
-          <div className="studio-series-meta">
-            <span>
-              <Film aria-hidden="true" /> {detail.series.episodeCount}개{' '}
-              {episodic ? '회차' : '영상'}
-            </span>
-            <span>
-              <Eye aria-hidden="true" />{' '}
-              {new Intl.NumberFormat('ko-KR').format(
-                BigInt(detail.series.totalViews),
-              )}
-              회 조회
-            </span>
-          </div>
+        </div>
+        <div className={styles.headerActions}>
+          {open ? (
+            <Link
+              href={
+                only === undefined ? `/series/${seriesId}` : `/watch/${only.id}`
+              }
+            >
+              공개 페이지 보기
+            </Link>
+          ) : null}
+          {serial ? (
+            <Link href={`/upload?series=${seriesId}`} data-main="true">
+              <Plus aria-hidden="true" /> {(latest?.number ?? 0) + 1}화 올리기
+            </Link>
+          ) : only === undefined ? (
+            <EpisodeCreateWorkspace
+              seriesId={seriesId}
+              availableAssets={availableAssets}
+              workType={series.workType}
+            />
+          ) : null}
         </div>
       </header>
 
-      <section
-        className="studio-series-hierarchy"
-        aria-label="시리즈와 회차 구성"
-      >
-        <article>
-          <span>시리즈 · {workTypeLabel(detail.series.workType)}</span>
-          <strong>{detail.series.title}</strong>
-          <small>
-            {episodic
-              ? '모든 시즌과 회차를 묶는 최상위 시리즈'
-              : '본편과 여러 버전을 묶는 최상위 시리즈'}
-          </small>
-        </article>
-        <ChevronRight aria-hidden="true" />
-        <article>
-          <span>{episodic ? '시즌' : '영상 구성'}</span>
-          <strong>{episodic ? `${String(seasonCount)}개` : '본편·버전'}</strong>
-          <small>
-            {episodic
-              ? '긴 시리즈를 시즌 단위로 구분'
-              : '본편과 컷다운·버전을 구분'}
-          </small>
-        </article>
-        <ChevronRight aria-hidden="true" />
-        <article>
-          <span>{episodic ? '개별 회차' : '연결 영상'}</span>
-          <strong>{detail.series.episodeCount}개</strong>
-          <small>
-            {episodic
-              ? '1화·2화·3화를 각각 독립 관리'
-              : '영상별 공개·수정·데이터를 독립 관리'}
-          </small>
-        </article>
-      </section>
-
-      <nav
-        className="studio-series-jump-nav"
-        aria-label="시리즈 및 회차 관리 메뉴"
-      >
-        <a href="#episodes">{episodic ? '회차 관리' : '영상 관리'}</a>
-        <a href="#new-episode">{episodic ? '새 회차' : '새 영상'}</a>
-        <a href="#performance">콘텐츠 데이터</a>
-        <a href="#settings">시리즈 설정</a>
+      <nav className={styles.tabs} aria-label="작품 화면">
+        {tabs.map((item) => (
+          <Link
+            key={item.value}
+            href={`${place}?tab=${item.value}`}
+            scroll={false}
+            aria-current={item.value === tab ? 'page' : undefined}
+          >
+            {item.label}
+          </Link>
+        ))}
       </nav>
 
-      <section className="studio-series-section" id="episodes">
-        <div className="studio-section-title-row">
-          <div>
-            <span>{episodic ? 'EPISODE LIBRARY' : 'VIDEO LIBRARY'}</span>
-            <h2>
-              {detail.series.title}의 {episodic ? '회차' : '영상'} 관리
-            </h2>
-            <p>
-              {episodic
-                ? '시리즈 안의 1화·2화·3화를 각각 수정하고 공개·예약·분석합니다.'
-                : '본편·숏폼·CF 버전을 각각 수정하고 공개·예약·분석합니다.'}
-            </p>
-          </div>
-          <EpisodeCreateWorkspace
-            seriesId={seriesId}
-            availableAssets={availableAssets}
-            workType={detail.series.workType}
-          />
-        </div>
-        <EpisodeTable
-          episodes={detail.episodes}
-          availableAssets={availableAssets}
+      {tab === 'episodes' ? (
+        <EpisodeList
+          episodes={episodes}
           structure={analytics.episodes}
-          workType={detail.series.workType}
+          availableAssets={availableAssets}
+          workType={series.workType}
         />
-      </section>
-
-      <section className="studio-series-section" id="performance">
-        <div className="studio-section-title-row">
-          <div>
-            <span>WORK PERFORMANCE</span>
-            <h2>시리즈 콘텐츠 데이터</h2>
-            <p>
-              전체 성과를 비교하고 개선할 {episodic ? '회차' : '영상'}를 빠르게
-              찾습니다.
-            </p>
-          </div>
-        </div>
+      ) : tab === 'stats' ? (
         <SeriesPerformancePanel
           analytics={analytics}
-          workType={detail.series.workType}
+          workType={series.workType}
         />
-      </section>
-
-      <section className="studio-series-section" id="settings">
-        <div className="studio-section-title-row">
+      ) : (
+        <div className={styles.about}>
           <div>
-            <span>SERIES SETTINGS</span>
-            <h2>시리즈 설정</h2>
-            <p>공개 페이지에 표시할 정보와 커뮤니티 설정을 관리합니다.</p>
+            <SeriesPosterUploader
+              seriesId={seriesId}
+              episodeId={only?.assetId === null ? undefined : only?.id}
+              workType={series.workType}
+              {...(series.posterUrl === undefined
+                ? {}
+                : { posterUrl: series.posterUrl })}
+            />
+            {only === undefined ? null : (
+              <>
+                <EpisodeState
+                  episode={{
+                    ...only,
+                    assetStatus: latest?.assetStatus ?? null,
+                  }}
+                />
+                <Link href={`${place}/episodes/${only.id}/subtitles`}>
+                  자막 만들기
+                </Link>
+                <EpisodeCreateWorkspace
+                  seriesId={seriesId}
+                  availableAssets={availableAssets}
+                  workType={series.workType}
+                />
+              </>
+            )}
           </div>
+          <WorkForm
+            series={series}
+            only={only}
+            availableAssets={availableAssets}
+          />
         </div>
-        <EditSeriesForm series={detail.series} />
-      </section>
+      )}
     </main>
   )
 }

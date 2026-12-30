@@ -23,22 +23,23 @@
 | `/messages/[conversationId]` | 1:1 대화 | 필수 | SSR + 클라이언트 갱신 |
 | `/account/tier` | 나의 크리에이터 등급 — 적용 등급, 실시간 활동 점수·항목별 내역, 등급별 실제 업로드 한도. 계정 메뉴의 `?` 안내와 상담 챗봇이 이리로 보낸다 (2026-10-07) | 필수 | SSR (읽기 전용) |
 | `/login`, `/signup`, `/verify` | 인증 | — | 클라이언트 |
-| `/studio` | 크리에이터 대시보드 | CREATOR | SSR |
-| `/studio/new` | **시리즈 등록 (단일 진입점)** — 시리즈 → 영상 → 회차 3단계 | CREATOR | SSR + 클라이언트 |
-| `/studio/content` | 시리즈 라이브러리 | CREATOR | SSR |
-| `/studio/upload` | 미디어 보관함 (원본 업로드·변환 상태) | CREATOR | 클라이언트 |
-| `/studio/series/new` | → `/studio/new` 리다이렉트 (구 경로) | CREATOR | — |
-| `/studio/series/[id]` | 회차 관리 | CREATOR + 소유자 | SSR |
+| `/upload` | **영상 올리기 (단일 진입점)** — 영상 → 제목 → AI 도구 → 공개 카드. 스튜디오 틀 안에서 열린다. `?series={id}` 는 그 시리즈의 다음 화 (2026-12-30 사용자 결정) | 필수 (이메일 인증) | SSR + 클라이언트 |
+| `/studio` | 내 작품 — 작품 전부를 한 목록으로 보고 공개 상태를 그 자리에서 바꾼다. 올리다 만 영상도 여기서 이어 쓴다 | CREATOR | SSR + 클라이언트 |
+| `/studio/content` | → `/studio` 리다이렉트 (구 경로) | — | — |
+| `/studio/new`, `/studio/series/new` | → `/upload` 리다이렉트 (구 경로) | — | — |
+| `/studio/upload` | 원본 보관함 — 올린 파일 전부. 작품의 영상은 고치기 안에서 바로 바꾼다 (변환이 끝난 뒤에 바뀐다) | CREATOR | SSR + 클라이언트 |
+| `/studio/series/[id]` | 작품 화면. 시리즈는 `?tab=` 회차 · 분석 · 작품 정보, 한 편짜리는 작품 정보 · 분석 | CREATOR + 소유자 | SSR |
 | `/studio/series/[id]/episodes/[episodeId]/subtitles` | 자막 만들기·고치기 (T19) | CREATOR + 소유자 | SSR + 클라이언트 |
 | `/studio/stats` | 통계 | CREATOR | SSR |
 | `/admin/reports` | 심사큐 | MODERATOR | SSR |
 | `/admin/users` | 사용자 관리 | ADMIN | SSR |
 
-> **등록 진입점은 `/studio/new` 하나다.** 예전에는 `/studio/upload` 와
-> `/studio/series/new` 가 사이드바의 동등한 항목이어서, 둘 다 해야 하고 순서도
-> 정해져 있다는 것이 드러나지 않았다. 크리에이터가 어디서 시작할지 모르겠다는
-> 피드백이 반복돼 한 흐름의 1·2단계로 합쳤다. `/studio/upload` 는 시리즈와 무관한
-> 원본 보관함으로 남기되 등록 시작점으로 쓰지 않는다.
+> **올리는 곳은 `/upload` 하나다.** 예전에는 `/studio/upload` 와
+> `/studio/series/new` 가 사이드바의 동등한 항목이어서 어디서 시작할지 모르겠다는
+> 피드백이 반복됐고, `/studio/new` 하나로 합친 뒤에도 작품 → 영상 → 회차를 순서대로
+> 만들어야 했다. 지금은 영상을 고르면 작품과 회차를 서버가 만든다. 올리기는 메뉴가
+> 아니라 스튜디오 위쪽 버튼 하나로 둔다. 한 편짜리는 작품과 회차가 제목 · 내용 ·
+> 등급을 따로 갖지만 화면에서는 한 번만 묻고 두 곳에 같이 저장한다.
 
 ## 2. 레이아웃
 

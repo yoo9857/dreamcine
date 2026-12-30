@@ -8,6 +8,8 @@ export interface CreatorWorkPreview {
   readonly watchPath: string
   readonly posterUrl: string | null
   readonly durationSec: number | null
+  /** 세로 영상. 가로 칸에 잘라 넣지 않고 통째로 보여준다. */
+  readonly isPortrait?: boolean
 }
 
 /**
@@ -64,6 +66,7 @@ export async function getFeaturedCreators(
         watchPath: `/watch/${encodeURIComponent(work.episodeId)}`,
         posterUrl: work.posterKey === null ? null : cdnUrl(work.posterKey),
         durationSec: work.durationSec,
+        isPortrait: work.isPortrait,
       })),
     }),
   )

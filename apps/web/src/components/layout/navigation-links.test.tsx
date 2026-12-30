@@ -60,12 +60,13 @@ describe('NavigationLinks', () => {
     ).toBe('/studio')
   })
 
-  it('opens creator registration for viewers', () => {
+  it('sends viewers straight to uploading', () => {
     render(<NavigationLinks authenticated mobile />)
 
     expect(
-      screen.getByRole('link', { name: '스튜디오' }).getAttribute('href'),
-    ).toBe('/creator-apply')
+      screen.getByRole('link', { name: '올리기' }).getAttribute('href'),
+    ).toBe('/upload')
+    expect(screen.queryByRole('link', { name: '스튜디오' })).toBeNull()
     expect(screen.getAllByRole('link')).toHaveLength(7)
   })
 

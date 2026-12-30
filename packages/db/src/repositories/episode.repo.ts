@@ -191,6 +191,12 @@ export function listScheduledEpisodesDue(
         status: 'SCHEDULED',
         publishAt: { lte: now },
         deletedAt: null,
+        // 변환 중인 영상은 아직 고르지 않는다. 고르면 "준비 안 됨" 으로 초안이
+        // 되어, 변환이 끝나도 공개되지 않는다. 끝난 것(성공·실패)만 판정한다.
+        OR: [
+          { assetId: null },
+          { asset: { is: { status: { in: ['READY', 'FAILED'] } } } },
+        ],
         series: {
           deletedAt: null,
           owner: { status: 'ACTIVE', deletedAt: null },
@@ -208,6 +214,24 @@ export function listScheduledEpisodesDue(
       ownerId: row.series.ownerId,
       assetStatus: row.asset?.status ?? null,
     }))
+  })
+}
+
+/** 시즌의 다음 회차 번호. 비어 있으면 1이다. */
+export function nextEpisodeNumber(
+  seriesId: string,
+  seasonNumber: number,
+): Promise<number> {
+  return executeDb(async () => {
+    const last = await db.episode.aggregate({
+      where: {
+        seriesId,
+        season: { number: seasonNumber },
+        deletedAt: null,
+      },
+      _max: { number: true },
+    })
+    return (last._max.number ?? 0) + 1
   })
 }
 

@@ -1,0 +1,883 @@
+/*
+ * 올리기 화면. 카드 한 장이 한 가지만 묻고, 옆 카드가 살짝 보인다.
+ *  - 카드 크기는 --w × --h 하나다. 네 장이 같은 자리에서 넘어간다.
+ *  - 카드 안은 왼쪽 그림, 오른쪽 질문. 버튼은 늘 오른쪽 아래에 있다.
+ *  - 빨강은 지금 눌러야 할 버튼 하나, 호박색은 고칠 것 하나.
+ *  - 글자 4단계와 굵기 2개(500, 800). 색과 글꼴은 크리에이터 안내 화면과 같다.
+ */
+.page {
+  --surface: #0f1f29;
+  --well: #061018;
+  --ink: var(--aidream-fg);
+  --ink-2: rgb(245 247 248 / 78%);
+  --ink-3: rgb(245 247 248 / 62%);
+  --hair: var(--aidream-border);
+  --field-line: rgb(245 247 248 / 48%);
+  --on-ink: var(--aidream-bg);
+  --warn: var(--aidream-warning);
+
+  --t1: clamp(44px, 4.4vw, 76px);
+  --t2: clamp(28px, 2.3vw, 38px);
+  --t3: clamp(17px, 1.15vw, 20px);
+  --t4: clamp(15px, 0.95vw, 17px);
+
+  /* 스튜디오 위 막대와 올리는 순서 */
+  --h-top: 70px;
+  --h-bar: 76px;
+  --h-status: 84px;
+  --h-tap: 44px;
+  --h-chip: 36px;
+  --edge: 36px;
+  --w: min(1360px, 100cqi - var(--edge) * 2);
+  --h: min(
+    var(--w) * 0.465,
+    100dvh - var(--h-top) - var(--h-bar) - var(--h-status) - 24px
+  );
+  --side: calc((100cqi - var(--w)) / 2);
+  --gap: 28px;
+  --pad: 40px;
+  --radius: 20px;
+
+  display: grid;
+  grid-template: var(--h-bar) auto minmax(var(--h-status), 1fr) / minmax(0, 1fr);
+  min-height: calc(100dvh - var(--h-top));
+  color: var(--ink);
+  font-size: var(--t3);
+  line-height: 1.5;
+  overflow-x: clip;
+}
+.page :global(*) {
+  box-sizing: border-box;
+}
+/* 카드가 스튜디오 본문 폭을 끝까지 쓴다. */
+:global(.studio-page):has(> .page) {
+  container-type: inline-size;
+  width: 100%;
+  padding: 0;
+}
+:global(body):has(.page) :global(.help-chat) {
+  display: none;
+}
+.page :where(h1, h2, p, ol, ul, fieldset, legend) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+.page :where(h2) {
+  font-size: var(--t2);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.page :where(h2):focus {
+  outline: none;
+}
+.page :where(button, input, textarea, select) {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.page :where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.page p[role='alert'],
+.page p[data-warn] {
+  color: var(--warn);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 버튼 */
+.primaryButton {
+  min-width: 92px;
+  min-height: 44px;
+  padding: 0 1.4em;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff5a5f, #ff1e2d);
+  color: #fff;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.primaryButton:hover {
+  filter: brightness(1.08);
+}
+.textButton {
+  min-height: var(--h-tap);
+  margin-inline: -10px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.textButton:hover {
+  color: var(--ink);
+}
+
+/* 올리는 순서 */
+.bar {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--side);
+  font-size: var(--t4);
+}
+.steps {
+  display: flex;
+  gap: 32px;
+}
+.steps button {
+  min-height: var(--h-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.steps button:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+.steps button[aria-current] {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* 카드가 놓이는 자리 */
+.stage {
+  min-width: 0;
+}
+.rail {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding-inline: var(--side);
+  transform: translateX(calc(var(--step) * -1 * (var(--w) + var(--gap))));
+  transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.card {
+  position: relative;
+  flex: none;
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+  transition: opacity 0.4s;
+}
+.card[data-active='false'] {
+  opacity: 0.4;
+}
+.rail[data-finished='true'] .card[data-active='false'] {
+  opacity: 0;
+}
+.page[data-dragging='true'] .card[data-active='true'] {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+
+/* 1. 고르기 */
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  height: 100%;
+  padding: var(--pad);
+  background:
+    linear-gradient(rgb(3 10 15 / 10%) 30%, rgb(3 10 15 / 80%)),
+    url('/brand/creator/ilog-cinematic-poster.jpg') center / cover no-repeat;
+}
+.pick h2 {
+  margin-left: -0.03em;
+  font-size: var(--t1);
+  line-height: 1.12;
+}
+.pick p {
+  margin: 14px 0 28px;
+  color: var(--ink-2);
+}
+
+/* 왼쪽 그림, 오른쪽 질문 */
+.split {
+  display: grid;
+  /* 이 비율이면 16:9 그림과 그 아래 한 줄이 카드 높이에 꼭 맞는다. */
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: calc(var(--pad) * 1.2);
+  height: 100%;
+  padding: var(--pad);
+}
+.media {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+.screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.screen[data-portrait='true'],
+.screen:has(p, video) {
+  background: var(--well);
+}
+/* 그림 아래 두 줄. 목록에서 남들에게 보이는 순서와 같다. */
+.caption {
+  display: grid;
+  align-content: start;
+  height: 62px;
+  color: var(--ink-3);
+  font-size: var(--t4);
+}
+.caption :is(button, p) {
+  justify-self: start;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.caption p,
+.caption button:disabled {
+  cursor: default;
+}
+.caption button:enabled:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.caption strong {
+  color: var(--ink);
+  font-size: calc(var(--t3) * 1.15);
+  font-weight: 800;
+}
+.screen :is(video, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.screen > p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink-3);
+  text-align: center;
+}
+.frames {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.frames button {
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--well);
+  opacity: 0.5;
+  overflow: hidden;
+  cursor: pointer;
+}
+.frames[data-portrait='true'] {
+  grid-template-columns: repeat(6, 54px);
+  justify-content: center;
+}
+.frames[data-portrait='true'] :is(button, span) {
+  aspect-ratio: 9 / 16;
+}
+/* 장면을 뽑는 동안 자리를 잡아 둔다. 그림 크기가 튀지 않는다. */
+.frames span {
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--well);
+}
+.frames button:hover {
+  opacity: 0.8;
+}
+.frames button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  opacity: 1;
+}
+.frames img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ask {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 20px;
+  min-width: 0;
+  min-height: 0;
+}
+.ask > div:first-child {
+  min-height: 0;
+  /* 접힌 줄을 열면 길어진다. 버튼은 밀리지 않고 이 안에서만 넘긴다. */
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+.ask p {
+  margin-top: 14px;
+  color: var(--ink-3);
+  font-size: var(--t4);
+}
+.ask p a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* 밑줄 입력 */
+.line {
+  display: block;
+  border-bottom: 1px solid var(--field-line);
+}
+.line:focus-within {
+  border-bottom-color: var(--ink);
+}
+.line[data-invalid='true'] {
+  border-bottom-color: var(--warn);
+}
+.line :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  resize: none;
+}
+.line :is(input, select, textarea):focus-visible {
+  outline: none;
+}
+.line select option {
+  background: var(--surface);
+}
+.page ::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.ask h2 + .line {
+  margin-top: 28px;
+}
+.ask h2 + .line input {
+  min-height: 60px;
+  font-size: calc(var(--t3) * 1.25);
+}
+
+.ask .line textarea {
+  height: 5.2em;
+  margin-top: 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+
+/* 3. AI 도구 */
+.tools {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 24px;
+  height: 100%;
+  padding: var(--pad);
+}
+.tools p {
+  margin-top: 8px;
+  color: var(--ink-3);
+  font-size: var(--t4);
+}
+/* 눌러서 고르는 작은 버튼. AI 도구와 태그가 같이 쓴다. */
+.picker {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+.picker[data-named='true'] > div {
+  display: grid;
+  grid-template-columns: 3.6em minmax(0, 1fr);
+  gap: 12px;
+}
+.picker > div > span {
+  color: var(--ink-3);
+  font-size: var(--t4);
+  line-height: var(--h-chip);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips :is(button, input) {
+  min-height: var(--h-chip);
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 247 248 / 8%);
+  font-size: var(--t4);
+  white-space: nowrap;
+}
+.chips button {
+  cursor: pointer;
+}
+.chips button:enabled:not([aria-pressed='true'], [data-added]):hover {
+  background: rgb(245 247 248 / 15%);
+}
+.chips button[aria-pressed='true'],
+.chips button[data-added] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.chips button[data-added]::after {
+  content: '×';
+  margin-left: 7px;
+}
+.chips :disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.chips input {
+  width: 9.6em;
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.chips :is(button, input):focus-visible {
+  outline-offset: -2px;
+}
+.chips button:is([aria-pressed='true'], [data-added]):focus-visible {
+  outline-color: var(--on-ink);
+  outline-offset: -4px;
+}
+
+/* 4. 확인: 단편인지 시리즈인지 */
+.place {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+.place > p {
+  margin-top: 0;
+}
+.either {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--well);
+}
+.either button {
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.either button:hover {
+  color: var(--ink);
+}
+.either button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 800;
+}
+.either button:focus-visible {
+  outline-offset: -4px;
+}
+.place .chips button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chips select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--h-chip);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 247 248 / 8%);
+  font-size: var(--t4);
+}
+.chips select option {
+  background: var(--surface);
+}
+/* 그림 아래에 이어지는 회차. 앞 카드의 대표 장면 줄과 같은 자리, 같은 크기다. */
+.episodes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.episodes li {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--well);
+  overflow: hidden;
+}
+.episodes[data-portrait='true'] {
+  grid-template-columns: repeat(6, 54px);
+  justify-content: center;
+}
+.episodes[data-portrait='true'] li {
+  aspect-ratio: 3 / 4;
+}
+.episodes img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+.episodes span {
+  position: absolute;
+  bottom: 4px;
+  left: 7px;
+  font-size: 13px;
+  text-shadow: 0 0 6px rgb(3 10 15 / 90%);
+}
+.episodes li[aria-current] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  overflow: visible;
+}
+.episodes li[aria-current] img {
+  border-radius: 6px;
+  opacity: 1;
+}
+.episodes li[aria-current] span {
+  font-weight: 800;
+}
+.episodes li[data-empty] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink-3);
+}
+.rows {
+  margin-top: 16px;
+}
+.rows li {
+  border-bottom: 1px solid var(--hair);
+}
+.rows li > button {
+  display: grid;
+  grid-template-columns: 5.6em minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.rows li > button:focus-visible {
+  outline-offset: -2px;
+}
+.rows span:not(.srOnly) {
+  color: var(--ink-3);
+  font-size: var(--t4);
+}
+.rows strong {
+  overflow: hidden;
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rows li > button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.rows li > div {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 14px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choices button {
+  min-height: var(--h-chip);
+  padding: 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(245 247 248 / 8%);
+  cursor: pointer;
+}
+.choices button:hover {
+  background: rgb(245 247 248 / 15%);
+}
+.choices button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 800;
+}
+
+/* 끝 */
+.done {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.done p {
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.done > div {
+  align-self: end;
+  border-bottom: 1px solid var(--hair);
+}
+.done > div :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--hair);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.done > div :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* 전송 상태 한 줄 */
+.status {
+  align-self: start;
+  width: var(--w);
+  margin-inline: auto;
+  padding-top: 20px;
+}
+.status > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--h-tap);
+  font-size: var(--t4);
+}
+.status strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.status span {
+  color: var(--ink-3);
+}
+.status .textButton {
+  margin-inline: 0;
+}
+.status progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 3px;
+  border: 0;
+  background: var(--hair);
+}
+.status progress::-webkit-progress-bar {
+  background: var(--hair);
+}
+.status progress::-webkit-progress-value {
+  background: var(--ink);
+  transition: inline-size 0.3s linear;
+}
+.status progress::-moz-progress-bar {
+  background: var(--ink);
+}
+
+/* 휴대폰: 카드가 화면을 채우고, 그림이 위로 간다 */
+@media (width < 900px) {
+  .page {
+    --t1: 38px;
+    --t2: 26px;
+    --t3: 17px;
+    --t4: 15px;
+    --h-bar: 52px;
+    --h-status: 64px;
+    --edge: 16px;
+    --w: calc(100cqi - var(--edge) * 2);
+    --h: calc(
+      100dvh - var(--h-top) - var(--h-bar) - var(--h-status) -
+        env(safe-area-inset-bottom)
+    );
+    --gap: 10px;
+    --pad: 20px;
+  }
+  .bar nav {
+    flex: 1;
+  }
+  .steps {
+    justify-content: space-between;
+  }
+  .steps button {
+    min-width: var(--h-tap);
+  }
+  .steps li:first-child button {
+    text-align: left;
+  }
+  .steps li:last-child button {
+    text-align: right;
+  }
+  .pick {
+    align-items: stretch;
+  }
+  .split {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 18px;
+  }
+  .screen {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+  .screen[data-portrait='true'] {
+    height: 32dvh;
+    aspect-ratio: auto;
+  }
+  .split[data-short='true'] .screen[data-portrait='true'] {
+    height: 20dvh;
+  }
+  .caption {
+    height: 54px;
+  }
+  .status {
+    padding-top: 8px;
+  }
+  .frames {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .place {
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .episodes {
+    gap: 6px;
+  }
+  .episodes span {
+    bottom: 2px;
+    left: 5px;
+    font-size: 12px;
+  }
+  :is(.frames, .episodes)[data-portrait='true'] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ask h2 + .line {
+    margin-top: 10px;
+  }
+  .rows {
+    margin-top: 8px;
+  }
+  .rows li > button {
+    min-height: 46px;
+  }
+  .ask {
+    gap: 12px;
+  }
+  .tools {
+    gap: 18px;
+  }
+  .ask .line textarea {
+    height: 3.8em;
+    margin-top: 4px;
+  }
+  .picker[data-named='true'] > div {
+    grid-template-columns: 3em minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+/* 이 폭부터 스튜디오 위 막대가 낮아진다. */
+@media (max-width: 720px) {
+  .page {
+    --h-top: 58px;
+  }
+}
+/* 낮은 휴대폰: 그림을 줄여 버튼을 가리지 않게 한다. */
+@media (width < 900px) and (height < 740px) {
+  .page {
+    --pad: 16px;
+    --h-bar: 44px;
+    --h-status: 56px;
+  }
+  .split,
+  .tools {
+    gap: 12px;
+  }
+  .screen {
+    max-height: 22dvh;
+  }
+  .screen[data-portrait='true'] {
+    height: 22dvh;
+  }
+  .frames {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .frames[data-portrait='true'] :is(button, span) {
+    aspect-ratio: 3 / 4;
+  }
+  .done p {
+    margin-top: 6px;
+    font-size: var(--t4);
+  }
+  .done > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .done > div :is(a, button) {
+    min-height: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .card,
+  .status progress::-webkit-progress-value {
+    transition: none;
+  }
+}

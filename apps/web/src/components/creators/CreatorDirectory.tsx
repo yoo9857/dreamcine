@@ -20,14 +20,13 @@ const sortOptions: readonly { value: SortMode; label: string }[] = [
   { value: 'works', label: '공개 작품순' },
 ]
 
-function followerLabel(value: number | null): string {
-  return value === null
-    ? '비공개'
-    : new Intl.NumberFormat('ko-KR', {
-        notation: 'compact',
-        maximumFractionDigits: 1,
-      }).format(value)
-}
+const COMPACT = new Intl.NumberFormat('ko-KR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+/** 한 번에 보여주는 작가 수. 백 명을 한꺼번에 펼치면 끝이 보이지 않는다. */
+const PAGE = 12
 
 function creatorBio(creator: CreatorDirectoryItem, fallback: string): string {
   const bio = creator.bio?.trim()
@@ -74,7 +73,14 @@ function WorkPreview({
       className="creator-work-preview"
       aria-label={`${work.title} 재생`}
     >
-      <div className="creator-work-image">
+      <div
+        className="creator-work-image"
+        data-portrait={work.isPortrait === true}
+      >
+        {/* 세로 영상은 잘라 넣지 않는다. 남는 양옆은 같은 장면을 흐리게 깐다. */}
+        {work.isPortrait === true && work.posterUrl !== null && !failed ? (
+          <img src={work.posterUrl} alt="" loading="lazy" decoding="async" />
+        ) : null}
         {work.posterUrl === null || failed ? (
           <Film aria-hidden="true" />
         ) : (
@@ -96,9 +102,6 @@ function WorkPreview({
         )}
       </div>
       <strong>{work.title}</strong>
-      <span>
-        작품 감상하기 <ArrowUpRight aria-hidden="true" />
-      </span>
     </Link>
   )
 }
@@ -122,22 +125,19 @@ function CreatorWorld({
           </div>
         </Link>
         <UserBadges user={creator} />
-        <p>
-          {creatorBio(creator, '작품으로 전하는 이 작가의 시선을 만나보세요.')}
-        </p>
+        {(creator.bio ?? '').trim() === '' ? null : <p>{creator.bio}</p>}
         <dl>
           <div>
-            <dt>공개 작품</dt>
+            <dt>작품</dt>
             <dd>{creator.seriesCount}</dd>
           </div>
-          <div>
-            <dt>팔로워</dt>
-            <dd>{followerLabel(creator.followerCount)}</dd>
-          </div>
+          {creator.followerCount === null ? null : (
+            <div>
+              <dt>팔로워</dt>
+              <dd>{COMPACT.format(creator.followerCount)}</dd>
+            </div>
+          )}
         </dl>
-        <Link href={profilePath} className="creator-profile-link">
-          작가 프로필 <ArrowUpRight aria-hidden="true" />
-        </Link>
       </div>
       <div className="creator-world-works">
         {(creator.works?.length ?? 0) > 0 ? (
@@ -255,15 +255,6 @@ function MonthlyCreators({
       className="creator-monthly"
       aria-labelledby="creator-monthly-title"
     >
-      <div className="creator-monthly-toolbar">
-        <span>
-          <span className="creator-monthly-dot" />
-          {monthLabel} · 이달의 선정 작가
-        </span>
-        <span className="creator-monthly-count">
-          {creators.length}명의 시선
-        </span>
-      </div>
       {creators.length === 0 ? (
         <p className="creator-monthly-empty">
           이달의 작가를 준비하고 있습니다. 아래에서 작가와 작품을 만나보세요.
@@ -322,6 +313,7 @@ export function CreatorDirectory({
 }): ReactNode {
   const [query, setQuery] = useState('')
   const [sortMode, setSortMode] = useState<SortMode>('featured')
+  const [shown, setShown] = useState(PAGE)
   const normalizedQuery = query
     .trim()
     .replace(/^@/u, '')
@@ -371,14 +363,14 @@ export function CreatorDirectory({
   return (
     <div className="creator-directory">
       <header className="creator-best-heading">
-        <h1 id="creator-monthly-title" className="sr-only">
-          이달의 작가
+        <h1 id="creator-monthly-title">
+          이달의 작가 <span>{monthLabel}</span>
         </h1>
         <div className="creator-best-month">
           <CreatorSeasonTag monthLabel={monthLabel} />
           <p>
-            이달의 크리에이터에게{' '}
-            <Link href="/creators/season-tags">시즌 태그</Link>가 부여됩니다.
+            이달의 작가에게는{' '}
+            <Link href="/creators/season-tags">시즌 태그</Link>를 드려요.
           </p>
         </div>
       </header>
@@ -389,15 +381,9 @@ export function CreatorDirectory({
         aria-labelledby="creator-worlds-title"
       >
         <header>
-          <div>
-            <span className="creator-eyebrow">INSIDE THEIR WORLDS</span>
-            <h2 id="creator-worlds-title">
-              {normalizedQuery === ''
-                ? '작가들의 작품 세계'
-                : '검색한 작가와 작품'}
-            </h2>
-            <p>작가의 개성과 이야기를 작품으로 만나보세요.</p>
-          </div>
+          <h2 id="creator-worlds-title">
+            {normalizedQuery === '' ? '모든 작가' : '검색한 작가와 작품'}
+          </h2>
           <span aria-live="polite">{creators.length}명의 작가</span>
         </header>
         <div className="creator-directory-tools">
@@ -467,11 +453,22 @@ export function CreatorDirectory({
           </div>
         ) : (
           <div className="creator-directory-grid">
-            {creators.map((creator) => (
+            {creators.slice(0, shown).map((creator) => (
               <CreatorWorld key={creator.handle} creator={creator} />
             ))}
           </div>
         )}
+        {creators.length > shown ? (
+          <button
+            type="button"
+            className="creator-directory-more"
+            onClick={() => {
+              setShown(shown + PAGE)
+            }}
+          >
+            작가 더 보기
+          </button>
+        ) : null}
       </section>
     </div>
   )

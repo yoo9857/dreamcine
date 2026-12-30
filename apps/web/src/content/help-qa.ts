@@ -234,9 +234,9 @@ const entries: readonly HelpEntry[] = [
     prompts: ['작품 등록', '미디어 보관함', '영상 업로드'],
     keywords: ['스튜디오', '업로드'],
     answer:
-      '제작 권한이 있는 계정은 /studio 에서 작품을 관리합니다. 작품 등록은 /studio/new, 미디어 보관함은 /studio/upload 입니다.',
-    href: '/studio',
-    linkLabel: '스튜디오',
+      '/upload 에서 영상을 고르고 제목과 사용한 AI 도구를 쓰면 공개됩니다. 이메일 인증을 마친 회원이면 누구나 올릴 수 있습니다. 올린 작품은 /studio 에서 공개 상태를 바꾸거나 고칩니다.',
+    href: '/upload',
+    linkLabel: '영상 올리기',
   },
   {
     id: 'account',

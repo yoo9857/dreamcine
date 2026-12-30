@@ -63,7 +63,7 @@ Errors:   E_USER_EMAIL_TAKEN, E_USER_HANDLE_TAKEN, E_VALIDATION, E_RATE_LIMITED
 
 | 메서드 | 경로 | 권한 | 설명 |
 |---|---|---|---|
-| POST | `/api/uploads` | CREATOR | 업로드 세션 생성 + 파트 서명 URL 발급 |
+| POST | `/api/uploads` | 로그인 | 업로드 세션 생성 + 파트 서명 URL 발급. 이메일 인증을 마친 `VIEWER` 는 여기서 `CREATOR` 가 된다(관리자가 내린 계정 제외) |
 | GET | `/api/uploads/:id` | 소유자 | 세션 상태 조회 (재개용) |
 | POST | `/api/uploads/:id/parts` | 소유자 | 만료된 파트 URL 재발급 |
 | POST | `/api/uploads/:id/complete` | 소유자 | 멀티파트 완료 → 트랜스코드 큐 발행 |
@@ -128,10 +128,12 @@ Response: 200 {
 | GET | `/api/series/:id` | — | 상세 + 에피소드 목록 |
 | PATCH | `/api/series/:id` | 소유자 | 수정 |
 | DELETE | `/api/series/:id` | 소유자 | 소프트 삭제 |
+| POST | `/api/releases` | CREATOR | 영상 한 편을 한 번에 내보낸다: 작품 생성(필요할 때) → 회차 생성 → 공개. 변환 중이면 `SCHEDULED` 로 두고 끝나는 대로 공개 |
 | POST | `/api/episodes` | CREATOR | 에피소드 생성 (assetId 연결) |
 | GET | `/api/episodes/:id` | — | 상세 |
 | PATCH | `/api/episodes/:id` | 소유자 | 수정 |
 | DELETE | `/api/episodes/:id` | 소유자 | REMOVED 전이 |
+| POST | `/api/episodes/:id/cover` | 소유자 | 표지 바꾸기. `{ image }` 는 JPEG·PNG·WebP data URL, 서버가 다시 인코딩한다 |
 | POST | `/api/episodes/:id/publish` | 소유자 | 상태 전이 |
 | GET | `/api/episodes/:id/playback` | — | 재생 정보 발급 |
 | POST | `/api/episodes/:id/age-confirm` | 선택 | 연령 확인 증명 쿠키 발급 |

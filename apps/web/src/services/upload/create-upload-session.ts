@@ -22,6 +22,7 @@ import {
 } from '@aidream/storage'
 
 import type { RouteSession } from '@/src/auth/types'
+import { startCreating } from '@/src/services/creator/start-creating'
 
 import { assertDailyQuota } from './quota'
 
@@ -45,9 +46,11 @@ export async function createUploadSession(
   session: RouteSession,
   input: CreateUploadInput,
 ): Promise<CreateUploadResult> {
+  // 첫 업로드가 곧 크리에이터 시작이다. 지원서나 승인을 거치지 않는다.
+  const role = await startCreating(session)
   const actor = {
     id: session.userId,
-    role: session.user.role,
+    role,
     status: session.user.status,
     emailVerified: session.user.emailVerified,
   }

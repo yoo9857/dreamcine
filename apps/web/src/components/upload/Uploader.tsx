@@ -2,14 +2,7 @@
 
 import { ERROR_CODES, type ErrorCode } from '@aidream/core'
 import { Button, ErrorState } from '@aidream/ui'
-import {
-  ArrowRight,
-  CheckCircle2,
-  Library,
-  Plus,
-  UploadCloud,
-} from 'lucide-react'
-import Link from 'next/link'
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import * as React from 'react'
 import {
@@ -130,14 +123,11 @@ export function Uploader({
           event.preventDefault()
         }}
         onDrop={onDrop}
-        className="flex min-h-52 flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed border-border bg-bg-elevated p-8 text-center"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-border px-6 py-5"
       >
-        <UploadCloud aria-hidden="true" className="size-10 text-accent" />
         <div>
           <p className="font-semibold text-fg">영상 파일을 놓아주세요</p>
-          <p className="mt-1 text-sm text-fg-muted">
-            MP4, MOV, MKV, WebM · 업로드하면서 제목과 설명을 작성할 수 있습니다.
-          </p>
+          <p className="mt-1 text-sm text-fg-muted">MP4, MOV, MKV, WebM</p>
         </div>
         <input
           ref={inputRef}
@@ -148,11 +138,11 @@ export function Uploader({
           aria-label="업로드할 영상 선택"
           disabled={isBusy}
         />
-        <Button onClick={openPicker} disabled={isBusy}>
+        <Button variant="secondary" onClick={openPicker} disabled={isBusy}>
           {file === null ? '파일 선택' : '다른 파일 선택'}
         </Button>
         {file === null ? null : (
-          <p className="max-w-full truncate text-sm text-fg-secondary">
+          <p className="w-full truncate text-sm text-fg-secondary">
             선택한 파일: {file.name}
           </p>
         )}
@@ -170,32 +160,6 @@ export function Uploader({
             void upload.retry()
           }}
         />
-      ) : null}
-
-      {upload.state.phase === 'ready' && context === 'library' ? (
-        <section
-          className="studio-upload-next"
-          aria-labelledby="upload-next-title"
-        >
-          <CheckCircle2 aria-hidden="true" />
-          <div>
-            <span>NEXT STEP</span>
-            <h2 id="upload-next-title">이제 영상을 작품에 연결하세요</h2>
-            <p>
-              준비된 영상은 미디어 보관함에 저장되었습니다. 만들기에서 기존
-              작품의 회차로 연결하거나 새 작품을 만들 수 있습니다.
-            </p>
-            <div>
-              <Link href="/studio/new" className="studio-button primary">
-                <Plus aria-hidden="true" /> 작품에 연결하기{' '}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-              <a href="#library" className="studio-upload-library-link">
-                <Library aria-hidden="true" /> 업로드한 원본 확인
-              </a>
-            </div>
-          </div>
-        </section>
       ) : null}
 
       {upload.state.phase === 'ready' && context === 'episode' ? (

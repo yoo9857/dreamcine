@@ -15,8 +15,11 @@ import type { RouteSession } from '@/src/auth/types'
 
 const MAX_POSTER_BYTES = 4 * 1024 * 1024
 
-function decodeWebp(dataUrl: string): Buffer {
-  const match = /^data:image\/webp;base64,([A-Za-z0-9+/=]+)$/u.exec(dataUrl)
+/** 사파리는 캔버스를 WebP 로 내보내지 못한다. 그래서 JPEG 도 받는다. */
+function decodePoster(dataUrl: string): Buffer {
+  const match = /^data:image\/(?:webp|jpeg);base64,([A-Za-z0-9+/=]+)$/u.exec(
+    dataUrl,
+  )
   if (match?.[1] === undefined) {
     throw new AppError('E_VALIDATION', { field: 'image' })
   }
@@ -25,7 +28,8 @@ function decodeWebp(dataUrl: string): Buffer {
     buffer.length >= 12 &&
     buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
     buffer.subarray(8, 12).toString('ascii') === 'WEBP'
-  if (!webp || buffer.length === 0 || buffer.length > MAX_POSTER_BYTES) {
+  const jpeg = buffer.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))
+  if ((!webp && !jpeg) || buffer.length > MAX_POSTER_BYTES) {
     throw new AppError('E_VALIDATION', { field: 'image' })
   }
   return buffer
@@ -52,7 +56,7 @@ export async function uploadSeriesPoster(
   let width: number
   let height: number
   try {
-    const optimized = await sharp(decodeWebp(dataUrl), {
+    const optimized = await sharp(decodePoster(dataUrl), {
       limitInputPixels: 40_000_000,
       animated: false,
     })

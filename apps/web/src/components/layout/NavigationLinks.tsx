@@ -123,11 +123,10 @@ export function NavigationLinks({
     ...(authenticated
       ? ([{ href: '/messages', label: '메시지', icon: 'messages' }] as const)
       : []),
-    {
-      href: creatorRegistered ? '/studio' : '/creator-apply',
-      label: '스튜디오',
-      icon: 'studio',
-    },
+    // 아직 올린 적이 없으면 스튜디오에는 볼 것이 없다. 바로 올리게 한다.
+    creatorRegistered
+      ? { href: '/studio', label: '스튜디오', icon: 'studio' }
+      : { href: '/upload', label: '올리기', icon: 'studio' },
   ]
 
   const activeIndex = items.findIndex((item) => isItemActive(pathname, item))

@@ -152,7 +152,7 @@ describe('Uploader', () => {
     expect(screen.getByLabelText('업로드할 영상 선택')).not.toBeNull()
   })
 
-  it('준비 완료 후 작품 연결을 다음 단계로 안내한다', () => {
+  it('준비가 끝나면 아래 목록을 새로 읽는다', () => {
     mocks.state = initialState({
       phase: 'ready',
       uploadId: 'upl_1',
@@ -161,13 +161,7 @@ describe('Uploader', () => {
     })
     render(<Uploader />)
 
-    expect(
-      screen.getByRole('heading', { name: '이제 영상을 작품에 연결하세요' }),
-    ).not.toBeNull()
-    // 등록 진입점은 `/studio/new` 하나다. 예전의 "작품 선택"·"새 작품 만들기"
-    // 두 갈래를 하나로 합쳤다.
-    const next = screen.getByRole('link', { name: /작품에 연결하기/u })
-    expect(next.getAttribute('href')).toBe('/studio/new')
+    expect(screen.getByText('영상 준비가 완료되었습니다')).not.toBeNull()
     expect(router.refresh).toHaveBeenCalledOnce()
   })
 

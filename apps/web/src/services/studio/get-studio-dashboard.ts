@@ -1,5 +1,4 @@
 import {
-  getStudioDashboardRecord,
   getStudioSeriesAnalyticsRecord,
   listAvailableStudioAssets,
   listStudioMediaRecords,
@@ -7,18 +6,6 @@ import {
 import { cdnUrl, thumbUrl } from '@aidream/storage/cdn'
 
 import type { RouteSession } from '@/src/auth/types'
-
-export async function getStudioDashboard(session: RouteSession) {
-  const record = await getStudioDashboardRecord(session.userId)
-  return {
-    ...record,
-    recentEpisodes: record.recentEpisodes.map((episode) => ({
-      ...episode,
-      thumbUrl: episode.thumbKey === null ? null : cdnUrl(episode.thumbKey),
-      updatedAt: episode.updatedAt.toISOString(),
-    })),
-  }
-}
 
 export async function getAvailableStudioAssets(session: RouteSession) {
   const assets = await listAvailableStudioAssets(session.userId)
@@ -63,7 +50,6 @@ export async function getStudioSeriesAnalytics(
   }
 }
 
-export type StudioDashboard = Awaited<ReturnType<typeof getStudioDashboard>>
 export type StudioAssetOption = Awaited<
   ReturnType<typeof getAvailableStudioAssets>
 >[number]

@@ -14,7 +14,7 @@ import {
   transitionEpisode,
   updateAssetStatus,
 } from '@aidream/db'
-import type { BrowserContext, Page } from '@playwright/test'
+import type { BrowserContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from './fixtures'
 
@@ -71,62 +71,45 @@ async function readyAsset(userId: string): Promise<string> {
   return asset.id
 }
 
+/** 스튜디오에서 올리다 만 영상을 이어서 새 시리즈의 1화로 저장한다. */
 async function createSeriesAndEpisode(
   page: Page,
   userId: string,
   title: string,
 ): Promise<void> {
-  const assetId = await readyAsset(userId)
-  let createRequests = 0
+  await readyAsset(userId)
+  let releases = 0
   page.on('request', (request) => {
-    if (request.url().endsWith('/api/episodes') && request.method() === 'POST')
-      createRequests += 1
+    if (request.url().endsWith('/api/releases')) releases += 1
   })
-  await page.goto('/studio/new')
-  const newSeries = page.getByRole('radio', { name: /새 시리즈 만들기/u })
-  if (await newSeries.count())
-    await page.getByText('새 시리즈 만들기', { exact: true }).click()
-  await page.getByLabel('시리즈 제목').fill(title)
-  await page.getByRole('button', { name: '만들고 다음' }).click()
+  await page.goto('/studio')
+  await page.getByRole('button', { name: '이어서 쓰기' }).first().click()
+  // 옆 카드는 누를 수 없지만 찾기에는 걸린다. 지금 카드 안에서만 찾는다.
+  const card = (name: string): Locator =>
+    page.getByRole('region', { name, exact: true })
+  const name = card('제목').getByRole('textbox', { name: '제목' })
+  // 파일 이름이 제목으로 채워지면 이어 쓸 준비가 끝난 것이다.
+  await expect(name).toHaveValue('episode')
+  await name.fill('첫 번째 꿈')
+  await card('제목').getByRole('button', { name: '다음' }).click()
+  await card('AI 도구').getByRole('button', { name: 'Kling' }).click()
+  await card('AI 도구').getByRole('button', { name: '다음' }).click()
+  const last = card('공개')
+  await last.getByRole('button', { name: '시리즈', exact: true }).click()
+  // 이미 만든 시리즈가 있으면 그것이 먼저 골라져 있다.
+  const another = last.getByRole('button', { name: '새 시리즈', exact: true })
+  if (await another.count()) await another.click()
+  await last.getByLabel('새 시리즈 이름').fill(title)
+  expect(releases).toBe(0)
+  await last.getByRole('button', { name: '비공개로 저장' }).click()
   await expect(
-    page.getByRole('heading', { name: '이야기를 담은 영상을 준비하세요' }),
+    page.getByRole('heading', { name: '비공개로 저장했어요' }),
   ).toBeVisible()
-  await page.locator(`input[name="assetId"][value="${assetId}"]`).check()
-  await page.getByRole('button', { name: '다음 · 정보 입력' }).click()
-  await page.getByLabel('회차', { exact: true }).fill('1')
-  await page.getByLabel('회차 제목').fill('첫 번째 꿈')
-  await page
-    .getByLabel('AI 제작 표기')
-    .fill('생성형 AI로 배경과 음향을 제작했습니다.')
-  await page.getByRole('button', { name: '2. 영상 준비', exact: true }).click()
-  await page.getByRole('button', { name: '다음 · 정보 입력' }).click()
-  await expect(page.getByLabel('회차 제목')).toHaveValue('첫 번째 꿈')
-  await expect(page.getByLabel('AI 제작 표기')).toHaveValue(
-    '생성형 AI로 배경과 음향을 제작했습니다.',
-  )
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => {
-          resolve()
-        }),
-      ),
-  )
-  expect(createRequests).toBe(0)
-  const created = page.waitForResponse(
-    (response) =>
-      response.url().endsWith('/api/episodes') &&
-      response.request().method() === 'POST',
-  )
-  await page.getByRole('button', { name: /초안으로 등록/u }).click()
-  expect((await created).status()).toBe(201)
-  expect(createRequests).toBe(1)
+  expect(releases).toBe(1)
+  await page.getByRole('link', { name: '내 작품에서 보기' }).click()
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await expect(
-    page.getByRole('heading', { name: '초안으로 안전하게 저장했습니다' }),
-  ).toBeVisible()
-  await page.getByRole('link', { name: '시리즈 관리로', exact: true }).click()
-  await expect(
-    page.getByRole('row').filter({ hasText: '첫 번째 꿈' }),
+    page.getByRole('listitem').filter({ hasText: '1화 첫 번째 꿈' }),
   ).toBeVisible()
 }
 
@@ -167,11 +150,11 @@ test('US-02 크리에이터가 시리즈를 만들고 첫 에피소드를 공개
         response.url().endsWith('/publish') &&
         response.request().method() === 'POST',
     )
-    await page.getByRole('button', { name: '공개' }).click()
+    const state = page.getByRole('combobox', { name: '첫 번째 꿈 공개 상태' })
+    await state.selectOption({ label: '지금 공개하기' })
     expect((await published).status()).toBe(200)
     await page.reload()
-    const row = page.getByRole('row').filter({ hasText: '첫 번째 꿈' })
-    await expect(row.getByText('공개', { exact: true })).toBeVisible()
+    await expect(state).toContainText('비공개로 바꾸기')
   } finally {
     await deleteAuthSession(session.sessionToken)
   }
@@ -184,27 +167,25 @@ test('US-08 예약 에피소드가 예정 시각에 한 번만 공개된다', as
   const session = await creatorSession(context)
   try {
     await createSeriesAndEpisode(page, session.userId, `US-08 ${randomUUID()}`)
-    const publishAt = new Date(Date.now() + 1_500)
-    page.once('dialog', (dialog) => dialog.accept(publishAt.toISOString()))
     const scheduled = page.waitForResponse(
       (response) =>
         response.url().endsWith('/publish') &&
         response.request().method() === 'POST',
     )
-    await page.getByRole('button', { name: '예약' }).click()
+    const state = page.getByRole('combobox', { name: '첫 번째 꿈 공개 상태' })
+    // 처음 채워진 시각은 한 시간 뒤다.
+    await state.selectOption({ label: '시간 정해서 공개하기' })
+    await page.getByRole('button', { name: '예약하기' }).click()
     expect((await scheduled).status()).toBe(200)
     await page.reload()
-    const row = page.getByRole('row').filter({ hasText: '첫 번째 꿈' })
-    await expect(row.getByText('예약', { exact: true })).toBeVisible()
-    await expect
-      .poll(() => Date.now())
-      .toBeGreaterThanOrEqual(publishAt.getTime())
-
-    expect(await publishDue(new Date())).toBe(1)
-    await page.reload()
-    await expect(row.getByText('공개', { exact: true })).toBeVisible()
+    await expect(state).toContainText('공개 예정')
 
     expect(await publishDue(new Date())).toBe(0)
+    const later = new Date(Date.now() + 2 * 60 * 60 * 1000)
+    expect(await publishDue(later)).toBe(1)
+    await page.reload()
+    await expect(state).toContainText('비공개로 바꾸기')
+    expect(await publishDue(later)).toBe(0)
   } finally {
     await deleteAuthSession(session.sessionToken)
   }

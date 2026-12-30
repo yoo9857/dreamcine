@@ -149,6 +149,104 @@ export function findSeriesAspectRatios(
   })
 }
 
+export interface SeriesOpeningEpisode {
+  readonly id: string
+  readonly seasonNumber: number
+  readonly number: number
+  readonly title: string
+  readonly thumbKey: string | null
+  readonly durationSec: number | null
+}
+
+/** 작품을 바로 재생하거나 회차를 골라 들어갈 때 쓰는 것. */
+export interface SeriesOpening {
+  readonly episodeCount: number
+  readonly first: SeriesOpeningEpisode
+  /** 최근 회차 네 개. 오래된 것부터. */
+  readonly recent: readonly SeriesOpeningEpisode[]
+}
+
+/** 지금 볼 수 있는 회차만 센다. 하나도 없는 작품은 빠진다. */
+export function listSeriesOpenings(
+  seriesIds: readonly string[],
+): Promise<ReadonlyMap<string, SeriesOpening>> {
+  return executeDb(async () => {
+    if (seriesIds.length === 0) return new Map()
+    const playable = {
+      status: 'PUBLISHED' as const,
+      visibility: 'PUBLIC' as const,
+      deletedAt: null,
+      asset: { status: 'READY' as const },
+    }
+    const select = {
+      id: true,
+      number: true,
+      title: true,
+      thumbKey: true,
+      season: { select: { number: true } },
+      asset: { select: { durationSec: true, posterKey: true } },
+    }
+    const where = { id: { in: [...seriesIds] }, deletedAt: null }
+    const [firsts, latest] = await Promise.all([
+      db.series.findMany({
+        where,
+        select: {
+          id: true,
+          _count: { select: { episodes: { where: playable } } },
+          episodes: {
+            where: playable,
+            orderBy: [{ season: { number: 'asc' } }, { number: 'asc' }],
+            take: 1,
+            select,
+          },
+        },
+      }),
+      db.series.findMany({
+        where,
+        select: {
+          id: true,
+          episodes: {
+            where: playable,
+            orderBy: [{ season: { number: 'desc' } }, { number: 'desc' }],
+            take: 4,
+            select,
+          },
+        },
+      }),
+    ])
+    const toEpisode = (
+      row: (typeof latest)[number]['episodes'][number],
+    ): SeriesOpeningEpisode => ({
+      id: row.id,
+      seasonNumber: row.season?.number ?? 1,
+      number: row.number,
+      title: row.title,
+      thumbKey: row.thumbKey ?? row.asset?.posterKey ?? null,
+      durationSec: row.asset?.durationSec ?? null,
+    })
+    const recent = new Map(
+      latest.map((row) => [row.id, row.episodes.map(toEpisode).reverse()]),
+    )
+    return new Map(
+      firsts.flatMap((row) => {
+        const first = row.episodes[0]
+        return first === undefined
+          ? []
+          : [
+              [
+                row.id,
+                {
+                  episodeCount: row._count.episodes,
+                  first: toEpisode(first),
+                  recent: recent.get(row.id) ?? [],
+                },
+              ] as const,
+            ]
+      }),
+    )
+  })
+}
+
 export function findPublicSeriesDetail(
   id: string,
 ): Promise<SeriesDetailRecord | null> {
@@ -311,5 +409,63 @@ export function softDeleteSeries(id: string): Promise<Series> {
       data: { seriesCount: { decrement: 1 } },
     })
     return mapSeries(row)
+  })
+}
+
+export interface SeriesPlace {
+  readonly id: string
+  readonly title: string
+  /** 지금 이어 가고 있는 시즌. 새 회차는 여기에 붙는다. */
+  readonly season: number
+  /** 그 시즌의 최근 회차. 번호가 작은 것부터다. */
+  readonly recent: readonly {
+    readonly number: number
+    readonly thumbKey: string | null
+  }[]
+}
+
+/** 올리기 화면에서 "어느 시리즈의 몇 화인지" 를 보여줄 때 쓴다. */
+export function listSeriesPlaces(
+  ownerId: string,
+): Promise<readonly SeriesPlace[]> {
+  return executeDb(async () => {
+    const rows = await db.series.findMany({
+      where: { ownerId, workType: 'SERIES', deletedAt: null },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      take: 200,
+      select: {
+        id: true,
+        title: true,
+        seasons: {
+          orderBy: { number: 'desc' },
+          take: 1,
+          select: {
+            number: true,
+            episodes: {
+              where: { deletedAt: null },
+              orderBy: { number: 'desc' },
+              take: 3,
+              select: { number: true, thumbKey: true },
+            },
+          },
+        },
+      },
+    })
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      season: row.seasons[0]?.number ?? 1,
+      recent: [...(row.seasons[0]?.episodes ?? [])].reverse(),
+    }))
+  })
+}
+
+export function latestSeasonNumber(seriesId: string): Promise<number> {
+  return executeDb(async () => {
+    const last = await db.season.aggregate({
+      where: { seriesId },
+      _max: { number: true },
+    })
+    return last._max.number ?? 1
   })
 }

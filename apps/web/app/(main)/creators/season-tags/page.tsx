@@ -41,7 +41,7 @@ export default async function SeasonTagsPage() {
       <main className="creator-tag-gallery">
         <header>
           <Link href="/creators" className="creator-home-link">
-            <ArrowLeft aria-hidden="true" /> 이달의 크리에이터
+            <ArrowLeft aria-hidden="true" /> 이달의 작가
           </Link>
           <h1>시즌 태그 컬렉션</h1>
           <p>계절의 심볼, 선정 연도, 월별 마크를 담은 크리에이터 에디션.</p>

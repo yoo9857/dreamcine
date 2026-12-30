@@ -1,7 +1,6 @@
 'use client'
 
 import type { WorkType } from '@aidream/core'
-import { BarChart3, Clock3, Eye, Search, Users } from 'lucide-react'
 import Link from 'next/link'
 import React, { useMemo, useState, type ReactNode } from 'react'
 
@@ -10,35 +9,44 @@ import type {
   StudioSeriesAnalytics,
 } from '@/src/services/studio/get-studio-dashboard'
 
-type Sort = 'VIEWS' | 'WATCH' | 'ENGAGEMENT' | 'EPISODE'
+import { percent } from './percent'
+import { countLabel } from './studio-format'
+import styles from './works.module.css'
 
-function compact(value: string | number): string {
-  return new Intl.NumberFormat('ko-KR', { notation: 'compact' }).format(
-    typeof value === 'string' ? BigInt(value) : value,
-  )
+type Sort = 'EPISODE' | 'VIEWS' | 'WATCH' | 'ENGAGEMENT'
+
+function reactions(item: {
+  readonly likeCount: number
+  readonly commentCount: number
+  readonly shareCount: number
+}): number {
+  return item.likeCount + item.commentCount + item.shareCount
 }
 
-function percent(numerator: number, denominator: number | bigint): string {
-  const divisor =
-    typeof denominator === 'bigint' ? Number(denominator) : denominator
-  if (divisor <= 0) return '—'
-  return `${String(Math.min(999, Math.round((numerator / divisor) * 100)))}%`
-}
-
-function watchHours(episode: StudioEpisodeAnalytics): number {
-  return (
-    Number((BigInt(episode.viewCount) * BigInt(episode.avgWatchSec)) / 360n) /
-    10
-  )
+function views(episode: StudioEpisodeAnalytics): number {
+  return Number(BigInt(episode.viewCount))
 }
 
 function engagement(episode: StudioEpisodeAnalytics): number {
-  const views = Number(BigInt(episode.viewCount))
-  return views === 0
-    ? 0
-    : (episode.likeCount + episode.commentCount + episode.shareCount) / views
+  const count = views(episode)
+  return count === 0 ? 0 : reactions(episode) / count
 }
 
+const COMPARE: Readonly<
+  Record<
+    Sort,
+    (left: StudioEpisodeAnalytics, right: StudioEpisodeAnalytics) => number
+  >
+> = {
+  EPISODE: (left, right) =>
+    (left.seasonNumber ?? 1) - (right.seasonNumber ?? 1) ||
+    left.number - right.number,
+  VIEWS: (left, right) => views(right) - views(left),
+  WATCH: (left, right) => right.avgWatchSec - left.avgWatchSec,
+  ENGAGEMENT: (left, right) => engagement(right) - engagement(left),
+}
+
+/** 작품의 숫자. 위는 전부 더한 것, 아래는 회차끼리 견준 것이다. */
 export function SeriesPerformancePanel({
   analytics,
   workType = 'SERIES',
@@ -46,211 +54,137 @@ export function SeriesPerformancePanel({
   readonly analytics: StudioSeriesAnalytics
   readonly workType?: WorkType
 }): ReactNode {
-  const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<Sort>('VIEWS')
-  const episodes = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase('ko-KR')
-    return [...analytics.episodes]
-      .filter(
-        (episode) =>
-          normalized === '' ||
-          episode.title.toLocaleLowerCase('ko-KR').includes(normalized),
-      )
-      .sort((left, right) => {
-        if (sort === 'EPISODE') {
-          return (
-            (left.seasonNumber ?? 1) - (right.seasonNumber ?? 1) ||
-            left.number - right.number
-          )
-        }
-        if (sort === 'WATCH') return watchHours(right) - watchHours(left)
-        if (sort === 'ENGAGEMENT') return engagement(right) - engagement(left)
-        return Number(BigInt(right.viewCount) - BigInt(left.viewCount))
-      })
-  }, [analytics.episodes, query, sort])
-  const totalWatchHours = Number(BigInt(analytics.totals.watchSeconds)) / 3600
-  const interactions =
-    analytics.totals.likes + analytics.totals.comments + analytics.totals.shares
-  const episodic = workType === 'SERIES'
+  const [sort, setSort] = useState<Sort>('EPISODE')
+  const { totals } = analytics
+  const serial = workType === 'SERIES'
+  const seasons = new Set(
+    analytics.episodes.map((episode) => episode.seasonNumber ?? 1),
+  ).size
+  const episodes = useMemo(
+    () => [...analytics.episodes].sort(COMPARE[sort]),
+    [analytics.episodes, sort],
+  )
+  const hours = Number(BigInt(totals.watchSeconds)) / 3600
 
   return (
-    <div className="studio-performance-panel">
-      <div className="studio-performance-kpis">
-        <article>
-          <Eye aria-hidden="true" />
-          <span>누적 조회수</span>
-          <strong>{compact(analytics.totals.views)}</strong>
-          <small>전체 상태 콘텐츠 합계</small>
-        </article>
-        <article>
-          <Clock3 aria-hidden="true" />
-          <span>추정 시청 시간</span>
-          <strong>
-            {totalWatchHours.toLocaleString('ko-KR', {
-              maximumFractionDigits: 1,
-            })}
-            시간
-          </strong>
-          <small>조회수 × 평균 시청시간</small>
-        </article>
-        <article>
-          <Users aria-hidden="true" />
-          <span>기록된 시청자</span>
-          <strong>{compact(analytics.totals.uniqueViewers)}</strong>
-          <small>로그인·진행 저장 사용자</small>
-        </article>
-        <article>
-          <BarChart3 aria-hidden="true" />
-          <span>참여율</span>
-          <strong>
-            {percent(interactions, BigInt(analytics.totals.views))}
-          </strong>
-          <small>좋아요·댓글·공유 / 조회</small>
-        </article>
-      </div>
-
-      <div className="studio-performance-toolbar">
-        <label>
-          <Search aria-hidden="true" />
-          <span className="sr-only">{episodic ? '회차' : '영상'} 검색</span>
-          <input
-            type="search"
-            value={query}
-            placeholder={episodic ? '회차 검색' : '영상 검색'}
-            onChange={(event) => {
-              setQuery(event.currentTarget.value)
-            }}
-          />
-        </label>
-        <label>
-          <span>정렬</span>
-          <select
-            value={sort}
-            onChange={(event) => {
-              setSort(event.currentTarget.value as Sort)
-            }}
-          >
-            <option value="VIEWS">조회수 높은 순</option>
-            <option value="WATCH">시청 시간 높은 순</option>
-            <option value="ENGAGEMENT">참여율 높은 순</option>
-            <option value="EPISODE">{episodic ? '회차 순' : '등록 순'}</option>
-          </select>
-        </label>
-      </div>
-
+    <div className={styles.performance}>
+      <dl>
+        <div>
+          <dt>조회</dt>
+          <dd>{countLabel(totals.views)}</dd>
+        </div>
+        <div>
+          <dt>본 시간</dt>
+          <dd>
+            {hours.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}시간
+          </dd>
+        </div>
+        <div>
+          <dt>좋아요 · 댓글 · 공유</dt>
+          <dd>{countLabel(totals.likes + totals.comments + totals.shares)}</dd>
+        </div>
+        <div>
+          <dt>끝까지 본 사람</dt>
+          <dd>{percent(totals.completedViewers, totals.uniqueViewers)}</dd>
+        </div>
+      </dl>
       {episodes.length === 0 ? (
-        <div className="studio-performance-empty">
-          <BarChart3 aria-hidden="true" />
-          <strong>
-            {analytics.episodes.length === 0
-              ? `분석할 ${episodic ? '회차' : '영상'}가 없습니다`
-              : '검색 결과가 없습니다'}
-          </strong>
-          <p>
-            {analytics.episodes.length === 0
-              ? `첫 ${episodic ? '회차' : '영상'}를 연결하면 데이터가 이곳에 표시됩니다.`
-              : '다른 제목으로 검색해 보세요.'}
-          </p>
-        </div>
+        <p className={styles.nothing}>영상을 공개하면 이곳에 숫자가 쌓여요.</p>
       ) : (
-        <div className="studio-table-scroll">
-          <table className="studio-performance-table">
-            <thead>
-              <tr>
-                <th>콘텐츠</th>
-                <th>노출 / 조회</th>
-                <th>평균 시청</th>
-                <th>참여</th>
-                <th>완주</th>
-                <th>상세</th>
-              </tr>
-            </thead>
-            <tbody>
-              {episodes.map((episode) => (
-                <tr key={episode.id}>
-                  <td>
-                    <span className="studio-performance-title">
-                      <span>
-                        {episode.thumbUrl === null ? null : (
-                          <img src={episode.thumbUrl} alt="" />
-                        )}
-                      </span>
-                      <span>
-                        <strong>{episode.title}</strong>
-                        <small>
-                          {episodic ? (
-                            <>
-                              {episode.seasonNumber === null
-                                ? ''
-                                : `시즌 ${String(episode.seasonNumber)} · `}
-                              {episode.number}화 · {episode.status}
-                            </>
-                          ) : (
-                            `영상 ${String(episode.number)} · ${episode.status}`
-                          )}
-                        </small>
-                      </span>
-                    </span>
-                  </td>
-                  <td>
-                    <strong>{compact(episode.impressionCount)}</strong>
-                    <small>
-                      조회 {compact(episode.viewCount)} · 전환{' '}
-                      {percent(
-                        Number(BigInt(episode.viewCount)),
-                        BigInt(episode.impressionCount),
-                      )}
-                    </small>
-                  </td>
-                  <td>
-                    <strong>{episode.avgWatchSec}초</strong>
-                    <small>
-                      평균 시청률{' '}
-                      {episode.durationSec === null
-                        ? '—'
-                        : percent(episode.avgWatchSec, episode.durationSec)}
-                    </small>
-                  </td>
-                  <td>
-                    <strong>
-                      {percent(
-                        episode.likeCount +
-                          episode.commentCount +
-                          episode.shareCount,
-                        BigInt(episode.viewCount),
-                      )}
-                    </strong>
-                    <small>
-                      좋아요 {compact(episode.likeCount)} · 댓글{' '}
-                      {compact(episode.commentCount)}
-                    </small>
-                  </td>
-                  <td>
-                    <strong>
-                      {percent(episode.completedViewers, episode.uniqueViewers)}
-                    </strong>
-                    <small>
-                      기록 사용자 {compact(episode.uniqueViewers)}명
-                    </small>
-                  </td>
-                  <td>
-                    <Link
-                      href={`/studio/series/${analytics.series.id}/episodes/${episode.id}`}
-                    >
-                      데이터 보기
-                    </Link>
-                  </td>
+        <>
+          <div className={styles.scroll}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    {episodes.length < 2 ? (
+                      '영상'
+                    ) : (
+                      <select
+                        aria-label="정렬"
+                        value={sort}
+                        onChange={(event) => {
+                          setSort(event.currentTarget.value as Sort)
+                        }}
+                      >
+                        <option value="EPISODE">
+                          {serial ? '회차 순서' : '올린 순서'}
+                        </option>
+                        <option value="VIEWS">조회 많은 순</option>
+                        <option value="WATCH">오래 본 순</option>
+                        <option value="ENGAGEMENT">반응 좋은 순</option>
+                      </select>
+                    )}
+                  </th>
+                  <th scope="col">노출</th>
+                  <th scope="col">조회</th>
+                  <th scope="col">평균 시청</th>
+                  <th scope="col">반응</th>
+                  <th scope="col">끝까지</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {episodes.map((episode) => (
+                  <tr key={episode.id}>
+                    <th scope="row">
+                      <Link
+                        href={`/studio/series/${analytics.series.id}/episodes/${episode.id}`}
+                      >
+                        <span className={styles.cover}>
+                          {episode.thumbUrl === null ? null : (
+                            <img src={episode.thumbUrl} alt="" loading="lazy" />
+                          )}
+                        </span>
+                        <span>
+                          {serial ? (
+                            <em>
+                              {seasons > 1
+                                ? `시즌 ${String(episode.seasonNumber ?? 1)} `
+                                : ''}
+                              {episode.number}화{' '}
+                            </em>
+                          ) : null}
+                          {episode.title}
+                        </span>
+                      </Link>
+                    </th>
+                    <td>{countLabel(episode.impressionCount)}</td>
+                    <td>
+                      {countLabel(episode.viewCount)}
+                      <small>
+                        본 비율{' '}
+                        {percent(
+                          views(episode),
+                          Number(BigInt(episode.impressionCount)),
+                        )}
+                      </small>
+                    </td>
+                    <td>
+                      {episode.avgWatchSec}초
+                      <small>
+                        {episode.durationSec === null
+                          ? '—'
+                          : `전체의 ${percent(episode.avgWatchSec, episode.durationSec)}`}
+                      </small>
+                    </td>
+                    <td>
+                      {percent(reactions(episode), views(episode))}
+                      <small>
+                        좋아요 {countLabel(episode.likeCount)} · 댓글{' '}
+                        {countLabel(episode.commentCount)}
+                      </small>
+                    </td>
+                    <td>
+                      {percent(episode.completedViewers, episode.uniqueViewers)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>끝까지 본 비율은 로그인하고 본 사람만 세요.</p>
+        </>
       )}
-      <p className="studio-analytics-scope">
-        완주율과 기록된 시청자는 로그인 상태에서 재생 진행이 저장된 사용자만
-        포함합니다. 일별 추이·유입 경로·기기·구간별 이탈은 이벤트 원장 구축 후
-        제공됩니다.
-      </p>
     </div>
   )
 }

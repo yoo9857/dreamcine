@@ -12,6 +12,12 @@ const nextConfig = {
   reactStrictMode: true,
   async redirects() {
     return [
+      // 올리는 길은 `/upload` 하나다. 예전 등록 화면의 링크와 북마크를 모은다.
+      ...['/studio/new', '/studio/series/new'].map((source) => ({
+        source,
+        destination: '/upload',
+        permanent: false,
+      })),
       {
         source: '/opengraph-image',
         destination: '/opengraph-image.png',

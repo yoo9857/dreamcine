@@ -17,8 +17,6 @@ import { Uploader } from '@/src/components/upload/Uploader'
 import { readApiError } from '@/src/lib/error-messages'
 import type { StudioAssetOption } from '@/src/services/studio/get-studio-dashboard'
 
-import { OPEN_EPISODE_CREATOR } from './episode-create-events'
-
 // 등록 창을 열어야 보이는 양식이다. 회차 목록만 보는 사람은 내려받지 않는다.
 const CreateEpisodeForm = lazy(async () => {
   const { CreateEpisodeForm: Form } = await import('./CreateEpisodeForm')
@@ -121,11 +119,9 @@ export function EpisodeCreateWorkspace({
     const showFromHash = (): void => {
       if (window.location.hash === '#new-episode') show()
     }
-    window.addEventListener(OPEN_EPISODE_CREATOR, show)
     window.addEventListener('hashchange', showFromHash)
     showFromHash()
     return () => {
-      window.removeEventListener(OPEN_EPISODE_CREATOR, show)
       window.removeEventListener('hashchange', showFromHash)
     }
   }, [])
@@ -147,11 +143,12 @@ export function EpisodeCreateWorkspace({
     <>
       <Button
         type="button"
+        variant="secondary"
         onClick={() => {
           setOpen(true)
         }}
       >
-        <Plus aria-hidden="true" /> {episodic ? '회차 추가' : '영상 추가'}
+        {episodic ? '회차 추가' : '다른 버전 추가'}
       </Button>
       {open ? (
         <div

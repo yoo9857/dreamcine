@@ -1,32 +1,38 @@
+import { LIMITS, type EpisodeStatus, type WorkType } from '@aidream/core'
 import { Prisma } from '@prisma/client'
 import { db } from '../client.js'
 import { executeDb } from '../errors.js'
 
-export interface StudioDashboardRecord {
-  readonly totals: {
-    readonly series: number
-    readonly episodes: number
-    readonly views: string
-    readonly followers: number
-    readonly likes: number
-    readonly comments: number
-  }
-  readonly episodeStatus: readonly {
-    readonly status: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'HIDDEN' | 'REMOVED'
-    readonly count: number
-  }[]
-  readonly recentEpisodes: readonly {
+type AssetStatus = 'PENDING' | 'PROBING' | 'TRANSCODING' | 'READY' | 'FAILED'
+
+export interface StudioTotals {
+  readonly views: string
+  readonly followers: number
+  readonly likes: number
+  readonly comments: number
+}
+
+export interface StudioWorkRecord {
+  readonly id: string
+  readonly title: string
+  readonly workType: WorkType
+  readonly posterKey: string | null
+  readonly isCompleted: boolean
+  readonly totalViews: string
+  readonly updatedAt: Date
+  readonly counts: Readonly<Partial<Record<EpisodeStatus, number>>>
+  /** 최근 회차. 먼저 나온 것부터다. */
+  readonly recent: readonly {
     readonly id: string
-    readonly seriesId: string
-    readonly seriesTitle: string
-    readonly title: string
     readonly number: number
-    readonly status: 'DRAFT' | 'SCHEDULED' | 'PUBLISHED' | 'HIDDEN' | 'REMOVED'
+    readonly season: number
+    readonly title: string
+    readonly status: EpisodeStatus
+    readonly publishAt: Date | null
     readonly thumbKey: string | null
-    readonly viewCount: string
-    readonly likeCount: number
-    readonly commentCount: number
-    readonly updatedAt: Date
+    readonly assetId: string | null
+    readonly assetStatus: AssetStatus | null
+    readonly durationSec: number | null
   }[]
 }
 
@@ -76,6 +82,7 @@ export interface StudioSeriesAnalyticsRecord {
     readonly seasonNumber: number | null
     readonly seasonTitle: string | null
     readonly thumbKey: string | null
+    readonly assetStatus: AssetStatus | null
     readonly durationSec: number | null
     readonly viewCount: string
     readonly impressionCount: string
@@ -90,83 +97,101 @@ export interface StudioSeriesAnalyticsRecord {
   }[]
 }
 
-export function getStudioDashboardRecord(
-  ownerId: string,
-): Promise<StudioDashboardRecord> {
+export function getStudioTotals(ownerId: string): Promise<StudioTotals> {
   return executeDb(async () => {
-    const [user, seriesCount, engagement, statuses, recentEpisodes] =
-      await Promise.all([
-        db.user.findUniqueOrThrow({
-          where: { id: ownerId, deletedAt: null },
-          select: { followerCount: true },
-        }),
-        db.series.count({ where: { ownerId, deletedAt: null } }),
-        db.episode.aggregate({
-          where: {
-            deletedAt: null,
-            series: { ownerId, deletedAt: null },
-          },
-          _count: { _all: true },
-          _sum: { viewCount: true, likeCount: true, commentCount: true },
-        }),
-        db.episode.groupBy({
-          by: ['status'],
-          where: {
-            deletedAt: null,
-            series: { ownerId, deletedAt: null },
-          },
-          _count: { _all: true },
-        }),
-        db.episode.findMany({
-          where: {
-            deletedAt: null,
-            series: { ownerId, deletedAt: null },
-          },
-          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-          take: 6,
-          select: {
-            id: true,
-            seriesId: true,
-            title: true,
-            number: true,
-            status: true,
-            thumbKey: true,
-            viewCount: true,
-            likeCount: true,
-            commentCount: true,
-            updatedAt: true,
-            series: { select: { title: true } },
-          },
-        }),
-      ])
-
+    const [user, sums] = await Promise.all([
+      db.user.findUniqueOrThrow({
+        where: { id: ownerId, deletedAt: null },
+        select: { followerCount: true },
+      }),
+      db.episode.aggregate({
+        where: { deletedAt: null, series: { ownerId, deletedAt: null } },
+        _sum: { viewCount: true, likeCount: true, commentCount: true },
+      }),
+    ])
     return {
-      totals: {
-        series: seriesCount,
-        episodes: engagement._count._all,
-        views: (engagement._sum.viewCount ?? 0n).toString(),
-        followers: user.followerCount,
-        likes: engagement._sum.likeCount ?? 0,
-        comments: engagement._sum.commentCount ?? 0,
-      },
-      episodeStatus: statuses.map((row) => ({
-        status: row.status,
-        count: row._count._all,
-      })),
-      recentEpisodes: recentEpisodes.map((episode) => ({
-        id: episode.id,
-        seriesId: episode.seriesId,
-        seriesTitle: episode.series.title,
-        title: episode.title,
-        number: episode.number,
-        status: episode.status,
-        thumbKey: episode.thumbKey,
-        viewCount: episode.viewCount.toString(),
-        likeCount: episode.likeCount,
-        commentCount: episode.commentCount,
-        updatedAt: episode.updatedAt,
-      })),
+      views: (sums._sum.viewCount ?? 0n).toString(),
+      followers: user.followerCount,
+      likes: sums._sum.likeCount ?? 0,
+      comments: sums._sum.commentCount ?? 0,
     }
+  })
+}
+
+/** 스튜디오 첫 화면의 작품 목록. 작품마다 최근 회차 네 개까지 함께 준다. */
+export function listStudioWorkRecords(
+  ownerId: string,
+): Promise<readonly StudioWorkRecord[]> {
+  return executeDb(async () => {
+    const [works, statuses] = await Promise.all([
+      db.series.findMany({
+        where: { ownerId, deletedAt: null },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        take: LIMITS.SERIES_PER_USER,
+        select: {
+          id: true,
+          title: true,
+          workType: true,
+          posterKey: true,
+          isCompleted: true,
+          totalViews: true,
+          updatedAt: true,
+          episodes: {
+            where: { deletedAt: null },
+            orderBy: [{ season: { number: 'desc' } }, { number: 'desc' }],
+            take: 4,
+            select: {
+              id: true,
+              number: true,
+              title: true,
+              status: true,
+              publishAt: true,
+              thumbKey: true,
+              durationSec: true,
+              assetId: true,
+              season: { select: { number: true } },
+              asset: {
+                select: { status: true, posterKey: true, durationSec: true },
+              },
+            },
+          },
+        },
+      }),
+      db.episode.groupBy({
+        by: ['seriesId', 'status'],
+        where: { deletedAt: null, series: { ownerId, deletedAt: null } },
+        _count: { _all: true },
+      }),
+    ])
+    const counts = new Map<string, Partial<Record<EpisodeStatus, number>>>()
+    for (const row of statuses) {
+      counts.set(row.seriesId, {
+        ...counts.get(row.seriesId),
+        [row.status]: row._count._all,
+      })
+    }
+    return works.map((work) => ({
+      id: work.id,
+      title: work.title,
+      workType: work.workType,
+      posterKey: work.posterKey,
+      isCompleted: work.isCompleted,
+      totalViews: work.totalViews.toString(),
+      updatedAt: work.updatedAt,
+      counts: counts.get(work.id) ?? {},
+      recent: [...work.episodes].reverse().map((episode) => ({
+        id: episode.id,
+        number: episode.number,
+        season: episode.season?.number ?? 1,
+        title: episode.title,
+        status: episode.status,
+        publishAt: episode.publishAt,
+        thumbKey: episode.thumbKey ?? episode.asset?.posterKey ?? null,
+        assetId: episode.assetId,
+        assetStatus: episode.asset?.status ?? null,
+        durationSec: episode.durationSec ?? episode.asset?.durationSec ?? null,
+      })),
+    }))
   })
 }
 
@@ -291,7 +316,9 @@ export function getStudioSeriesAnalyticsRecord(
           publishedAt: true,
           updatedAt: true,
           season: { select: { number: true, title: true } },
-          asset: { select: { durationSec: true, posterKey: true } },
+          asset: {
+            select: { status: true, durationSec: true, posterKey: true },
+          },
         },
       }),
       db.watchProgress.groupBy({
@@ -345,6 +372,7 @@ export function getStudioSeriesAnalyticsRecord(
       seasonNumber: episode.season?.number ?? null,
       seasonTitle: episode.season?.title ?? null,
       thumbKey: episode.thumbKey ?? episode.asset?.posterKey ?? null,
+      assetStatus: episode.asset?.status ?? null,
       durationSec: episode.durationSec ?? episode.asset?.durationSec ?? null,
       viewCount: episode.viewCount.toString(),
       impressionCount: episode.impressionCount.toString(),

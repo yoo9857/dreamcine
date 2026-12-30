@@ -16,6 +16,7 @@ const PROTECTED_PREFIXES = [
   '/admin',
   '/notifications',
   '/following',
+  '/upload',
 ] as const
 
 function createNonce(): string {

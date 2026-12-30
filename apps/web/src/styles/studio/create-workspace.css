@@ -132,9 +132,6 @@ body.studio-modal-open {
   overflow: auto;
   padding: 22px 26px 26px;
 }
-.studio-create-workspace-body .studio-upload-next {
-  margin-top: 0;
-}
 .studio-upload-inline-ready {
   display: flex;
   align-items: center;
@@ -218,12 +215,6 @@ body.studio-modal-open {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-}
-
-.studio-series-page .studio-episode-form {
-  grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.95fr);
-  gap: 0;
-  padding: 0;
 }
 .studio-episode-form-main {
   min-width: 0;
@@ -411,99 +402,8 @@ body.studio-modal-open {
   color: var(--aidream-fg-muted);
   font-size: 9px;
 }
-.studio-preview-switch {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 12px;
-}
-.studio-preview-switch a {
-  padding: 6px 9px;
-  border-radius: 6px;
-  color: var(--aidream-fg-muted);
-  font-size: 9px;
-  font-weight: 750;
-  text-decoration: none;
-}
-.studio-preview-switch a[aria-current='page'] {
-  color: var(--aidream-fg);
-  background: var(--aidream-bg-elevated);
-}
 
 /* 작품 썸네일은 숏폼 9:16, 그 외 콘텐츠는 16:9로 저장·표시한다. */
-.studio-series-page .studio-series-header {
-  grid-template-columns: 190px minmax(0, 1fr);
-}
-.studio-series-page
-  .studio-series-header:has(.studio-series-cover.is-vertical) {
-  grid-template-columns: 116px minmax(0, 1fr);
-}
-.studio-series-cover.is-horizontal {
-  width: 190px;
-  aspect-ratio: 16 / 9;
-}
-.studio-series-cover.is-vertical {
-  width: 116px;
-  aspect-ratio: 9 / 16;
-}
-.studio-series-cover {
-  position: relative;
-  overflow: visible;
-}
-.studio-series-cover > img {
-  overflow: hidden;
-  border-radius: 9px;
-}
-.studio-series-cover > input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: 0;
-}
-.studio-series-cover > button {
-  position: absolute;
-  right: 7px;
-  bottom: 7px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 9px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 7px;
-  color: #fff;
-  background: rgb(8 9 12 / 0.82);
-  font-size: 8px;
-  font-weight: 800;
-  backdrop-filter: blur(8px);
-  cursor: pointer;
-}
-.studio-series-cover > button svg {
-  width: 12px;
-}
-.studio-series-cover > button:disabled svg {
-  animation: studio-spin 0.8s linear infinite;
-}
-.studio-series-cover > small {
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  padding: 4px 6px;
-  border-radius: 5px;
-  color: #fff;
-  background: rgb(8 9 12 / 0.74);
-  font-size: 7px;
-  font-weight: 850;
-}
-.studio-series-cover > p[role='alert'] {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 2;
-  width: 260px;
-  margin: 0;
-  color: var(--aidream-danger);
-  font-size: 8px;
-}
 @keyframes studio-spin {
   to {
     transform: rotate(360deg);
@@ -533,9 +433,6 @@ body.studio-modal-open {
   .studio-create-tabs svg {
     display: none;
   }
-  .studio-series-page .studio-episode-form {
-    grid-template-columns: 1fr;
-  }
   .studio-episode-form-main {
     padding-right: 0;
   }
@@ -553,14 +450,5 @@ body.studio-modal-open {
   .studio-episode-identity-grid > *,
   .studio-episode-meta-grid > * {
     grid-column: 1;
-  }
-  .studio-series-page .studio-series-header,
-  .studio-series-page
-    .studio-series-header:has(.studio-series-cover.is-vertical) {
-    grid-template-columns: 104px minmax(0, 1fr);
-  }
-  .studio-series-cover.is-horizontal,
-  .studio-series-cover.is-vertical {
-    width: 104px;
   }
 }

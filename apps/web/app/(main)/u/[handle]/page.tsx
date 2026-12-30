@@ -1,7 +1,6 @@
 import {
   AppError,
   canStartConversation,
-  isShortFormFormat,
   isAuthorRole,
   type SeriesResponse,
   type UserLink,
@@ -11,7 +10,6 @@ import { Avatar, TierBadge } from '@aidream/ui'
 import {
   ArrowRight,
   BadgeCheck,
-  CalendarDays,
   Globe,
   Link2,
   Mail,
@@ -28,13 +26,18 @@ import type { ReactNode } from 'react'
 import { getServerSession } from '@/src/auth/server-session'
 import { DiscoveryFooter } from '@/src/components/discovery/DiscoveryFooter'
 import { DiscoveryTopbar } from '@/src/components/discovery/DiscoveryTopbar'
+import {
+  compact,
+  CreatorWorks,
+  type CreatorWorkItem,
+} from '@/src/components/profile/CreatorWorks'
 import { ProfileShareButton } from '@/src/components/profile/ProfileShareButton'
 import { CreatorSeasonAwards } from '@/src/components/user/CreatorSeasonAwards'
 import { JsonLd } from '@/src/components/seo/JsonLd'
 import { FollowButton } from '@/src/components/social/FollowButton'
-import { workTypeLabel } from '@/src/components/studio/work-types'
 import { profileJsonLd } from '@/src/lib/seo/json-ld'
 import { absoluteUrlOrNull } from '@/src/lib/site-url'
+import '@/src/components/creator/creator-fonts.css'
 import '@/src/styles/profile-showcase.css'
 import {
   higgsfieldProfile,
@@ -42,8 +45,11 @@ import {
   higgsfieldWorkCard,
   isHiggsfieldHandle,
 } from '@/src/content/higgsfield'
+import {
+  creatorWorkKind,
+  getCreatorWorks,
+} from '@/src/services/user/get-creator-works'
 import { getProfile } from '@/src/services/user/get-profile'
-import { getProfileSeries } from '@/src/services/user/get-profile-series'
 import {
   getRelatedCreators,
   type RelatedCreator,
@@ -199,30 +205,23 @@ const PREVIEW_SERIES: readonly SeriesResponse[] = FALLBACK_POSTERS.map(
   }),
 )
 
-function posterFor(series: SeriesResponse, index: number): string {
-  return (
-    series.posterUrl ??
-    FALLBACK_POSTERS.at(index % FALLBACK_POSTERS.length) ??
-    '/brand/posters/tomorrow.png'
-  )
-}
-
-const COMPACT = new Intl.NumberFormat('ko-KR', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
-
-/** 1.2만, 3,400 처럼 한국어 단위로 줄인다. 조회수는 문자열(BigInt)로 온다. */
-function compact(value: number | string): string {
-  const number = typeof value === 'string' ? Number(value) : value
-  return Number.isFinite(number) ? COMPACT.format(number) : '0'
-}
-
 const JOINED = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric',
   month: 'long',
   timeZone: 'Asia/Seoul',
 })
+
+/** 미리보기와 제휴 작품은 DB 에 회차가 없다. */
+function withoutOpening(series: SeriesResponse): CreatorWorkItem {
+  return {
+    series,
+    posterUrl: series.posterUrl ?? null,
+    playHref: null,
+    durationSec: null,
+    episodeCount: series.episodeCount,
+    recent: [],
+  }
+}
 
 function linkHref(link: UserLink): string {
   return link.kind === 'EMAIL' && !link.url.startsWith('mailto:')
@@ -234,65 +233,6 @@ function LinkIcon({ kind }: { readonly kind: UserLink['kind'] }): ReactNode {
   if (kind === 'EMAIL') return <Mail aria-hidden="true" />
   if (kind === 'WEBSITE') return <Globe aria-hidden="true" />
   return <Link2 aria-hidden="true" />
-}
-
-/**
- * 롱폼 포스터는 16:9, 숏폼은 9:16 으로 올라온다(SeriesPosterUploader).
- * 예전 카드는 모든 포스터를 세로로 잘라 화면 하나에 두 편만 보였다.
- */
-function WorkCard({
-  series,
-  index,
-  featured = false,
-  href,
-  meta,
-}: {
-  readonly series: SeriesResponse
-  readonly index: number
-  readonly featured?: boolean
-  readonly href?: string
-  readonly meta?: string
-}): ReactNode {
-  const vertical = isShortFormFormat(series)
-  const className = [
-    'cp-card',
-    vertical ? 'is-vertical' : '',
-    featured ? 'is-featured' : '',
-  ]
-    .filter((name) => name !== '')
-    .join(' ')
-  return (
-    <li className={className}>
-      <Link href={href ?? `/series/${series.id}`}>
-        <span className="cp-card-media">
-          <img
-            src={posterFor(series, index)}
-            alt=""
-            loading={index < 4 ? 'eager' : 'lazy'}
-            decoding="async"
-          />
-          <span className="cp-card-badges">
-            {featured ? <span className="is-hot">인기 1위</span> : null}
-            <span>{workTypeLabel(series.workType)}</span>
-            {series.isCompleted ? <span>완결</span> : null}
-          </span>
-          <span className="cp-card-play" aria-hidden="true">
-            <Play fill="currentColor" />
-          </span>
-        </span>
-        <span className="cp-card-copy">
-          <strong>{series.title}</strong>
-          {featured && series.synopsis !== null ? (
-            <span className="cp-card-synopsis">{series.synopsis}</span>
-          ) : null}
-          <small>
-            {meta ??
-              `${String(series.episodeCount)}화 · 조회 ${compact(series.totalViews)}`}
-          </small>
-        </span>
-      </Link>
-    </li>
-  )
 }
 
 /**
@@ -416,11 +356,14 @@ function RelatedCreatorCard({
             ) : null}
           </strong>
           <small>
-            작품 {creator.seriesCount}편 · 팔로워{' '}
-            {compact(creator.followerCount)}
+            {[
+              ...(creator.seriesCount > 0
+                ? [`작품 ${String(creator.seriesCount)}편`]
+                : []),
+              `팔로워 ${compact(creator.followerCount)}`,
+            ].join(' · ')}
           </small>
         </span>
-        <ArrowRight aria-hidden="true" />
       </Link>
     </li>
   )
@@ -507,13 +450,28 @@ export default async function ProfilePage({
           ? PREVIEW_PROFILE_ALIASES[handle]
           : undefined
     const isPortfolioPreview = previewProfile !== undefined
-    const [profile, series, relatedCreators] = isPartner
-      ? [higgsfieldProfile(), higgsfieldSeriesList(), []]
+    const [profile, works, relatedCreators]: [
+      UserProfile,
+      readonly CreatorWorkItem[],
+      readonly RelatedCreator[],
+    ] = isPartner
+      ? [
+          higgsfieldProfile(),
+          higgsfieldSeriesList().map((item) => ({
+            ...withoutOpening(item),
+            override: higgsfieldWorkCard(item.id) ?? undefined,
+          })),
+          [],
+        ]
       : isPortfolioPreview
-        ? [previewProfile, PREVIEW_SERIES, PREVIEW_RELATED_CREATORS]
+        ? [
+            previewProfile,
+            PREVIEW_SERIES.map(withoutOpening),
+            PREVIEW_RELATED_CREATORS,
+          ]
         : await Promise.all([
             getProfile(handle, session),
-            getProfileSeries(handle),
+            getCreatorWorks(handle),
             getRelatedCreators(handle),
           ])
     const isSelf = !isPartner && session?.user.handle === profile.handle
@@ -521,33 +479,39 @@ export default async function ProfilePage({
 
     // 숫자는 이 화면에 실제로 보이는 공개 작품에서 센다. 프로필 집계는 비공개
     // 작품까지 세어 "작품 9편" 아래에 6편만 보이는 어긋남을 만들었다.
-    const byViews = [...series].sort(
-      (left, right) => Number(right.totalViews) - Number(left.totalViews),
-    )
-    const longFormByDate = series.filter((item) => !isShortFormFormat(item))
-    // 가장 많이 본 롱폼을 그리드 첫 칸에 2x2 로 키운다. 따로 큰 영역을 두면
-    // 노트북 첫 화면이 그것으로 차서 다른 작품이 보이지 않는다.
-    // 조회가 하나도 없으면 "인기 1위" 가 거짓말이 된다. 키우지 않는다.
-    const featured =
-      longFormByDate.length >= 3
-        ? byViews.find(
-            (item) => !isShortFormFormat(item) && Number(item.totalViews) > 0,
-          )
-        : undefined
-    const longForm =
-      featured === undefined
-        ? longFormByDate
-        : [featured, ...longFormByDate.filter((item) => item !== featured)]
-    const shortForm = series.filter((item) => isShortFormFormat(item))
-    const episodeTotal = series.reduce(
-      (sum, item) => sum + item.episodeCount,
+    const views = works.reduce(
+      (sum, work) => sum + Number(work.series.totalViews),
       0,
     )
-    const heroImage =
-      profile.bannerUrl ??
-      (byViews[0] === undefined
-        ? FALLBACK_POSTERS[0]
-        : posterFor(byViews[0], 0))
+    // 맨 위에는 가장 많이 본 작품의 장면을 건다. 세로 영상은 넓은 자리에
+    // 맞지 않으므로 가로 작품이 하나도 없을 때만 쓴다.
+    const top = [...works].sort(
+      (left, right) =>
+        Number(creatorWorkKind(left.series) === 'SHORT') -
+          Number(creatorWorkKind(right.series) === 'SHORT') ||
+        Number(right.series.totalViews) - Number(left.series.totalViews),
+    )[0]
+    // 세로 작품만 있으면 한 장을 늘리지 않고 여러 장면을 나란히 건다.
+    const portraits =
+      profile.bannerUrl === null &&
+      top !== undefined &&
+      creatorWorkKind(top.series) === 'SHORT'
+        ? [...new Set(works.map((work) => work.posterUrl))].filter(
+            (url) => url !== null,
+          )
+        : []
+    const heroImages =
+      portraits.length >= 3
+        ? portraits.slice(0, 5)
+        : [profile.bannerUrl ?? top?.posterUrl].filter((url) => url != null)
+    // 한 편뿐이면 맨 위 장면이 곧 그 작품이다. 아래에 또 놓지 않는다.
+    const onlyWork =
+      works.length === 1 &&
+      profile.bannerUrl === null &&
+      top?.playHref != null &&
+      creatorWorkKind(top.series) !== 'SERIES'
+    const playHref = top?.override?.href ?? top?.playHref
+    const about = profile.bio ?? profile.channelDescription
     const links = [...profile.links].sort(
       (left, right) => left.order - right.order,
     )
@@ -567,88 +531,61 @@ export default async function ProfilePage({
         <DiscoveryTopbar user={session?.user ?? null} />
 
         <main className="cp">
-          <section className="cp-hero" aria-labelledby="cp-name">
-            <div className="cp-hero-art" aria-hidden="true">
-              <img src={heroImage} alt="" fetchPriority="high" />
+          <section
+            className="cp-hero"
+            data-art={heroImages.length > 0}
+            aria-labelledby="cp-name"
+          >
+            {heroImages.length === 0 ? null : (
+              <div className="cp-hero-art" aria-hidden="true">
+                {heroImages.map((url) => (
+                  <img key={url} src={url} alt="" fetchPriority="high" />
+                ))}
+              </div>
+            )}
+
+            <Avatar
+              name={profile.displayName}
+              src={profile.avatarUrl}
+              size="lg"
+              className="cp-avatar"
+            />
+
+            <div className="cp-identity">
+              <h1 id="cp-name">
+                {profile.displayName}
+                {profile.isVerified ? (
+                  <BadgeCheck
+                    className="cp-verified"
+                    role="img"
+                    aria-label="인증 채널"
+                  />
+                ) : null}
+              </h1>
+              <p className="cp-handle">
+                <span>@{profile.handle}</span>
+                <TierBadge tier={profile.tier} size="sm" />
+                <CreatorSeasonAwards handle={profile.handle} />
+                <span>{JOINED.format(profile.joinedAt)} 가입</span>
+              </p>
             </div>
 
-            <div className="cp-hero-inner">
-              <Avatar
-                name={profile.displayName}
-                src={profile.avatarUrl}
-                size="lg"
-                className="cp-avatar"
-              />
-
-              <div className="cp-identity">
-                <h1 id="cp-name">
-                  {profile.displayName}
-                  {profile.isVerified ? (
-                    <BadgeCheck
-                      className="cp-verified"
-                      role="img"
-                      aria-label="인증 채널"
-                    />
-                  ) : null}
-                </h1>
-                <p className="cp-handle">
-                  <span>@{profile.handle}</span>
-                  <TierBadge tier={profile.tier} size="sm" />
-                  <CreatorSeasonAwards handle={profile.handle} />
-                  <span className="cp-joined">
-                    <CalendarDays aria-hidden="true" />
-                    {JOINED.format(profile.joinedAt)} 가입
-                  </span>
-                </p>
-                <p className="cp-bio">
-                  {profile.bio ??
-                    profile.channelDescription ??
-                    '장면과 감정 사이의 이야기를 영상으로 기록합니다.'}
-                </p>
-                {profile.channelKeywords.length === 0 ? null : (
-                  <ul className="cp-tags" aria-label="채널 키워드">
-                    {profile.channelKeywords.map((keyword) => (
-                      <li key={keyword}>#{keyword}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="cp-actions">
-                {isPartner ? null : isSelf ? (
-                  <Link href="/account#profile" className="cp-manage">
-                    <PencilLine aria-hidden="true" />
-                    프로필 관리
-                  </Link>
-                ) : session === null ? (
-                  // 비활성 버튼은 고장처럼 보인다. 로그인 후 이 화면으로 돌아온다.
-                  <Link
-                    href={`/login?next=${encodeURIComponent(`/u/${profile.handle}`)}`}
-                    className="cp-follow-login"
-                  >
-                    <UserPlus aria-hidden="true" />
-                    팔로우
-                  </Link>
-                ) : (
-                  <div className="cp-follow">
-                    <FollowButton
-                      handle={profile.handle}
-                      initialFollowing={profile.isFollowing}
-                      initialCount={profile.followerCount ?? 0}
-                      disabled={profile.isBlocked}
-                    />
-                  </div>
-                )}
-                {isPartner ? null : (
-                  <MessageAction entry={messageEntry} handle={profile.handle} />
-                )}
-                <ProfileShareButton
-                  title={`${profile.displayName} (@${profile.handle}) · ilog`}
-                />
-              </div>
-            </div>
-
-            <div className="cp-hero-foot">
+            <div className="cp-about">
+              {about === null ? (
+                // 쓰지 않은 소개를 지어내지 않는다. 본인에게만 쓸 곳을 알려준다.
+                isSelf ? (
+                  <Link href="/account#profile">소개를 써 주세요</Link>
+                ) : null
+              ) : (
+                <p>{about}</p>
+              )}
+              {profile.channelKeywords.length === 0 ? null : (
+                <ul className="cp-tags" aria-label="채널 키워드">
+                  {profile.channelKeywords.map((keyword) => (
+                    <li key={keyword}>#{keyword}</li>
+                  ))}
+                </ul>
+              )}
               <dl className="cp-stats">
                 {profile.followerCount === null ? null : (
                   <div>
@@ -658,19 +595,48 @@ export default async function ProfilePage({
                 )}
                 <div>
                   <dt>작품</dt>
-                  <dd>{series.length}</dd>
+                  <dd>{works.length}</dd>
                 </div>
-                <div>
-                  <dt>회차</dt>
-                  <dd>{compact(episodeTotal)}</dd>
-                </div>
-                {isPartner && profile.totalViews === '0' ? null : (
+                {views === 0 ? null : (
                   <div>
-                    <dt>총 조회</dt>
-                    <dd>{compact(profile.totalViews)}</dd>
+                    <dt>조회</dt>
+                    <dd>{compact(views)}</dd>
                   </div>
                 )}
               </dl>
+            </div>
+
+            <div className="cp-actions">
+              {isPartner ? null : isSelf ? (
+                <Link href="/account#profile" className="cp-manage">
+                  <PencilLine aria-hidden="true" />
+                  프로필 관리
+                </Link>
+              ) : session === null ? (
+                // 비활성 버튼은 고장처럼 보인다. 로그인 후 이 화면으로 돌아온다.
+                <Link
+                  href={`/login?next=${encodeURIComponent(`/u/${profile.handle}`)}`}
+                  className="cp-follow-login"
+                >
+                  <UserPlus aria-hidden="true" />
+                  팔로우
+                </Link>
+              ) : (
+                <div className="cp-follow">
+                  <FollowButton
+                    handle={profile.handle}
+                    initialFollowing={profile.isFollowing}
+                    initialCount={profile.followerCount ?? 0}
+                    disabled={profile.isBlocked}
+                  />
+                </div>
+              )}
+              {isPartner ? null : (
+                <MessageAction entry={messageEntry} handle={profile.handle} />
+              )}
+              <ProfileShareButton
+                title={`${profile.displayName} (@${profile.handle}) · ilog`}
+              />
               {links.length === 0 ? null : (
                 <ul className="cp-links" aria-label="외부 링크">
                   {links.map((link) => (
@@ -688,63 +654,31 @@ export default async function ProfilePage({
                 </ul>
               )}
             </div>
-          </section>
 
-          <section className="cp-section" id="works" aria-labelledby="cp-works">
-            <header className="cp-section-head">
-              <h2 id="cp-works">
-                작품 <span>{series.length}</span>
-              </h2>
-            </header>
-            {series.length === 0 ? (
-              <div className="cp-empty">
-                <strong>아직 공개한 작품이 없습니다</strong>
-                <p>첫 작품이 공개되면 이곳에 가장 먼저 올라옵니다.</p>
-              </div>
-            ) : (
-              <>
-                {longForm.length === 0 ? null : (
-                  <ul className="cp-grid">
-                    {longForm.map((item, index) => {
-                      const partner = higgsfieldWorkCard(item.id)
-                      return (
-                        <WorkCard
-                          key={item.id}
-                          series={item}
-                          index={index}
-                          featured={item === featured}
-                          {...(partner ?? {})}
-                        />
-                      )
-                    })}
-                  </ul>
-                )}
-                {shortForm.length === 0 ? null : (
-                  <>
-                    <h3 className="cp-subhead">숏폼</h3>
-                    <ul className="cp-grid is-vertical">
-                      {shortForm.map((item, index) => {
-                        const partner = higgsfieldWorkCard(item.id)
-                        return (
-                          <WorkCard
-                            key={item.id}
-                            series={item}
-                            index={index}
-                            {...(partner ?? {})}
-                          />
-                        )
-                      })}
-                    </ul>
-                  </>
-                )}
-              </>
+            {top === undefined || playHref == null ? null : (
+              <Link href={playHref} className="cp-spotlight">
+                <Play aria-hidden="true" fill="currentColor" />
+                <span>
+                  <small>{onlyWork ? '첫 작품' : '대표작'}</small>
+                  <strong>{top.series.title}</strong>
+                </span>
+              </Link>
             )}
           </section>
+
+          {onlyWork ? null : works.length === 0 ? (
+            <div className="cp-empty">
+              <strong>아직 공개한 작품이 없어요</strong>
+              {isSelf ? <Link href="/upload">첫 영상 올리기</Link> : null}
+            </div>
+          ) : (
+            <CreatorWorks works={works} />
+          )}
 
           {relatedCreators.length === 0 ? null : (
             <section className="cp-section" aria-labelledby="cp-related">
               <header className="cp-section-head">
-                <h2 id="cp-related">비슷한 작가</h2>
+                <h2 id="cp-related">다른 작가</h2>
                 <Link href="/creators" className="cp-more">
                   모든 작가 <ArrowRight aria-hidden="true" />
                 </Link>

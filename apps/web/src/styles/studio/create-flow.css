@@ -9,28 +9,6 @@
    작품 → 영상 → 회차를 한 화면에서 끝내는 단일 진입점. 예전의 "업로드"·"새
    시리즈" 두 갈래를 대체한다. 단계 탭은 모달용 .studio-create-tabs 를
    재사용하되, 전체 화면 폭에 맞게 여백만 다시 잡는다. */
-.studio-topbar-create {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin-left: auto;
-  padding: 9px 16px;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #ff5a5f, #ff1e2d);
-}
-.studio-topbar-create:hover {
-  filter: brightness(1.08);
-}
-.studio-topbar-create svg {
-  width: 15px;
-}
-.studio-topbar > div:first-child {
-  margin-right: auto;
-}
-
 .studio-create-flow {
   overflow: hidden;
   border: 1px solid var(--aidream-border-subtle);
@@ -242,14 +220,6 @@
 }
 .studio-create-target span {
   color: var(--aidream-fg-muted);
-}
-
-.studio-page-note {
-  font-size: 13px;
-  color: var(--aidream-fg-muted);
-}
-.studio-page-note a {
-  color: var(--aidream-accent);
 }
 
 /* 등록 항목을 같은 페이지에 유지한다. 업로더는 성공 화면에서도 해제하지 않는다. */

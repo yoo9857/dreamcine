@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   abortMultipart: vi.fn(),
   listUploadedParts: vi.fn(),
   enqueue: vi.fn(),
+  startCreatingAsMember: vi.fn(),
 }))
 
 vi.mock('@aidream/db', () => ({
@@ -28,6 +29,7 @@ vi.mock('@aidream/db', () => ({
   sumUploadBytesSince: mocks.sumUploadBytesSince,
   finalizeUploadAsset: mocks.finalizeUploadAsset,
   findAssetByUploadId: mocks.findAssetByUploadId,
+  startCreatingAsMember: mocks.startCreatingAsMember,
 }))
 
 vi.mock('@aidream/storage', async () => {
@@ -137,7 +139,17 @@ describe('createUploadSession — 순서와 권한', () => {
     expect(result.parts).toHaveLength(1)
   })
 
-  it('VIEWER 는 업로드할 수 없다', async () => {
+  it('시청자는 첫 업로드에서 크리에이터가 되어 바로 올린다', async () => {
+    mocks.startCreatingAsMember.mockResolvedValue('CREATOR')
+    const result = await createUploadSession(
+      routeSession({ role: 'VIEWER' }),
+      input,
+    )
+    expect(result.parts).toHaveLength(1)
+  })
+
+  it('관리자가 시청자로 내린 계정은 업로드할 수 없다', async () => {
+    mocks.startCreatingAsMember.mockResolvedValue('VIEWER')
     await expect(
       createUploadSession(routeSession({ role: 'VIEWER' }), input),
     ).rejects.toMatchObject({ code: 'E_PERM_DENIED' })
