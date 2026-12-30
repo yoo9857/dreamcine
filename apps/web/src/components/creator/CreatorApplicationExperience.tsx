@@ -379,7 +379,7 @@ export function CreatorApplicationExperience() {
           .join(' ') || undefined,
     }
   }
-  function validate(form: HTMLFormElement, all = false) {
+  function findErrors(form: HTMLFormElement, all = false) {
     const body = readForm(form)
     const errors: Record<string, string> = {}
     if (all || step === 0) {
@@ -413,9 +413,19 @@ export function CreatorApplicationExperience() {
       }
     }
     if ((all || step === 3) && body.pitch.length < 40)
-      errors.pitch = `앞뒤 공백을 제외하고 40자 이상 적어주세요. 현재 ${String(body.pitch.length)}자예요.`
+      errors.pitch = '앞뒤 공백을 제외하고 40자 이상 적어주세요.'
     if ((all || step === reviewStep) && !body.privacyConsent)
       errors.privacyConsent = '개인정보 수집·이용에 동의해 주세요.'
+    return errors
+  }
+  /** 오류가 떠 있는 칸을 바르게 고치면 다음 버튼을 누르기 전에 오류를 지운다. */
+  function clearFixedError(event: SyntheticEvent<HTMLFormElement>) {
+    const { name } = event.target as HTMLInputElement
+    if (!fieldErrors[name] || findErrors(event.currentTarget)[name]) return
+    setFieldErrors(({ [name]: _fixed, ...rest }) => rest)
+  }
+  function validate(form: HTMLFormElement, all = false) {
+    const errors = findErrors(form, all)
     setFieldErrors(errors)
     const first = Object.keys(errors)[0]
     if (!first) return true
@@ -653,6 +663,7 @@ export function CreatorApplicationExperience() {
               className={styles.form}
               ref={formRef}
               noValidate
+              onInput={clearFixedError}
               onSubmit={(event) => {
                 void submit(event)
               }}

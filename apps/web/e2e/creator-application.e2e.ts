@@ -146,6 +146,24 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   ).toBeVisible()
 })
 
+test('오류가 난 칸을 바르게 고치면 그 칸의 오류만 바로 사라진다', async ({
+  page,
+}) => {
+  await page.goto('/creator-apply#apply', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: /^다음 단계/ }).click()
+  const name = page.getByRole('textbox', { name: '이름 또는 활동명' })
+  const nameError = page.getByText('이름은 2자 이상 입력해 주세요.')
+  const emailError = page.getByText('이메일 주소를 정확히 입력해 주세요.')
+  await expect(nameError).toBeVisible()
+  await expect(emailError).toBeVisible()
+  await name.fill('테')
+  await expect(nameError).toBeVisible()
+  await name.fill('테스트 작가')
+  await expect(nameError).toBeHidden()
+  await expect(name).toHaveAttribute('aria-invalid', 'false')
+  await expect(emailError).toBeVisible()
+})
+
 test('첫 화면에서 지원해도 유입 경로를 임의로 선택하지 않는다', async ({
   page,
 }) => {
