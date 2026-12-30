@@ -292,7 +292,7 @@ for (const [width, height] of sizes) {
     await expect(page.getByRole('navigation')).toHaveCount(1)
     const nav = page.getByRole('navigation', { name: '크리에이터 모집 페이지' })
     await expect(nav.getByRole('link')).toHaveText([
-      '소개',
+      '우리들은?',
       '모집 분야',
       '지원 절차',
       '혜택',
@@ -306,7 +306,7 @@ for (const [width, height] of sizes) {
     const guide = page.getByRole('region', { name: '크리에이터 모집 안내' })
     const places: number[] = []
     for (const label of [
-      '소개',
+      '우리들은?',
       '모집 분야',
       '지원 절차',
       '혜택',

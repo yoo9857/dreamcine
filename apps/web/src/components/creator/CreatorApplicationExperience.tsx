@@ -3,9 +3,11 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Check,
   ChevronDown,
   Clapperboard,
+  Film,
   PenTool,
   Sparkles,
   TriangleAlert,
@@ -20,7 +22,11 @@ import {
   type SyntheticEvent,
 } from 'react'
 
-import { PrismaHero, WordsPullUp } from '@/components/ui/prisma-hero'
+import {
+  PrismaHero,
+  WordsPullUp,
+  WordsPullUpMultiStyle,
+} from '@/components/ui/prisma-hero'
 
 import styles from './creator-application.module.css'
 import {
@@ -40,7 +46,7 @@ import {
 const guides = [
   {
     id: 'about',
-    menu: '소개',
+    menu: '우리들은?',
     eyebrow: 'WE ARE ILOG',
     title: '새로운 도구로, 오래 남을 이야기.',
     lead: 'ilog는 AI 영화와 드라마를 만들고, 창작자와 관객을 연결하는 영상 플랫폼입니다.',
@@ -94,11 +100,23 @@ const aboutFacts = [
   ['어떻게', '작품 검토와 온라인 미팅을 거쳐 제작 방향을 찾습니다.'],
 ] as const
 const tracks = [
-  ['연출 · 감독', '장면의 리듬과 작품의 방향을 설계하고 제작을 이끌어요.'],
-  ['작가 · 스토리', '아이디어를 인물, 세계관, 시나리오로 발전시켜요.'],
-  ['AI 비주얼 아티스트', 'AI 도구로 작품에 필요한 이미지와 영상을 만들어요.'],
-  ['프로듀서 · 사운드', '제작을 연결하거나 작품의 소리를 만들어요.'],
-  ['그 외 · 복합 분야', '여러 역할을 함께 하거나 새로운 분야를 실험해요.'],
+  [
+    '연출 · 감독',
+    '장면의 리듬과 작품의 방향을 설계하고 제작을 이끌어요.',
+    Clapperboard,
+  ],
+  ['작가 · 스토리', '아이디어를 인물, 세계관, 시나리오로 발전시켜요.', PenTool],
+  [
+    'AI 비주얼 아티스트',
+    'AI 도구로 작품에 필요한 이미지와 영상을 만들어요.',
+    Sparkles,
+  ],
+  ['프로듀서 · 사운드', '제작을 연결하거나 작품의 소리를 만들어요.', Film],
+  [
+    '그 외 · 복합 분야',
+    '여러 역할을 함께 하거나 새로운 분야를 실험해요.',
+    Sparkles,
+  ],
 ] as const
 const applicationProcess = [
   ['01', '지원서 접수', '작품 링크와 만들고 싶은 이야기를 보내주세요.', ''],
@@ -580,14 +598,21 @@ export function CreatorApplicationExperience() {
       <header className={styles.bar}>
         <a
           href="/"
-          className={classes(styles.wordmark, styles.barMark)}
+          className={
+            screen === 'top'
+              ? classes(styles.barMark, styles.barCall)
+              : classes(styles.wordmark, styles.barMark)
+          }
           aria-label="ilog 홈"
         >
-          <Wordmark />
+          {/* 첫 화면은 큰 워드마크가 있어 위에는 이름표만 둔다. */}
+          {screen === 'top' ? 'ILOG · CREATOR CALL' : <Wordmark />}
         </a>
-        <p className={styles.barLabel}>
-          {applying ? '크리에이터 지원서' : '크리에이터 모집'}
-        </p>
+        {applying ? (
+          <div className={styles.notch}>
+            <p className={styles.barLabel}>크리에이터 지원서</p>
+          </div>
+        ) : null}
         {applying ? (
           <a
             href="#top"
@@ -606,7 +631,7 @@ export function CreatorApplicationExperience() {
             </span>
           </a>
         ) : (
-          <>
+          <div className={styles.notch}>
             <nav
               className={styles.menu}
               aria-label="크리에이터 모집 페이지"
@@ -638,8 +663,11 @@ export function CreatorApplicationExperience() {
             >
               지원하기 <ArrowRight size={16} aria-hidden="true" />
             </a>
-          </>
+          </div>
         )}
+        {screen === 'top' ? (
+          <p className={styles.barNote}>상시 모집 · 순차 검토</p>
+        ) : null}
       </header>
       <div className={styles.workspace}>
         <div className={styles.landing} hidden={screen !== 'top'}>
@@ -650,19 +678,29 @@ export function CreatorApplicationExperience() {
             <Wordmark />
           </div>
           <div className={styles.landingCard}>
-            <p className={styles.cardMeta}>
-              <span>새로운 시선, 다음 이야기.</span>
-              <span>상시 모집 · 순차 검토</span>
-            </p>
+            <p className={styles.eyebrow}>새로운 시선, 다음 이야기.</p>
             <h1 id="creator-call-title">AI 영화와 드라마, 함께 만들어요.</h1>
             <p className={styles.lead}>
               감독, 작가, AI 비주얼 아티스트, 프로듀서를 모집합니다. 작품 링크와
               만들고 싶은 이야기로 당신의 다음 장면을 시작하세요.
             </p>
             <div className={styles.dock}>
-              {applyLink('지금 지원서 작성하기')}
+              <a
+                href="#apply"
+                className={classes(styles.primaryButton, styles.heroButton)}
+                onClick={(event) => {
+                  navigate(event, 'apply')
+                }}
+              >
+                지금 지원서 작성하기
+                <span aria-hidden="true">
+                  <ArrowRight size={19} />
+                </span>
+              </a>
             </div>
-            <p className={styles.note}>로그인 없이 · 5분 · 파일 첨부 없음</p>
+            <p className={styles.note}>
+              로그인 없이 지원 · 별도 파일 첨부 없음
+            </p>
           </div>
         </div>
 
@@ -672,6 +710,14 @@ export function CreatorApplicationExperience() {
           aria-label="크리에이터 지원서"
         >
           <aside className={styles.applyAside}>
+            <div className={styles.applyIntro}>
+              <p className={styles.eyebrow}>ILOG · CREATOR APPLICATION</p>
+              <h2>
+                새로운 시선이
+                <br />
+                <span>다음 장면이 됩니다.</span>
+              </h2>
+            </div>
             <ol className={styles.steps}>
               {steps.map(({ label }, index) => {
                 const current = !submitted && step === index
@@ -683,7 +729,11 @@ export function CreatorApplicationExperience() {
                     data-done={done}
                   >
                     <span className={styles.stepDot} aria-hidden="true">
-                      {done ? <Check size={14} strokeWidth={3} /> : null}
+                      {done ? (
+                        <Check size={14} strokeWidth={3} />
+                      ) : (
+                        `0${String(index + 1)}`
+                      )}
                     </span>
                     <span className={styles.stepName}>
                       {label}
@@ -767,10 +817,10 @@ export function CreatorApplicationExperience() {
               <div className={styles.formBody} data-step={step}>
                 <div className={styles.stepMeta}>
                   <p>
+                    <span>{stage.label}</span>
                     <span>
                       {step + 1} / {steps.length}
                     </span>
-                    <span className={styles.stepMetaLabel}>{stage.label}</span>
                   </p>
                   <span className={styles.stepBar} aria-hidden="true">
                     {steps.map(({ label }, index) => (
@@ -1236,6 +1286,17 @@ export function CreatorApplicationExperience() {
           </div>
           <div className={styles.guideBody}>
             <section hidden={screen !== 'about'} aria-labelledby="about-title">
+              <div className={styles.statement}>
+                <WordsPullUpMultiStyle
+                  segments={[
+                    { text: '당신의 시선이' },
+                    {
+                      text: '다음 장면이 됩니다.',
+                      className: styles.statementAccent ?? '',
+                    },
+                  ]}
+                />
+              </div>
               <dl className={styles.facts}>
                 {aboutFacts.map(([term, detail]) => (
                   <div key={term}>
@@ -1254,7 +1315,7 @@ export function CreatorApplicationExperience() {
               aria-labelledby="tracks-title"
             >
               <ul className={styles.tracks}>
-                {tracks.map(([title, description]) => (
+                {tracks.map(([title, description, Icon]) => (
                   <li key={title}>
                     <a
                       href="#apply"
@@ -1263,11 +1324,12 @@ export function CreatorApplicationExperience() {
                         navigate(event, 'apply')
                       }}
                     >
+                      <Icon size={24} aria-hidden="true" />
                       <span>
                         <strong>{title}</strong>
                         {description}
                       </span>
-                      <ArrowRight size={18} aria-hidden="true" />
+                      <ArrowUpRight size={18} aria-hidden="true" />
                     </a>
                   </li>
                 ))}
