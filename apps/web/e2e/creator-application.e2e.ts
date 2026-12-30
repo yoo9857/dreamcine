@@ -98,11 +98,14 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   await expect(
     survey.getByRole('checkbox', { name: '최소 보장 금액' }),
   ).not.toBeChecked()
+  // 하나 선택 문항은 고른 칸을 다시 누르면 비워진다. 마우스와 키보드 모두.
   await survey.getByRole('radio', { name: '1개월' }).check()
-  await survey
-    .getByRole('button', { name: '받아들일 수 있는 독점 기간 선택 해제' })
-    .click()
+  await survey.getByRole('radio', { name: '1개월' }).click()
   await expect(survey.getByRole('radio', { name: '1개월' })).not.toBeChecked()
+  await survey.getByRole('radio', { name: '70%' }).check()
+  await survey.getByRole('radio', { name: '70%' }).press('Space')
+  await expect(survey.getByRole('radio', { name: '70%' })).not.toBeChecked()
+  await expect(survey.getByRole('button')).toHaveCount(0)
   await page.getByRole('button', { name: /^다음 단계/ }).click()
   await expect(page.getByText('6 / 6', { exact: true })).toBeVisible()
   await expect(page.getByText('5문항 중 3문항 답함')).toBeVisible()
@@ -118,11 +121,18 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   await page.getByRole('button', { name: '지원서 제출하기' }).click()
   await expect(page.locator('#apply').getByRole('alert')).toBeVisible()
   await page.getByRole('button', { name: '지원서 제출하기' }).click()
-  await expect(page.getByRole('status')).toBeFocused()
-  await page
-    .getByRole('navigation', { name: '크리에이터 모집 페이지' })
-    .getByRole('link', { name: '접수현황' })
-    .click()
+  const done = page.getByRole('status')
+  await expect(done).toBeFocused()
+  await expect(done.getByText('TEST-APPLICATION')).toBeVisible()
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await done.getByRole('button', { name: '복사' }).click()
+  await expect(done.getByText('접수 번호를 복사했어요.')).toBeVisible()
+  await expect(done.getByRole('button', { name: '복사됨' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'TEST-APPLICATION',
+  )
+  await expect(done.getByRole('link', { name: '첫 화면으로' })).toBeVisible()
+  await done.getByRole('link', { name: '접수현황 보기' }).click()
   await expect(
     page
       .getByRole('region', { name: '접수현황', exact: true })
@@ -236,9 +246,29 @@ const sizes = [
   [320, 568],
   [844, 390],
 ] as const
+/** 가로 넘침, 페이지 세로 넘침, 화면 안쪽에 따로 스크롤되는 영역의 수. */
+function overflow(page: Page) {
+  return page.evaluate(() => ({
+    sideways: document.documentElement.scrollWidth - innerWidth,
+    page: document.documentElement.scrollHeight - innerHeight,
+    inner: Array.from(
+      document.querySelectorAll('#creator-application-page *'),
+    ).filter((element) => {
+      const style = getComputedStyle(element)
+      return (
+        /auto|scroll/u.test(style.overflowY) &&
+        element.clientHeight > 40 &&
+        element.scrollHeight > element.clientHeight + 4 &&
+        !element.closest('[hidden]')
+      )
+    }).length,
+  }))
+}
 for (const [width, height] of sizes) {
-  // 설문 단계만 선택지가 많아 단계 안쪽에서 세로로 스크롤한다. 페이지와 지원서 틀은 그대로다.
-  test(`${String(width)}×${String(height)}에서 모든 화면과 6단계 지원서가 페이지 스크롤 없이 보인다`, async ({
+  // 넓고 높은 화면은 왼쪽·오른쪽 2단이 한 화면에 담긴다. 그보다 작으면 한 단으로 쌓여
+  // 페이지가 스크롤하고, 주 버튼은 아래 고정 막대에 남는다.
+  const fitsOneScreen = width >= 1200 && height >= 640
+  test(`${String(width)}×${String(height)}에서 모든 화면이 가로로 넘치지 않고 주 버튼이 늘 보인다`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
@@ -246,81 +276,95 @@ for (const [width, height] of sizes) {
       waitUntil: 'domcontentloaded',
     })
     expect(response?.status()).toBe(200)
+    const check = async (name: string) => {
+      const size = await overflow(page)
+      expect(
+        size.sideways,
+        `${name}: no sideways overflow`,
+      ).toBeLessThanOrEqual(0)
+      expect(size.inner, `${name}: no inner scroll area`).toBe(0)
+      if (fitsOneScreen)
+        expect(size.page, `${name}: fits one screen`).toBeLessThanOrEqual(0)
+    }
+    // 한 가지는 한 자리에: 홈은 로고 하나, 메뉴는 한 줄.
+    await expect(page.getByRole('link', { name: 'ilog 홈' })).toHaveCount(1)
+    await expect(page.getByRole('link', { name: /홈으로/ })).toHaveCount(0)
+    await expect(page.getByRole('navigation')).toHaveCount(1)
     const nav = page.getByRole('navigation', { name: '크리에이터 모집 페이지' })
     await expect(nav.getByRole('link')).toHaveText([
-      '홈으로',
-      '우리들은?',
-      '지원서 신청',
-      '접수현황',
-      'Q&A',
+      '소개',
+      '모집 분야',
+      '지원 절차',
       '혜택',
+      'Q&A',
+      '접수현황',
     ])
-    for (const label of ['우리들은?', '접수현황', 'Q&A', '혜택']) {
-      await nav.getByRole('link', { name: label, exact: true }).click()
-      const layout = await page
-        .getByRole('region', { name: '크리에이터 모집 안내' })
-        .evaluate((el) => {
-          const content = Array.from(el.querySelectorAll('section')).find(
-            (section) => !section.hidden,
-          )
-          const actions = el.lastElementChild?.getBoundingClientRect()
-          return {
-            contentBottom: content?.getBoundingClientRect().bottom ?? Infinity,
-            actionsTop:
-              getComputedStyle(el).flexDirection === 'column'
-                ? (actions?.top ?? 0)
-                : el.getBoundingClientRect().bottom,
-            actionsBottom: actions?.bottom ?? Infinity,
-            height: innerHeight,
-          }
-        })
-      expect(
-        layout.contentBottom,
-        `${label}: content fits`,
-      ).toBeLessThanOrEqual(layout.actionsTop + 1)
-      expect(layout.actionsBottom).toBeLessThanOrEqual(layout.height)
-    }
-    await nav.getByRole('link', { name: '지원서 신청' }).click()
-    for (let step = 0; step < 6; step++) {
-      const layout = await page.locator('#apply').evaluate((form) => {
-        const fields = form.querySelector('fieldset')
-        const button = form
-          .querySelector('button[type="submit"]')
-          ?.getBoundingClientRect()
-        return {
-          fieldsHeight: fields?.clientHeight ?? 0,
-          fieldsContent: fields?.scrollHeight ?? Infinity,
-          buttonBottom: button?.bottom ?? Infinity,
-          viewport: innerHeight,
-          documentOverflow:
-            document.documentElement.scrollHeight > innerHeight ||
-            document.documentElement.scrollWidth > innerWidth,
-        }
+    await expect(
+      page.getByRole('link', { name: '지금 지원서 작성하기' }),
+    ).toBeInViewport({ ratio: 1 })
+    await check('첫 화면')
+    const guide = page.getByRole('region', { name: '크리에이터 모집 안내' })
+    const places: number[] = []
+    for (const label of [
+      '소개',
+      '모집 분야',
+      '지원 절차',
+      '혜택',
+      'Q&A',
+      '접수현황',
+    ]) {
+      const link = nav.getByRole('link', { name: label, exact: true })
+      await link.click()
+      await expect(link).toHaveAttribute('aria-current', 'page')
+      const action = guide.getByRole('link', {
+        name: '지원서 작성하기',
+        exact: true,
       })
-      expect(
-        layout.fieldsContent,
-        `step ${String(step)}: no internal overflow`,
-      ).toBeLessThanOrEqual(layout.fieldsHeight + 2)
-      expect(layout.buttonBottom).toBeLessThanOrEqual(layout.viewport)
-      expect(layout.documentOverflow).toBe(false)
+      await expect(action).toBeInViewport({ ratio: 1 })
+      places.push((await action.boundingBox())?.y ?? Number.NaN)
+      await check(label)
+    }
+    // 안내 화면의 지원 버튼은 화면마다 같은 자리에 있다.
+    expect(new Set(places.map((y) => Math.round(y))).size).toBe(1)
+    await page.getByRole('link', { name: '지원하기', exact: true }).click()
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: /^(안내로 돌아가기|닫기)$/ }),
+    ).toBeVisible()
+    for (let step = 0; step < 6; step++) {
+      await expect(
+        page.getByText(`${String(step + 1)} / 6`, { exact: true }),
+      ).toBeVisible()
+      await expect(
+        page.locator('#apply').getByRole('button', { name: /다음 단계|제출/ }),
+      ).toBeInViewport({ ratio: 1 })
+      await check(`step ${String(step)}`)
       if (step === 4) {
         const survey = page.getByRole('group', { name: '설문 (선택)' })
-        const box = await survey.evaluate((el) => ({
-          width: el.clientWidth,
-          contentWidth: el.scrollWidth,
-          optionsOutside: Array.from(el.querySelectorAll('label')).filter(
-            (label) => {
+        const outside = await survey.evaluate(
+          (el) =>
+            Array.from(el.querySelectorAll('label')).filter((label) => {
               const option = label.getBoundingClientRect()
-              const stage = el.getBoundingClientRect()
-              return option.left < stage.left || option.right > stage.right
-            },
-          ).length,
-        }))
-        expect(box.contentWidth, 'survey: no sideways overflow').toBe(box.width)
-        expect(box.optionsOutside).toBe(0)
+              return option.left < 0 || option.right > innerWidth
+            }).length,
+        )
+        expect(outside, 'survey: every option is on screen').toBe(0)
+        // 마지막 선택지까지 키보드로 닿고, 고정 막대에 가려지지 않는다.
         const lastOption = survey.getByRole('radio', { name: '90% 이상' })
         await lastOption.focus()
-        await expect(survey.getByText('90% 이상')).toBeInViewport({ ratio: 1 })
+        await expect(lastOption).toBeInViewport({ ratio: 1 })
+        expect(
+          await lastOption.evaluate((input) => {
+            const box = input.getBoundingClientRect()
+            return (
+              document.elementFromPoint(
+                box.x + box.width / 2,
+                box.y + box.height / 2,
+              ) === input
+            )
+          }),
+          'survey: last option is not covered',
+        ).toBe(true)
       }
       if (step < 5) await advance(page, step)
     }

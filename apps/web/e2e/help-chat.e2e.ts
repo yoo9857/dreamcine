@@ -12,10 +12,7 @@ for (const viewport of [
     await page.setViewportSize(viewport)
     const response = await page.goto('/creator-apply')
     expect(response?.status()).toBe(200)
-    await page
-      .getByRole('navigation', { name: '크리에이터 모집 페이지' })
-      .getByRole('link', { name: '지원서 신청' })
-      .click()
+    await page.getByRole('link', { name: '지원하기', exact: true }).click()
     const next = page.getByRole('button', { name: /^다음 단계/ })
     await expect
       .poll(() =>
