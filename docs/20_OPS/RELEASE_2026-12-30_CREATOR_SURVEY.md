@@ -1,6 +1,6 @@
 # 2026-12-30 — 창작자 지원 화면, 설문(선택), 약관 2조
 
-**2026-12-30 배포 완료.** 웹 SHA `d8d0e7a3161348344c4b92895488b59bbf43b92e`, [이미지 빌드 52754957048](https://github.com/yoo9857/dreamcine/actions/runs/52754957048), [웹 배포 52756497051](https://github.com/yoo9857/dreamcine/actions/runs/52756497051) 성공, `deploy_worker=false`. 직전 운영 웹은 `d3c9a43`이다. 마이그레이션 `20261230010000_creator_application_survey` 하나를 적용했다. 배포 직전 수동 DB 백업은 하지 않았다. NULL을 허용하는 컬럼 하나를 더할 뿐이라 일간 백업에 의존했다.
+**2026-12-30 배포 완료.** 웹 SHA `d8d0e7a3161348344c4b92895488b59bbf43b92e`, [이미지 빌드 52754957048](https://github.com/yoo9857/dreamcine/actions/runs/52754957048), [웹 배포 52756497051](https://github.com/yoo9857/dreamcine/actions/runs/52756497051) 성공, `deploy_worker=false`. 직전 운영 웹은 `d3c9a43`이다. 마이그레이션 `20261230010000_creator_application_survey` 하나를 적용했다. 배포 직전 수동 DB 백업은 하지 않았다. 처음에는 일간 백업에 의존했다고 적었으나 사실이 아니다. 2026-12-30에 서버를 확인하니 예약된 DB 백업이 없고 수동 덤프만 있었다. 변경은 NULL을 허용하는 컬럼 하나를 더한 것이고, 같은 날 자막 배포 직전에 수동 덤프를 떴다.
 
 `gate` 워크플로는 저장소에 60일 동안 활동이 없어 GitHub가 자동으로 꺼 둔 상태였다. 사용자 승인을 받아 다시 켰다. 매주 도는 전체 gate는 여전히 Bundle budget에서 멈춘다.
 

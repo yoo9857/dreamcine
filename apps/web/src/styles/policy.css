@@ -42,6 +42,9 @@
   margin: 0;
   font-size: 14px;
 }
+.policy-page article p + p {
+  margin-top: 12px;
+}
 
 .policy-page article ol {
   display: grid;

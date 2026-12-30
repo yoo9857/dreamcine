@@ -1150,9 +1150,13 @@ export function CreatorApplicationExperience() {
                         <span>개인정보 수집·이용에 동의합니다. (필수)</span>
                       </label>
                       <p className={styles.privacyNote} id="consent-hint">
-                        입력 정보는 지원 검토와 유입 경로 통계에, 설문 답변은
-                        서비스 설계와 통계에 사용합니다. 삭제 요청:{' '}
-                        <a href="mailto:privacy@ilog.info">privacy@ilog.info</a>
+                        위 정보는 지원 검토와 연락, 유입 경로 통계에, 설문
+                        답변은 서비스 설계와 통계에 사용하고 마지막 제출일부터
+                        1년 동안 보관합니다. 동의하지 않을 수 있지만, 그 경우
+                        지원서를 낼 수 없습니다.{' '}
+                        <a href="/privacy" target="_blank" rel="noopener">
+                          처리방침 보기
+                        </a>
                       </p>
                       {errorFor('privacyConsent')}
                       {submitState.status === 'error' ? (
