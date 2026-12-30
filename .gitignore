@@ -21,3 +21,9 @@ tmp/
 /event.png
 /leftlogo.png
 /ssam.png
+
+# 자막 엔진: 비밀과 큰 모델 파일은 PC 에만 둔다.
+tools/subtitle-engine/engine.env
+tools/subtitle-engine/bin/
+tools/subtitle-engine/models/
+__pycache__/
