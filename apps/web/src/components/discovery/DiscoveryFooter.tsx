@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import React, { type ReactNode } from 'react'
 
+import { PRIVACY_MAILTO, SUPPORT_MAILTO } from '@/src/content/contact'
 import { LeftBrandLogo } from '@/src/components/brand/LeftBrandLogo'
 
 export function DiscoveryFooter({
@@ -66,8 +67,8 @@ export function DiscoveryFooter({
           </section>
           <section>
             <h3>SUPPORT</h3>
-            <a href="mailto:support@ilog.info">고객센터</a>
-            <a href="mailto:privacy@ilog.info">개인정보 문의</a>
+            <a href={SUPPORT_MAILTO}>고객센터</a>
+            <a href={PRIVACY_MAILTO}>개인정보 문의</a>
             <Link href="/ads-plan">광고형 멤버십</Link>
           </section>
         </nav>

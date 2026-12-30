@@ -40,6 +40,13 @@ body:has(#creator-application-page)
   }
 }
 
+/* 휴대폰에서 댓글을 쓰는 동안에는 등록 단추를 가리지 않게 비킨다. */
+@media (max-width: 720px) {
+  body:has(.comment-composer:focus-within) .help-chat:not([data-open='true']) {
+    display: none;
+  }
+}
+
 .help-chat-launcher {
   position: relative;
   width: 72px;

@@ -1,88 +1,162 @@
+/* 약관과 처리방침. 넓은 화면은 왼쪽 제목, 오른쪽 본문이고 좁은 화면은 한 단이다.
+   색은 전부 테마 토큰이라 밝은 화면과 어두운 화면에서 같은 대비를 지킨다. */
 .policy-page {
-  width: min(100% - 32px, 820px);
+  width: min(100% - 40px, 920px);
   margin-inline: auto;
-  padding: 64px 0 90px;
+  padding: 72px 0 120px;
+  color: var(--color-fg-secondary);
+  font-size: 16px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .policy-page header {
-  padding-bottom: 28px;
-  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  padding-bottom: 40px;
 }
 
 .policy-page header span {
-  color: #ff6565;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
 .policy-page h1 {
-  margin: 12px 0 8px;
-  font-size: clamp(34px, 6vw, 58px);
-  letter-spacing: -0.055em;
+  margin: 10px 0 12px;
+  color: var(--color-fg);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
 }
 
-.policy-page header p,
-.policy-page article p {
-  color: #a8b2ba;
-  line-height: 1.85;
+.policy-page p,
+.policy-page ol {
+  margin: 0;
+}
+
+.policy-page header p {
+  color: var(--color-fg-muted);
+  font-size: 14px;
 }
 
 .policy-page article section {
-  padding: 26px 0;
-  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  display: grid;
+  gap: 14px;
+  padding: 36px 0;
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .policy-page h2 {
-  margin: 0 0 10px;
+  margin: 0;
+  color: var(--color-fg);
   font-size: 19px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
 }
 
-.policy-page article p {
-  margin: 0;
-  font-size: 14px;
+.policy-page h3 {
+  margin: 0 0 4px;
+  color: var(--color-fg);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
 }
-.policy-page article p + p {
+
+.policy-body {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.policy-body > div + div {
   margin-top: 12px;
 }
 
-.policy-page article ol {
+.policy-page ol {
   display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 22px;
-  color: #a8b2ba;
-  font-size: 14px;
-  line-height: 1.85;
+  gap: 12px;
+  padding-left: 24px;
   list-style: decimal;
 }
 
-.policy-page a,
-.ilog-signup-policy-links a {
-  color: #ff8585;
+.policy-page ol li::marker {
+  color: var(--color-fg-muted);
+}
+
+.policy-page a {
+  color: var(--color-fg);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 4px;
+}
+
+.policy-page a:hover {
+  text-decoration-color: currentcolor;
 }
 
 .policy-page aside {
-  margin-top: 28px;
-  padding: 18px;
-  border: 1px solid rgb(255 101 101 / 24%);
-  border-radius: 14px;
-  color: #c9a5a5;
-  background: rgb(255 50 50 / 7%);
-  font-size: 12px;
+  padding: 28px 0;
+  border-block: 1px solid var(--color-border-subtle);
+  color: var(--color-fg-muted);
+  font-size: 14px;
   line-height: 1.7;
 }
 
 .policy-page footer {
   display: flex;
-  gap: 18px;
-  padding-top: 30px;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding-top: 24px;
+}
+
+/* 수신거부 화면의 확인 버튼. */
+.policy-page button {
+  min-height: 48px;
+  margin: 24px 0 16px;
+  padding: 0 22px;
+  border-radius: 10px;
+  color: var(--color-bg);
+  background: var(--color-fg);
+  font-weight: 700;
+}
+
+.policy-page button:disabled {
+  opacity: 0.5;
+}
+
+/* 손가락으로 누를 수 있는 높이. */
+.policy-page footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 800px) {
+  .policy-page article section {
+    grid-template-columns: 248px minmax(0, 1fr);
+    gap: 32px;
+  }
+  /* 제목 첫 줄과 본문 첫 줄의 높이를 맞춘다. */
+  .policy-page h2 {
+    padding-top: 1px;
+  }
+  .policy-page aside {
+    padding-left: 280px;
+  }
 }
 
 .ilog-signup-policy-links {
   margin: -3px 0 2px 30px;
   color: var(--color-fg-muted);
   font-size: 10px;
+}
+
+.ilog-signup-policy-links a {
+  color: #ff8585;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

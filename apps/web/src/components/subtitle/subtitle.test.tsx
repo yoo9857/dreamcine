@@ -9,6 +9,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,17 +24,24 @@ import {
   countWord,
   draftProblems,
   insertCue,
+  joinNext,
+  moveCue,
+  moveEdge,
   nextToCheck,
   replaceWord,
+  splitCue,
   toDraft,
 } from './subtitle-draft'
 import { SubtitleStudio } from './SubtitleStudio'
+import { restCenterMs } from './timeline-paint'
+import { rulerLabel, rulerStepSec } from './timeline-scale'
 import { useClipPlayer } from './use-clip-player'
+import { writePeaks } from './use-sound-wave'
 import { draftReducer, EMPTY_DRAFT } from './use-subtitle-draft'
 
 vi.mock('@/src/components/player/HlsPlayer', () => ({
-  HlsPlayer: ({ subtitles }: { subtitles: PlayerSubtitle[] }) => (
-    <output data-testid="preview">{subtitles[0]?.cues?.[0]?.text}</output>
+  HlsPlayer: ({ subtitles }: { subtitles?: PlayerSubtitle[] }) => (
+    <output data-testid="preview">{subtitles?.[0]?.cues?.[0]?.text}</output>
   ),
 }))
 
@@ -79,6 +87,12 @@ const MEDIA = {
   posterUrl: 'https://x/p',
   durationSec: 10,
 }
+const PAGE = {
+  title: '비 오는 밤',
+  backHref: '/studio/series/s1#episodes',
+  episodeId: 'e1',
+  media: MEDIA,
+}
 const overview = (patch: Partial<SubtitleOverview> = {}): SubtitleOverview => ({
   job: null,
   tracks: [],
@@ -115,7 +129,10 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
   // jsdom 에는 스크롤과 화면 크기 물음이 없다.
   Element.prototype.scrollTo = vi.fn()
-  Element.prototype.scrollIntoView = vi.fn()
+  Element.prototype.scrollBy = vi.fn()
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true
+  }
   vi.stubGlobal('matchMedia', () => ({ matches: true }))
 })
 afterEach(() => {
@@ -205,6 +222,88 @@ describe('문장 고치기 규칙', () => {
   })
 })
 
+describe('시각과 문장 나누기', () => {
+  const cues = toDraft(
+    [
+      { startMs: 0, endMs: 1000, text: '가' },
+      { startMs: 2000, endMs: 4000, text: '그래서 우리는 떠났다' },
+      { startMs: 5000, endMs: 6000, text: '밤에', check: 'SOUND' },
+    ],
+    [],
+  )
+
+  it('끝은 옆 문장과 영상 길이를 넘지 못한다', () => {
+    expect(moveEdge(cues, 'cue-1', 'startMs', 500, 9000)).toEqual({
+      startMs: 1000,
+    })
+    expect(moveEdge(cues, 'cue-1', 'endMs', 5500, 9000)).toEqual({
+      endMs: 5000,
+    })
+    expect(moveEdge(cues, 'cue-1', 'endMs', 0, 9000)).toEqual({ endMs: 2200 })
+    expect(moveEdge(cues, 'cue-2', 'endMs', 99999, 9000)).toEqual({
+      endMs: 9000,
+    })
+  })
+
+  it('통째로 옮기면 길이가 그대로다', () => {
+    expect(moveCue(cues, 'cue-1', 2500, 9000)).toEqual({
+      startMs: 2500,
+      endMs: 4500,
+    })
+    expect(moveCue(cues, 'cue-1', 9000, 9000)).toEqual({
+      startMs: 3000,
+      endMs: 5000,
+    })
+  })
+
+  it('커서 자리에서, 커서가 끝이면 가운데 띄어쓰기에서 나눈다', () => {
+    const texts = (caret: number): unknown =>
+      splitCue(cues, 'cue-1', caret, 'new')?.map((cue) => cue.text)
+    expect(texts(3)).toEqual(['가', '그래서', '우리는 떠났다', '밤에'])
+    expect(texts(11)).toEqual(['가', '그래서 우리는', '떠났다', '밤에'])
+    const parts = splitCue(cues, 'cue-1', 3, 'new') ?? []
+    expect(parts[1]?.endMs).toBe(parts[2]?.startMs)
+    expect(draftProblems(parts, 9000).size).toBe(0)
+    expect(splitCue(cues, 'cue-0', 0, 'new')).toBeNull()
+  })
+
+  it('합치면 확인할 표시가 남고, 마지막 문장은 합칠 것이 없다', () => {
+    expect(joinNext(cues, 'cue-1')?.[1]).toMatchObject({
+      startMs: 2000,
+      endMs: 6000,
+      text: '그래서 우리는 떠났다 밤에',
+      check: 'SOUND',
+    })
+    expect(joinNext(cues, 'cue-2')).toBeNull()
+  })
+})
+
+describe('시간표', () => {
+  it('지금을 가운데 두되 영상의 앞뒤 빈 곳은 보이지 않는다', () => {
+    const view = { centerMs: 0, pxPerSec: 100, width: 1056, height: 100 }
+    expect(restCenterMs(view, 0, 60_000)).toBe(5000)
+    expect(restCenterMs(view, 30_000, 60_000)).toBe(30_000)
+    expect(restCenterMs(view, 60_000, 60_000)).toBe(55_000)
+    expect(restCenterMs(view, 0, 8000)).toBe(4000)
+  })
+
+  it('눈금은 숫자가 붙지 않을 만큼 벌어진다', () => {
+    expect(rulerStepSec(84)).toBe(1)
+    expect(rulerStepSec(12)).toBe(10)
+    expect(rulerLabel(75, 5)).toBe('1:15')
+    expect(rulerLabel(1.5, 0.5)).toBe('0:01.5')
+  })
+
+  it('소리를 20ms 마다 가장 큰 값으로 줄이고 길이를 넘지 않는다', () => {
+    const peaks = new Uint8Array(6)
+    const samples = new Float32Array(480)
+    samples[10] = 0.5
+    samples[200] = -1
+    writePeaks(peaks, samples, 0.08)
+    expect([...peaks]).toEqual([0, 0, 0, 0, 128, 255])
+  })
+})
+
 describe('확인할 문장', () => {
   const draft = toDraft(
     [
@@ -248,9 +347,14 @@ describe('이름 한꺼번에 바꾸기', () => {
 describe('SubtitleStudio', () => {
   it('언어를 골라 맡기면 대기 화면으로 바뀐다', async () => {
     fetchMock.mockResolvedValue(json(overview({ job: job({ ahead: 2 }) }), 202))
-    render(<SubtitleStudio episodeId="e1" media={MEDIA} initial={overview()} />)
-    fireEvent.click(screen.getByRole('radio', { name: '영어' }))
-    fireEvent.click(screen.getByRole('button', { name: '한국어 자막 만들기' }))
+    render(<SubtitleStudio {...PAGE} initial={overview()} />)
+    const make = screen.getByRole<HTMLButtonElement>('button', {
+      name: '한국어 자막 만들기',
+    })
+    // 고르지 않고 누르면 자막 전체가 엉뚱한 말이 된다.
+    expect(make.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('radio', { name: /^영어/u }))
+    fireEvent.click(make)
     await screen.findByText(/앞에 2개 영상이 있습니다/u)
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
       method: 'POST',
@@ -261,12 +365,31 @@ describe('SubtitleStudio', () => {
   it('엔진이 꺼져 있으면 그렇다고 말한다', () => {
     render(
       <SubtitleStudio
-        episodeId="e1"
-        media={MEDIA}
+        {...PAGE}
         initial={overview({ job: job(), engineOnline: false })}
       />,
     )
     expect(screen.getByText(/잠시 쉬고 있습니다/u)).toBeTruthy()
+  })
+
+  it('제작을 취소하기 전에 되묻고, 닫으면 아무 일도 없다', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }))
+    render(<SubtitleStudio {...PAGE} initial={overview({ job: job() })} />)
+    const ask = (): void => {
+      fireEvent.click(screen.getByRole('button', { name: '제작 취소' }))
+    }
+    ask()
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(fetchMock).not.toHaveBeenCalled()
+    ask()
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: '제작 취소',
+      }),
+    )
+    await screen.findByRole('radio', { name: /^일본어/u })
+    expect(fetchMock.mock.calls[0]?.[0]).toMatch(/scope=job$/u)
   })
 
   /** 서버에 있는 자막. 저장하면 보낸 문장을 그대로 돌려준다. */
@@ -290,13 +413,7 @@ describe('SubtitleStudio', () => {
     })
   }
   const open = (): ReturnType<typeof render> =>
-    render(
-      <SubtitleStudio
-        episodeId="e1"
-        media={MEDIA}
-        initial={overview({ tracks: TRACKS })}
-      />,
-    )
+    render(<SubtitleStudio {...PAGE} initial={overview({ tracks: TRACKS })} />)
   const row = async (index: number, text: RegExp): Promise<HTMLElement> => {
     const found = (await screen.findAllByRole('button', { name: text }))[index]
     if (found === undefined) throw new Error()
@@ -345,6 +462,17 @@ describe('SubtitleStudio', () => {
     fireEvent.change(field(), { target: { value: '새벽' } })
     fireEvent.keyDown(document.body, { key: 's', ctrlKey: true })
     await screen.findByText(/저장했습니다/u)
+  })
+
+  it('고쳐야 할 문장이 있으면 저장을 막고 그 문장으로 데려간다', async () => {
+    serve('밤')
+    open()
+    fireEvent.click(await row(0, /밤/u))
+    fireEvent.change(field(), { target: { value: ' ' } })
+    expect(button('저장').disabled).toBe(true)
+    fireEvent.keyDown(field(), { key: 'Escape' })
+    fireEvent.click(button('고칠 문장 1개'))
+    expect(field().getAttribute('aria-label')).toBe('0:00.0 자막')
   })
 
   it('지운 문장을 되돌린다', async () => {
@@ -403,6 +531,46 @@ describe('SubtitleStudio', () => {
     expect(screen.queryByText(/확인할 문장 \d/u)).toBeNull()
   })
 
+  it('시간표의 손잡이를 글쇠로 옮기고, 옆 문장에서 멈춘다', async () => {
+    serve('밤')
+    open()
+    fireEvent.click(await row(0, /밤/u))
+    const end = (): HTMLElement =>
+      screen.getByRole('slider', { name: '끝 시각' })
+    fireEvent.keyDown(end(), { key: 'ArrowRight' })
+    expect(end().getAttribute('aria-valuetext')).toBe('0:01.1')
+    for (let count = 0; count < 25; count += 1)
+      fireEvent.keyDown(end(), { key: 'ArrowRight' })
+    expect(end().getAttribute('aria-valuenow')).toBe('3000')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('나눈 문장을 다시 합친다', async () => {
+    serve('밤이 깊었다')
+    open()
+    fireEvent.click(await row(0, /밤이/u))
+    field().setSelectionRange(2, 2)
+    fireEvent.click(button('나누기'))
+    expect(screen.getByText('3문장')).toBeTruthy()
+    expect(field().value).toBe('밤이')
+    fireEvent.click(button('다음 문장과 합치기'))
+    expect(screen.getByText('2문장')).toBeTruthy()
+    expect(field().value).toBe('밤이 깊었다')
+  })
+
+  it('글을 쓰지 않을 때는 위아래 글쇠로 문장을 오간다', async () => {
+    serve('밤')
+    open()
+    await row(0, /밤/u)
+    fireEvent.keyDown(document.body, { key: 'ArrowDown' })
+    expect(field().getAttribute('aria-label')).toBe('0:00.0 자막')
+    act(() => {
+      field().blur()
+    })
+    fireEvent.keyDown(document.body, { key: 'ArrowDown' })
+    expect(field().getAttribute('aria-label')).toBe('0:03.0 자막')
+  })
+
   it('이름을 한꺼번에 바꾸고 되돌린다', async () => {
     await openWithChecks()
     fireEvent.click(button('이름 바꾸기'))
@@ -436,6 +604,32 @@ describe('고친 기록', () => {
     expect(state.past).toHaveLength(1)
     const back = draftReducer(state, { type: 'undo' })
     expect(back.cues).toBe(back.saved)
+  })
+
+  it('되돌린 것을 다시 하고, 새로 고치면 다시 할 것이 사라진다', () => {
+    const back = draftReducer(typed(opened, '나'), { type: 'undo' })
+    const again = draftReducer(back, { type: 'redo' })
+    expect(again.cues?.[0]?.text).toBe('나')
+    expect(draftReducer(again, { type: 'undo' }).cues).toBe(back.cues)
+    expect(typed(back, '다').future).toHaveLength(0)
+  })
+
+  it('끌기 한 번이 되돌리기 한 번이고, 막혀서 못 움직인 끌기는 세지 않는다', () => {
+    const drag = (
+      state: typeof EMPTY_DRAFT,
+      endMs: number,
+      stroke: number,
+    ): typeof state =>
+      draftReducer(state, {
+        type: 'edit',
+        id: 'cue-0',
+        patch: { endMs },
+        stroke,
+      })
+    const first = drag(drag(opened, 950, 1), 1000, 1)
+    expect(first.past).toHaveLength(1)
+    expect(drag(first, 1000, 2)).toBe(first)
+    expect(drag(first, 1100, 2).past).toHaveLength(2)
   })
 
   it('저장하는 사이에 더 고친 문장은 저장된 것으로 치지 않는다', () => {

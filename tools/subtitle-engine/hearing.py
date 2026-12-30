@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import gc
+import logging
 import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from cues import Cue, Word
+from cues import Cue, Word, is_farewell, is_invented
 from voices import group, height, pitch
+
+log = logging.getLogger("subtitle-engine")
 
 # Without an example the recogniser leaves out punctuation, and lines of two people run together.
 STYLE = {
@@ -27,6 +30,13 @@ WIDTH = 8           # beams, so also how many candidates come back
 CANDIDATES = 4      # different readings kept for one line
 CLOSE = 0.7         # a reading this much worse than the best one is not worth asking about
 MISSED_MS = 450     # a voice this long without a word was skipped by the recogniser
+CUT_MS = 3000       # the recogniser never hears across a silence this long
+LONGEST_MS = 28000  # it hears half a minute at a time
+SAMPLE_MS = 10000   # voice this long tells the language
+SAMPLES = 8
+CERTAIN = 0.7       # the language heard must be at least this likely to overrule the creator,
+UNLIKELY = 0.15     # and the chosen one at most this. A film in two languages keeps the choice.
+SAME_SPEECH = ({"zh", "yue"}, {"no", "nn"})
 PAD_MS = 150        # a clip starts a little early: the first sound of a line is easily cut
 
 
@@ -59,6 +69,45 @@ def uncovered(spoken: list[tuple[int, int]], words: list[Word]) -> list[tuple[in
     return joined
 
 
+def stretches(spoken: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Voices close to each other, heard in one go.
+
+    The recogniser's own way glues all voices together without the silences. A word at such a seam then
+    lands on the wrong side, seconds or minutes from where it was said.
+    """
+    out: list[tuple[int, int]] = []
+    for start, end in spoken:
+        if out and start - out[-1][1] < CUT_MS and end - out[-1][0] <= LONGEST_MS:
+            out[-1] = (out[-1][0], end)
+        else:
+            out.append((start, end))
+    return out
+
+
+def take(spoken: list[tuple[int, int]], at: int, length: int) -> list[tuple[int, int]]:
+    """The parts of the video that hold this much voice, counting voice only."""
+    out: list[tuple[int, int]] = []
+    for start, end in spoken:
+        if length > 0 and at < end - start:
+            part = (start + at, min(end, start + at + length))
+            out.append(part)
+            length -= part[1] - part[0]
+        at = max(0, at - (end - start))
+    return out
+
+
+def settle_language(chosen: str, shares: dict[str, float]) -> str:
+    """The creator's choice, unless the voices clearly speak something else."""
+    if not shares:
+        return chosen
+    heard = max(shares, key=lambda language: shares[language])
+    if chosen == "auto":
+        return heard
+    if any({chosen, heard} <= same for same in SAME_SPEECH):
+        return chosen
+    return heard if shares[heard] >= CERTAIN and shares.get(chosen, 0.0) <= UNLIKELY else chosen
+
+
 class Hearing:
     """Holds the recogniser on the card. The translator needs the same memory, so close it in between."""
 
@@ -79,14 +128,42 @@ class Hearing:
         del self.model
         gc.collect()
 
+    def spoken(self, silence_ms: int, pad_ms: int) -> list[tuple[int, int]]:
+        """Where there are voices, in milliseconds."""
+        from faster_whisper.vad import VadOptions, get_speech_timestamps
+
+        found = get_speech_timestamps(self.sound, VadOptions(
+            min_silence_duration_ms=silence_ms, speech_pad_ms=pad_ms, max_speech_duration_s=LONGEST_MS / 1000))
+        return [(round(s["start"] * 1000 / RATE), round(s["end"] * 1000 / RATE)) for s in found]
+
+    def language_shares(self, spoken: list[tuple[int, int]]) -> dict[str, float]:
+        """How likely each language is, from samples spread over the voices of the whole video."""
+        import numpy as np
+
+        if not spoken:
+            return {}
+        total = sum(end - start for start, end in spoken)
+        count = min(SAMPLES, max(1, round(total / SAMPLE_MS)))
+        picked = [
+            np.concatenate([self.sound[start * RATE // 1000: end * RATE // 1000] for start, end in take(spoken, total * i // count, SAMPLE_MS)])
+            for i in range(count)]
+        shares: dict[str, float] = {}
+        for at in range(0, len(picked), BATCH):
+            for result in self.model.model.detect_language(self._encode(picked[at: at + BATCH])):
+                for token, share in result:
+                    language = token.strip("<|>")
+                    shares[language] = shares.get(language, 0.0) + share / len(picked)
+        return shares
+
     def transcribe(self, language: str, on_progress) -> tuple[str, list[Word], int]:
         from faster_whisper import BatchedInferencePipeline
-        from faster_whisper.vad import VadOptions
 
-        voice = VadOptions(min_silence_duration_ms=500, speech_pad_ms=200)
-        if language == "auto":
-            language, _, _ = self.model.detect_language(
-                self.sound, vad_filter=True, vad_parameters=voice, language_detection_segments=4)
+        spoken = self.spoken(500, 200)
+        chosen, language = language, settle_language(language, self.language_shares(spoken))
+        if chosen not in ("auto", language):
+            log.warning("the video was marked %s but the voices speak %s, using %s", chosen, language, language)
+        if not spoken:
+            return language, [], round(len(self.sound) * 1000 / RATE)
         segments, info = BatchedInferencePipeline(model=self.model).transcribe(
             self.sound,
             language=language,
@@ -94,13 +171,14 @@ class Hearing:
             batch_size=BATCH,
             beam_size=5,
             word_timestamps=True,
-            vad_filter=True,
-            vad_parameters=voice,
+            vad_filter=False,
+            clip_timestamps=[{"start": start / 1000, "end": end / 1000} for start, end in stretches(spoken)],
         )
         words: list[Word] = []
         for segment in segments:
             # A guess this poor is music or noise, not speech.
-            if segment.avg_logprob < -1.0:
+            # "Thanks for watching" often stands where something else was said, so that part is heard once more below.
+            if segment.avg_logprob < -1.0 or is_invented(segment.text) or is_farewell(segment.text):
                 continue
             words += [Word(round(w.start * 1000), round(w.end * 1000), w.word, w.probability) for w in segment.words or []]
             on_progress(0.9 * segment.end / max(info.duration, 0.1))
@@ -111,12 +189,8 @@ class Hearing:
 
         Where a voice was found but no word was written, listen to that stretch alone.
         """
-        from faster_whisper.vad import VadOptions, get_speech_timestamps
-
-        spoken = [(round(s["start"] * 1000 / RATE), round(s["end"] * 1000 / RATE)) for s in get_speech_timestamps(
-            self.sound, VadOptions(min_silence_duration_ms=150, speech_pad_ms=0))]
         found: list[Word] = []
-        for start, end in uncovered(spoken, words):
+        for start, end in uncovered(self.spoken(150, 0), words):
             begin = max(0, start - PAD_MS)
             segments, _ = self.model.transcribe(
                 self.sound[begin * RATE // 1000: (end + PAD_MS) * RATE // 1000], language=language,
@@ -124,7 +198,8 @@ class Hearing:
             near = bare("".join(w.text for w in words if w.end > begin - 1500 and w.start < end + 1500))
             for segment in segments:
                 # Words take less time on paper than in the mouth, "68" for one. Do not write them twice.
-                if segment.avg_logprob < -0.8 or segment.no_speech_prob > 0.6 or bare(segment.text) in near:
+                if segment.avg_logprob < -0.8 or segment.no_speech_prob > 0.6 or bare(segment.text) in near \
+                        or is_invented(segment.text):
                     continue
                 found += [Word(begin + round(w.start * 1000), begin + round(w.end * 1000), w.word, w.probability) for w in segment.words or []]
         return sorted(words + found, key=lambda w: w.start)
@@ -169,7 +244,7 @@ class Hearing:
                 kept: dict[str, Reading] = {}
                 for tokens, score in zip(result.sequences_ids, result.scores):
                     text = tokenizer.decode(tokens).strip()
-                    if bare(text) and bare(text) not in kept:
+                    if bare(text) and bare(text) not in kept and not is_invented(text):
                         kept[bare(text)] = Reading(text, score)
                 readings = list(kept.values())[:CANDIDATES]
                 found.append([r for r in readings if r.score > readings[0].score - CLOSE])

@@ -70,9 +70,11 @@
   --subtitle-scale: 1;
   margin: 0;
   color: #fff;
-  font-size: calc(clamp(15px, 2.9cqi, 46px) * var(--subtitle-scale));
-  font-weight: 700;
-  line-height: 1.5;
+  font-family: 'Creator Sans', var(--aidream-font-sans);
+  font-size: calc(clamp(16px, 3.05cqi, 50px) * var(--subtitle-scale));
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.38;
   text-align: center;
   text-wrap: balance;
   word-break: keep-all;
@@ -89,12 +91,20 @@
 }
 
 .ilog-player-subtitle span {
-  padding: 0.12em 0.42em;
-  border-radius: 0.2em;
-  background: rgb(0 0 0 / 58%);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+  /*
+   * 그림을 가리는 상자 대신 글자에 테두리를 두른다. 획을 그리는 속성은 옛
+   * 브라우저에서 글자 안쪽까지 파고들어 그림자를 여덟 방향으로 겹친다.
+   */
+  text-shadow:
+    0.055em 0 0 rgb(0 0 0 / 82%),
+    -0.055em 0 0 rgb(0 0 0 / 82%),
+    0 0.055em 0 rgb(0 0 0 / 82%),
+    0 -0.055em 0 rgb(0 0 0 / 82%),
+    0.04em 0.04em 0 rgb(0 0 0 / 82%),
+    -0.04em 0.04em 0 rgb(0 0 0 / 82%),
+    0.04em -0.04em 0 rgb(0 0 0 / 82%),
+    -0.04em -0.04em 0 rgb(0 0 0 / 82%),
+    0 0.06em 0.32em rgb(0 0 0 / 75%);
 }
 
 .ilog-player-settings-note {

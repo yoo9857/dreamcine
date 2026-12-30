@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { isAuthorRole } from '@aidream/core'
 
+import { SUPPORT_MAILTO } from '@/src/content/contact'
 import { getServerSession } from '@/src/auth/server-session'
 import { AccountSettingsForm } from '@/src/components/account/AccountSettingsForm'
 import { AccountDeletionPanel } from '@/src/components/account/AccountDeletionPanel'
@@ -59,9 +60,7 @@ export default async function AccountPage(): Promise<ReactNode> {
         {messaging === null ? null : <a href="#messaging">메시지</a>}
         <a href="#consents">동의 관리</a>
         <a href="#delete-account">회원탈퇴</a>
-        <a href="mailto:support@ilog.info?subject=ilog%20고객센터%20문의">
-          고객센터
-        </a>
+        <a href={SUPPORT_MAILTO}>고객센터</a>
       </nav>
 
       <section
@@ -127,9 +126,7 @@ export default async function AccountPage(): Promise<ReactNode> {
               <h3>도움이 필요하신가요?</h3>
               <p>계정, 로그인, 작품 공개 관련 문의를 도와드립니다.</p>
             </div>
-            <a href="mailto:support@ilog.info?subject=ilog%20고객센터%20문의">
-              고객센터 문의 ↗
-            </a>
+            <a href={SUPPORT_MAILTO}>고객센터 문의 ↗</a>
           </div>
         </div>
       </section>

@@ -4,6 +4,7 @@ import { Clapperboard, Compass, Heart } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import type { ReactNode } from 'react'
 
+import { PRIVACY_MAILTO, SUPPORT_MAILTO } from '@/src/content/contact'
 import { getServerSession } from '@/src/auth/server-session'
 import { LeftBrandLogo } from '@/src/components/brand/LeftBrandLogo'
 import { DiscoveryBackdrop } from '@/src/components/discovery/DiscoveryBackdrop'
@@ -266,8 +267,8 @@ function GuestLanding({
               <h3>계정 · 지원</h3>
               <Link href="/signup">무료 회원가입</Link>
               <Link href="/login">로그인</Link>
-              <a href="mailto:support@ilog.info">고객센터</a>
-              <a href="mailto:privacy@ilog.info">개인정보 문의</a>
+              <a href={SUPPORT_MAILTO}>고객센터</a>
+              <a href={PRIVACY_MAILTO}>개인정보 문의</a>
             </section>
           </nav>
         </div>

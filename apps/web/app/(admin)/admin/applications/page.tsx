@@ -1,6 +1,7 @@
 import { ClipboardCheck, ExternalLink, Search } from 'lucide-react'
 
 import { requireCapability } from '@/src/auth/server-session'
+import { ApplicationDeleteAction } from '@/src/components/admin/ApplicationDeleteAction'
 import { ApplicationStatusAction } from '@/src/components/admin/AdminMutationActions'
 import { AdminPagination } from '@/src/components/admin/AdminPagination'
 import {
@@ -186,6 +187,12 @@ export default async function ApplicationsPage({
                     {new Intl.DateTimeFormat('ko-KR').format(item.createdAt)}
                   </span>
                   <ApplicationStatusAction id={item.id} current={item.status} />
+                  <ApplicationDeleteAction
+                    id={item.id}
+                    displayName={item.displayName}
+                    email={item.email}
+                    hasSurvey={item.survey !== null}
+                  />
                 </div>
               </li>
             ))}

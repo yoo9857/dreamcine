@@ -1,4 +1,4 @@
-import type { SubtitleCheck, SubtitleCue } from '@aidream/core'
+import { LIMITS, type SubtitleCheck, type SubtitleCue } from '@aidream/core'
 
 export interface DraftCue extends SubtitleCue {
   /** 목록에서 줄을 가리키는 이름. 시각은 고칠 수 있어 열쇠가 못 된다. */
@@ -17,8 +17,8 @@ export const PROBLEM_TEXT: Readonly<Record<DraftProblem, string>> = {
 }
 
 export const CHECK_TEXT: Readonly<Record<SubtitleCheck, string>> = {
-  SOUND: '잘 들리지 않은 말',
-  MEANING: '뜻이 불확실한 문장',
+  SOUND: '잘 들리지 않은 말입니다.',
+  MEANING: '뜻이 맞는지 확인해 주세요.',
 }
 
 /** 서버가 받아 주는 가장 짧은 자막과 같다. */
@@ -85,9 +85,127 @@ export function insertCue(
   return sortDraft([...cues, { id, startMs, endMs, text: '', original: null }])
 }
 
+export type CueEdge = 'startMs' | 'endMs'
+export type CueTime = Pick<DraftCue, CueEdge>
+
+/** 한쪽 끝이 갈 수 있는 자리. 옆 문장을 넘지 않으므로 겹칠 일이 없다. */
+export function edgeRange(
+  cues: readonly DraftCue[],
+  id: string,
+  edge: CueEdge,
+  durationMs: number,
+): readonly [min: number, max: number] {
+  const index = cues.findIndex((cue) => cue.id === id)
+  const cue = cues[index]
+  if (cue === undefined) return [0, durationMs]
+  return edge === 'startMs'
+    ? [cues[index - 1]?.endMs ?? 0, cue.endMs - MIN_CUE_MS]
+    : [cue.startMs + MIN_CUE_MS, cues[index + 1]?.startMs ?? durationMs]
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.round(Math.max(min, Math.min(value, Math.max(min, max))))
+}
+
+export function moveEdge(
+  cues: readonly DraftCue[],
+  id: string,
+  edge: CueEdge,
+  toMs: number,
+  durationMs: number,
+): Partial<CueTime> {
+  const [min, max] = edgeRange(cues, id, edge, durationMs)
+  return { [edge]: clamp(toMs, min, max) }
+}
+
+/** 길이는 그대로 두고 통째로 옮긴다. */
+export function moveCue(
+  cues: readonly DraftCue[],
+  id: string,
+  toMs: number,
+  durationMs: number,
+): Partial<CueTime> {
+  const cue = cues.find((candidate) => candidate.id === id)
+  if (cue === undefined) return {}
+  const length = cue.endMs - cue.startMs
+  const [min] = edgeRange(cues, id, 'startMs', durationMs)
+  const [, end] = edgeRange(cues, id, 'endMs', durationMs)
+  const startMs = clamp(toMs, min, end - length)
+  return { startMs, endMs: startMs + length }
+}
+
+/** 글자 칸의 커서 자리에서 나눈다. 커서가 끝에 있으면 가운데 띄어쓰기에서. */
+export function splitCue(
+  cues: readonly DraftCue[],
+  id: string,
+  caret: number,
+  newId: string,
+): readonly DraftCue[] | null {
+  const cue = cues.find((candidate) => candidate.id === id)
+  if (cue === undefined || cue.endMs - cue.startMs < MIN_CUE_MS * 2) return null
+  const gaps = [...cue.text.matchAll(/\s+/gu)].map((gap) => gap.index)
+  const middle = cue.text.length / 2
+  const inside =
+    cue.text.slice(0, caret).trim() !== '' &&
+    cue.text.slice(caret).trim() !== ''
+  const at = inside
+    ? caret
+    : gaps.reduce<number | null>(
+        (best, gap) =>
+          best === null || Math.abs(gap - middle) < Math.abs(best - middle)
+            ? gap
+            : best,
+        null,
+      )
+  if (at === null) return null
+  const cutMs = clamp(
+    cue.startMs + ((cue.endMs - cue.startMs) * at) / cue.text.length,
+    cue.startMs + MIN_CUE_MS,
+    cue.endMs - MIN_CUE_MS,
+  )
+  return cues.flatMap((candidate) =>
+    candidate.id === id
+      ? [
+          { ...cue, endMs: cutMs, text: cue.text.slice(0, at).trim() },
+          {
+            ...cue,
+            id: newId,
+            startMs: cutMs,
+            text: cue.text.slice(at).trim(),
+          },
+        ]
+      : [candidate],
+  )
+}
+
+/** 다음 문장과 하나로 합친다. 너무 길어지면 합칠 수 없다. */
+export function joinNext(
+  cues: readonly DraftCue[],
+  id: string,
+): readonly DraftCue[] | null {
+  const index = cues.findIndex((cue) => cue.id === id)
+  const cue = cues[index]
+  const next = cues[index + 1]
+  if (cue === undefined || next === undefined) return null
+  const text = `${cue.text.trim()} ${next.text.trim()}`.trim()
+  if (text.length > LIMITS.SUBTITLE_CUE_MAX_LEN) return null
+  const originals = [cue.original, next.original].filter(
+    (original, place, all) =>
+      original !== null && all.indexOf(original) === place,
+  )
+  const joined: DraftCue = {
+    ...cue,
+    endMs: next.endMs,
+    text,
+    original: originals.length === 0 ? null : originals.join(' '),
+    check: cue.check ?? next.check,
+  }
+  return [...cues.slice(0, index), joined, ...cues.slice(index + 2)]
+}
+
 /** 새 문장을 어디에도 넣을 수 없을 때 보여 줄 말. */
 export const NO_ROOM_TEXT =
-  '이 위치에는 이미 자막이 있습니다. 자막이 없는 곳으로 옮겨 주세요.'
+  '여기에는 이미 자막이 있습니다. 시간표에서 빈 곳으로 옮겨 주세요.'
 
 /** 재생 위치 다음의 확인할 문장. 끝까지 없으면 처음으로 돌아간다. */
 export function nextToCheck(

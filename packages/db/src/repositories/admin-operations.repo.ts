@@ -166,6 +166,24 @@ export function updateCreatorApplicationStatus(
   )
 }
 
+/** 지원자의 삭제 요청을 처리한다. 설문 답까지 함께 사라지며 되돌릴 수 없다. */
+export function deleteCreatorApplication(id: string): Promise<void> {
+  return executeDb(async () => {
+    await db.creatorApplication.delete({ where: { id }, select: { id: true } })
+  })
+}
+
+/** 설문 답만 지운다. 지원 정보와 심사 상태는 그대로 둔다. */
+export function clearCreatorApplicationSurvey(id: string): Promise<void> {
+  return executeDb(async () => {
+    await db.creatorApplication.update({
+      where: { id },
+      data: { survey: Prisma.DbNull },
+      select: { id: true },
+    })
+  })
+}
+
 export interface AdminContentItem {
   readonly id: string
   readonly title: string

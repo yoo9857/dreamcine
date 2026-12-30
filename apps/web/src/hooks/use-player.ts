@@ -81,7 +81,11 @@ export function isEditable(target: EventTarget | null): boolean {
   )
 }
 
-export function usePlayer(video: HTMLVideoElement | null): PlayerController {
+export function usePlayer(
+  video: HTMLVideoElement | null,
+  /** 자막 편집기는 같은 글쇠를 문장을 오가는 데 쓴다. */
+  shortcuts = true,
+): PlayerController {
   const [state, setState] = useState<PlayerState>(DEFAULT_STATE)
   const patch = useCallback((next: Partial<PlayerState>): void => {
     setState((current) => ({ ...current, ...next }))
@@ -169,7 +173,10 @@ export function usePlayer(video: HTMLVideoElement | null): PlayerController {
 
   useEffect(() => {
     if (video === null) return
-    const storedVolume = Number(localStorage.getItem('aidream.player.volume'))
+    // 저장된 값이 없을 때 `Number(null)` 은 0 이라 첫 방문자의 소리가 꺼진다.
+    const storedVolume = Number(
+      localStorage.getItem('aidream.player.volume') ?? 1,
+    )
     if (Number.isFinite(storedVolume) && storedVolume >= 0 && storedVolume <= 1)
       video.volume = storedVolume
     video.muted = localStorage.getItem('aidream.player.muted') === 'true'
@@ -342,6 +349,7 @@ export function usePlayer(video: HTMLVideoElement | null): PlayerController {
   }, [patch])
 
   useEffect(() => {
+    if (!shortcuts) return
     const onKeyDown = (event: KeyboardEvent): void => {
       if (video === null || isEditable(event.target)) return
       // Ctrl+F 는 찾기, Ctrl+0 은 확대 초기화다. 브라우저의 것을 빼앗지 않는다.
@@ -379,6 +387,7 @@ export function usePlayer(video: HTMLVideoElement | null): PlayerController {
     seekBy,
     setPlaybackRate,
     setVolume,
+    shortcuts,
     toggleFullscreen,
     toggleMuted,
     togglePlayback,

@@ -23,6 +23,8 @@ const FIRST_GROUPS = 1
 
 interface GroupProps {
   readonly cues: readonly DraftCue[]
+  /** 목록 전체의 마지막 문장. */
+  readonly lastId: string | undefined
   readonly problems: ReadonlyMap<string, DraftProblem>
   readonly openId: string | null
   readonly playingId: string | null
@@ -33,6 +35,7 @@ interface GroupProps {
 /** 이 묶음에 보이는 것이 하나도 달라지지 않았는가. */
 function sameGroup(before: GroupProps, after: GroupProps): boolean {
   return (
+    before.lastId === after.lastId &&
     before.openId === after.openId &&
     before.playingId === after.playingId &&
     before.originalLanguage === after.originalLanguage &&
@@ -48,6 +51,7 @@ function sameGroup(before: GroupProps, after: GroupProps): boolean {
 
 const SubtitleGroup = memo(function SubtitleGroup({
   cues,
+  lastId,
   problems,
   openId,
   playingId,
@@ -60,6 +64,7 @@ const SubtitleGroup = memo(function SubtitleGroup({
         <SubtitleRow
           key={cue.id}
           cue={cue}
+          last={cue.id === lastId}
           open={cue.id === openId}
           playing={cue.id === playingId}
           problem={problems.get(cue.id) ?? null}
@@ -75,7 +80,7 @@ export function SubtitleRows({
   ref,
   onTouch,
   ...props
-}: GroupProps & {
+}: Omit<GroupProps, 'lastId'> & {
   readonly ref: Ref<HTMLDivElement>
   /** 사람이 목록을 직접 넘기기 시작했다. */
   readonly onTouch: () => void
@@ -109,6 +114,7 @@ export function SubtitleRows({
             key={index}
             {...props}
             cues={group}
+            lastId={cues[cues.length - 1]?.id}
             openId={has(openId)}
             playingId={has(playingId)}
           />

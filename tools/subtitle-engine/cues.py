@@ -132,10 +132,32 @@ def settle(cues: list[Cue], duration_ms: int) -> list[Cue]:
     return out
 
 
+# The recogniser learned from subtitle files, and writes their credits where it hears only music or noise.
+# Nobody says these in a film.
+INVENTED = re.compile(
+    r"amara\.?\s?org|dimatorzok|不吝点赞|不吝點贊|明镜与点点|明鏡與點點|字幕(?:志愿者|志願者|by|由)"
+    r"|sous-titrage st'? ?501|untertitel(?:ung)? (?:im auftrag|des zdf|von stephanie)|ghiền mì gõ|한글\s?자막\s?by", re.IGNORECASE)
+# These a person may really say at the end of a clip, but far more often nobody did.
+FAREWELL = re.compile(
+    r"thank(?:s| you)(?: so much| very much)? for watching|(?:like and|don't forget to|please) subscribe|we'll be right back"
+    r"|ご(?:視聴|清聴)ありがとうござい|チャンネル登録|(?:谢谢|謝謝|感谢|感謝)(?:大家|您|你)?(?:的)?(?:观看|觀看|收看)|订阅|訂閱"
+    r"|시청해\s?주셔서 감사|구독과 좋아요|vielen dank fürs zuschauen|merci d'avoir regardé|gracias por ver|hãy subscribe", re.IGNORECASE)
+
+
+def is_invented(text: str) -> bool:
+    return INVENTED.search(text) is not None
+
+
+def is_farewell(text: str) -> bool:
+    return FAREWELL.search(text) is not None
+
+
 def drop_hallucinations(cues: list[Cue]) -> list[Cue]:
     """Whisper loops on music: the same line many times in a row. Keep the first two."""
     out: list[Cue] = []
     for cue in cues:
+        if is_invented(cue.text):
+            continue
         if len(out) >= 2 and out[-1].text == cue.text == out[-2].text:
             continue
         out.append(cue)

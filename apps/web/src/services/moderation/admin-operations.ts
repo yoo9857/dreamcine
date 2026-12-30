@@ -7,6 +7,8 @@ import {
   type EpisodeStatus,
 } from '@aidream/core'
 import {
+  clearCreatorApplicationSurvey,
+  deleteCreatorApplication,
   findAssetById,
   getUserDetailForAdmin,
   listAssetsForAdmin,
@@ -76,6 +78,22 @@ export function changeCreatorApplicationStatus(
 ) {
   assertAdmin(session)
   return updateCreatorApplicationStatus(id, status)
+}
+
+export async function deleteAdminCreatorApplication(
+  session: RouteSession,
+  id: string,
+): Promise<void> {
+  assertAdmin(session)
+  await deleteCreatorApplication(id)
+}
+
+export async function clearAdminCreatorApplicationSurvey(
+  session: RouteSession,
+  id: string,
+): Promise<void> {
+  assertAdmin(session)
+  await clearCreatorApplicationSurvey(id)
 }
 
 export function listAdminContent(

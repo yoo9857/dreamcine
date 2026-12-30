@@ -105,7 +105,7 @@ describe('BrowseAccountMenu', () => {
     ).toBe('/account#account')
     expect(
       screen.getByRole('menuitem', { name: /고객센터/u }).getAttribute('href'),
-    ).toContain('mailto:support@ilog.info')
+    ).toContain('mailto:ilogworld@gmail.com')
     expect(
       screen.queryByRole('menuitem', { name: /관리자 페이지/u }),
     ).toBeNull()

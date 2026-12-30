@@ -17,6 +17,8 @@ export interface DialogProps {
   children?: ReactNode
   footer?: ReactNode
   className?: string
+  /** 본문 위에 자체 레이어가 있는 화면에서 덮개의 층을 올릴 때 쓴다. */
+  overlayClassName?: string
 }
 
 export const DIALOG_OVERLAY = 'fixed inset-0 bg-bg/80'
@@ -30,11 +32,12 @@ export function Dialog({
   children,
   footer,
   className,
+  overlayClassName,
 }: DialogProps): ReactNode {
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className={DIALOG_OVERLAY} />
+        <RadixDialog.Overlay className={cn(DIALOG_OVERLAY, overlayClassName)} />
         <RadixDialog.Content
           className={cn(
             'fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-bg-elevated p-6',
