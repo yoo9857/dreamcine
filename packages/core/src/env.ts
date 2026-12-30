@@ -35,6 +35,7 @@ export const ServerEnvSchema = z.object({
     .enum(['trace', 'debug', 'info', 'warn', 'error'])
     .default('info'),
   METRICS_TOKEN: z.string().min(16).optional(),
+  SUBTITLE_ENGINE_TOKEN: z.string().min(32).optional(),
   WORKER_METRICS_PORT: z.coerce.number().int().min(1).max(65_535).default(9100),
 })
 

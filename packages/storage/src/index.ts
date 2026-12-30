@@ -20,6 +20,7 @@ export {
   originalKey,
   sanitizeFileName,
   seriesPosterKey,
+  subtitleKey,
   thumbKey,
   thumbPrefix,
 } from './buckets.js'

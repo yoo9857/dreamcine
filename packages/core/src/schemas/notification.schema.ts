@@ -44,6 +44,16 @@ export const NotificationPayloadSchema = z.discriminatedUnion('type', [
     reason: z.string().max(1000).optional(),
     expiresAt: z.string().datetime().nullable().optional(),
   }),
+  z.object({
+    type: z.literal('SUBTITLE_DONE'),
+    seriesId: z.string().min(1),
+    episodeId: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('SUBTITLE_FAILED'),
+    seriesId: z.string().min(1),
+    episodeId: z.string().min(1),
+  }),
 ])
 
 export const NotificationListQuerySchema = PaginationSchema

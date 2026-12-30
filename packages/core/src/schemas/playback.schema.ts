@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { AgeRating } from '../enums.js'
+import { SubtitleTrackResponseSchema } from './subtitle-track.schema.js'
 
 export const AgeConfirmSchema = z.object({
   confirmed: z.literal(true),
@@ -38,6 +39,7 @@ export const PlaybackResponseSchema = z.object({
   durationSec: z.number().int().positive(),
   startAtSec: z.number().int().min(0),
   renditions: z.array(PlaybackRenditionSchema),
+  subtitles: z.array(SubtitleTrackResponseSchema),
 })
 
 export type PlaybackResponse = z.infer<typeof PlaybackResponseSchema>

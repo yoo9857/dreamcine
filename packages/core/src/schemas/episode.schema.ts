@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { AgeRating, EpisodeStatus } from '../enums.js'
 import { LIMITS } from '../limits.js'
+import { RequestSubtitleSchema } from './subtitle-track.schema.js'
 
 const EpisodeTagsSchema = z
   .array(z.string().trim().min(1).max(24))
@@ -17,6 +18,8 @@ export const CreateEpisodeSchema = z.object({
   ageRating: z.enum(AgeRating),
   aiDisclosure: z.string().trim().min(1).max(500),
   tags: EpisodeTagsSchema.optional(),
+  /** 외국어 영상이면 등록과 함께 한국어 자막 제작을 맡긴다 (T19). */
+  subtitle: RequestSubtitleSchema.optional(),
 })
 
 export const UpdateEpisodeSchema = z.object({

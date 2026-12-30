@@ -108,7 +108,11 @@ export function findEpisodeMetaView(
       note: credit.note,
       order: credit.order,
     }))
-    const subtitles: readonly SubtitleTrack[] = row.subtitles.map((track) => ({
+    // 영상이 교체된 회차의 옛 자막은 재생되지 않으므로 검색에도 알리지 않는다.
+    const playable = row.subtitles.filter(
+      (track) => track.assetId === null || track.assetId === row.assetId,
+    )
+    const subtitles: readonly SubtitleTrack[] = playable.map((track) => ({
       id: track.id,
       episodeId: track.episodeId,
       language: track.language,

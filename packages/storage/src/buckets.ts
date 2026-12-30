@@ -146,6 +146,20 @@ export function hlsRenditionKey(
   return `${hlsPrefix(assetId)}${assertSegment(rendition, 'rendition')}/${assertSegment(file, 'file')}`
 }
 
+/**
+ * `hls/{assetId}/subs/{language}-{revision}.vtt`
+ *
+ * 영상과 같은 프리픽스에 둔다. 작품을 지울 때 함께 지워지고, 고칠 때마다 새
+ * `revision` 을 써서 "같은 키에 다른 내용을 쓰지 않는다" 를 지킨다.
+ */
+export function subtitleKey(
+  assetId: string,
+  language: string,
+  revision: string,
+): string {
+  return `${hlsPrefix(assetId)}subs/${assertSegment(language, 'language')}-${assertSegment(revision, 'revision')}.vtt`
+}
+
 /** `thumbs/{assetId}/{file}` */
 export function thumbKey(assetId: string, file: string): string {
   return `${BUCKET.THUMBS}/${assertSegment(assetId, 'assetId')}/${assertSegment(file, 'file')}`

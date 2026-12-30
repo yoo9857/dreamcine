@@ -130,6 +130,14 @@ export const CreditRole = [
 
 export const SubtitleKind = ['SUBTITLE', 'CAPTION'] as const
 
+/** 자막 제작 잡의 상태 (T19). */
+export const SubtitleJobStatus = [
+  'QUEUED',
+  'RUNNING',
+  'READY',
+  'FAILED',
+] as const
+
 export const AuthEventKind = [
   'SIGNUP',
   'LOGIN_SUCCESS',
@@ -154,6 +162,8 @@ export const NotifType = [
   'TRANSCODE_FAILED',
   'PUBLISH_FAILED',
   'MODERATION',
+  'SUBTITLE_DONE',
+  'SUBTITLE_FAILED',
 ] as const
 
 export type UploadStatus = (typeof UploadStatus)[number]
@@ -177,5 +187,6 @@ export type ConsentKind = (typeof ConsentKind)[number]
 export type ContentLicense = (typeof ContentLicense)[number]
 export type CreditRole = (typeof CreditRole)[number]
 export type SubtitleKind = (typeof SubtitleKind)[number]
+export type SubtitleJobStatus = (typeof SubtitleJobStatus)[number]
 export type AuthEventKind = (typeof AuthEventKind)[number]
 export type DeletionRequestStatus = (typeof DeletionRequestStatus)[number]

@@ -18,6 +18,7 @@ export {
   ReportReason,
   ReportStatus,
   ReportTarget,
+  SubtitleJobStatus,
   SubtitleKind,
   SignupPurpose,
   UploadStatus,
@@ -63,6 +64,50 @@ export type {
   VideoAsset,
 } from './entities.js'
 export { sanitizeUserText } from './rules/sanitize-text.js'
+export {
+  SUBTITLE_CHECKS,
+  type SubtitleCheck,
+  cueAt,
+  cuesToVtt,
+  normalizeCues,
+  parseVtt,
+  type SubtitleCue,
+} from './rules/subtitle.js'
+export {
+  SUBTITLE_SOURCE_LANGUAGES,
+  SUBTITLE_TARGET_LANGUAGE,
+  subtitleLanguageLabel,
+  type SubtitleSourceLanguage,
+} from './rules/subtitle-language.js'
+export {
+  RequestSubtitleSchema,
+  SubtitleTrackResponseSchema,
+  type RequestSubtitleInput,
+  type SubtitleTrackResponse,
+} from './schemas/subtitle-track.schema.js'
+export {
+  ClaimedSubtitleJobSchema,
+  ClaimSubtitleJobSchema,
+  CompleteSubtitleJobSchema,
+  FailSubtitleJobSchema,
+  SubtitleJobProgressSchema,
+  type ClaimedSubtitleJob,
+  type ClaimSubtitleJobInput,
+  type CompleteSubtitleJobInput,
+  type FailSubtitleJobInput,
+  type SubtitleJobProgressInput,
+} from './schemas/subtitle-engine.schema.js'
+export {
+  SaveSubtitleSchema,
+  SubtitleCueSchema,
+  SubtitleDocumentSchema,
+  SubtitleJobResponseSchema,
+  SubtitleOverviewSchema,
+  type SaveSubtitleInput,
+  type SubtitleDocument,
+  type SubtitleJobResponse,
+  type SubtitleOverview,
+} from './schemas/subtitle.schema.js'
 export {
   CommentBodySchema,
   CommentListQuerySchema,
