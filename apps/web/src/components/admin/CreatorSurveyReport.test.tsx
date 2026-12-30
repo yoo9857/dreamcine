@@ -85,14 +85,14 @@ describe('CreatorSurveySummaryPanel', () => {
     ).toBe('유료 회차 판매 참여0건 0.0%')
 
     const price = within(panel).getByRole('region', {
-      name: '한 회차의 알맞은 가격 집계',
+      name: '알맞은 회차 가격 집계',
     })
     expect(within(price).getByText('300원').parentElement?.textContent).toBe(
       '300원2건 66.7%',
     )
     expect(
       within(panel)
-        .getByRole('region', { name: '참여할 만한 창작자 수익 몫 집계' })
+        .getByRole('region', { name: '창작자 수익 몫 집계' })
         .querySelectorAll('meter'),
     ).toHaveLength(5)
     expect(panel.querySelectorAll('meter')).toHaveLength(25)
@@ -137,7 +137,7 @@ describe('CreatorSurveyAnswerList', () => {
     ])
     expect(rows).toEqual([
       ['참여 의향', 'ilog에 작품 공개, 유료 회차 판매 참여'],
-      ['받아들일 수 있는 독점 기간', '1개월'],
+      ['가능한 독점 기간', '1개월'],
     ])
   })
 

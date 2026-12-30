@@ -128,7 +128,7 @@ describe('창작자 설문 문항', () => {
       },
       {
         key: 'exclusivePeriod',
-        title: '받아들일 수 있는 독점 기간',
+        title: '가능한 독점 기간',
         labels: ['2주'],
       },
     ])
@@ -140,12 +140,12 @@ describe('창작자 설문 문항', () => {
     ).toEqual([
       {
         key: 'episodePrice',
-        title: '한 회차의 알맞은 가격',
+        title: '알맞은 회차 가격',
         labels: ['유료는 어렵다'],
       },
       {
         key: 'exclusiveConditions',
-        title: '선공개·단독 공개에 필요한 조건',
+        title: '독점 공개 조건',
         labels: ['어떤 조건이어도 어렵다'],
       },
     ])

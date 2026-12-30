@@ -135,13 +135,13 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   await done.getByRole('link', { name: '접수현황 보기' }).click()
   await expect(
     page
-      .getByRole('region', { name: '접수현황', exact: true })
+      .getByRole('region', { name: '내 지원서 접수현황', exact: true })
       .getByText('TEST-APPLICATION'),
   ).toBeVisible()
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(
     page
-      .getByRole('region', { name: '접수현황', exact: true })
+      .getByRole('region', { name: '내 지원서 접수현황', exact: true })
       .getByText('TEST-APPLICATION'),
   ).toBeVisible()
 })
@@ -156,7 +156,7 @@ test('모집 분야에서 지원해도 유입 경로를 임의로 선택하지 �
   ).toBeVisible()
   await advance(page, 0)
   await expect(
-    page.getByRole('heading', { name: '아이로그를 알게된 경로는 어디인가요?' }),
+    page.getByRole('heading', { name: 'ilog를 어디서 알게 됐나요?' }),
   ).toBeVisible()
   await expect(
     page.locator('input[name="referralSource"]:checked'),

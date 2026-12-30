@@ -10,14 +10,15 @@
   --creator-surface: #0d1a22;
   --creator-field: #09151e;
   --creator-notch: #000;
+  --creator-veil: rgb(5 9 12 / 65%);
   --creator-line: rgb(255 255 255 / 11%);
   --creator-edge: #566977;
   --creator-track: #25343f;
   --creator-ink: #f7f9fa;
   --creator-ivory: #f2f0e2;
-  --creator-ink-soft: #d0d8db;
+  --creator-ink-soft: #e2e8eb;
   --creator-title-soft: #aebdc8;
-  --creator-muted: #a9b6c0;
+  --creator-muted: #bcc8d0;
   --creator-accent: #ff4545;
   --creator-coral: #ff8585;
   --creator-tint: rgb(255 69 69 / 13%);
@@ -42,17 +43,27 @@
   --creator-lift:
     inset 0 1px 0 rgb(255 255 255 / 5%), 0 28px 80px rgb(0 0 0 / 28%);
   --creator-text-glow: 0 1px 16px rgb(3 10 15 / 70%);
+  --creator-shade: linear-gradient(
+    90deg,
+    rgb(3 10 15 / 62%),
+    rgb(3 10 15 / 40%) 34%,
+    transparent 62%
+  );
 
-  /* 글자 6단계: 메타 · 라벨 · 본문 · 카드 제목 · 화면 제목 · 워드마크 */
-  --creator-t-meta: 12px;
-  --creator-t-label: 14px;
-  --creator-t-body: 16px;
-  --creator-t-card: 20px;
-  --creator-t-title: clamp(28px, 2.5vw, 36px);
+  /* 글자: 메타 · 라벨 · 본문 · 카드 제목 · 질문 · 화면 제목 · 워드마크. 14px 아래는 쓰지 않는다. */
+  --creator-t-meta: 14px;
+  --creator-t-label: 16px;
+  --creator-t-body: 18px;
+  --creator-t-card: 22px;
+  --creator-t-list: 28px;
+  --creator-t-question: clamp(30px, 2.6vw, 40px);
+  --creator-t-title: clamp(40px, 3.7vw, 62px);
+  --creator-t-side: clamp(34px, 3vw, 50px);
+  --creator-t-bar: 34px;
   --creator-t-mark: clamp(120px, 21vw, 350px);
   --creator-t-mark-compact: clamp(110px, min(32vw, 30vh), 225px);
   --creator-lh-mark: 0.8;
-  --creator-lh-title: 1.25;
+  --creator-lh-title: 1.18;
   --creator-lh-snug: 1.4;
   --creator-lh-body: 1.6;
   --creator-w-regular: 400;
@@ -60,7 +71,7 @@
   --creator-w-strong: 650;
   --creator-w-title: 750;
   --creator-track-mark: -0.065em;
-  --creator-track-title: -0.03em;
+  --creator-track-title: -0.045em;
   --creator-track-wide: 0.12em;
 
   /* 간격 */
@@ -86,7 +97,7 @@
   );
   /* 화면 높이에 따라 줄어드는 세로 간격. 1280×720에서도 한 화면에 담는다. */
   --creator-s-top: clamp(16px, 3.4vh, 48px);
-  --creator-s-flow: clamp(12px, 2.6vh, 32px);
+  --creator-s-flow: clamp(16px, 3.4vh, 36px);
   --creator-s-row: clamp(6px, calc(4vh - 22px), 20px);
   --creator-s-choice: 16px;
   --creator-s-choice-on: 7px;
@@ -110,12 +121,14 @@
   --creator-h-bar-compact: 56px;
   --creator-h-foot: 40px;
   --creator-h-tap: 44px;
-  --creator-h-control: 52px;
-  --creator-h-choice: clamp(40px, 5.5vh, 44px);
-  --creator-h-tile: 64px;
-  --creator-h-row: 72px;
-  --creator-h-intro: 144px;
-  --creator-h-step: clamp(46px, 6.2vh, 52px);
+  --creator-h-control: 56px;
+  --creator-h-choice: 44px;
+  --creator-h-tile: 72px;
+  --creator-h-row: 88px;
+  --creator-h-intro: calc(
+    2 * var(--creator-lh-title) * var(--creator-t-title) + var(--creator-s-4) +
+      2 * var(--creator-lh-body) * var(--creator-t-body)
+  );
   --creator-h-review: clamp(44px, 6.6vh, 56px);
   --creator-h-pitch: clamp(104px, 18vh, 180px);
   --creator-h-textarea: clamp(78px, 11vh, 110px);
@@ -128,11 +141,10 @@
   --creator-w-content: 1320px;
   --creator-w-measure: 720px;
   --creator-w-card: 480px;
-  --creator-w-question: 200px;
+  --creator-w-question: 150px;
   --creator-w-term: 96px;
-  --creator-w-benefit: 180px;
   --creator-w-link: 280px;
-  --creator-w-dot: 28px;
+  --creator-w-dot: 32px;
   --creator-w-check: 14px;
   --creator-w-badge: 64px;
   --creator-ease: 200ms ease;
@@ -215,11 +227,17 @@
 .compactOnly {
   display: none;
 }
-.eyebrow {
+/* 화면마다 두 줄 제목 하나가 주인공이다. 둘째 줄만 색을 바꾼다. */
+.landingCard h1 > span,
+.guideIntro h2 > span,
+.applyLead > span {
+  display: block;
+}
+.guideIntro h2 > span {
   color: var(--creator-coral);
-  font-size: var(--creator-t-meta);
-  font-weight: var(--creator-w-strong);
-  letter-spacing: var(--creator-track-wide);
+}
+.applyLead > span {
+  color: var(--creator-title-soft);
 }
 .lead {
   color: var(--creator-ink-soft);
@@ -289,6 +307,9 @@
   border-radius: var(--creator-r-full);
   background: var(--creator-notch);
 }
+.bar .ghostButton {
+  background: var(--creator-veil);
+}
 .smallButton {
   min-height: var(--creator-h-tap);
   padding-inline: var(--creator-s-4);
@@ -310,7 +331,7 @@
   align-items: center;
   min-height: var(--creator-h-tap);
   padding-right: 0.3em;
-  font-size: var(--creator-t-title);
+  font-size: var(--creator-t-bar);
   text-decoration: none;
 }
 .barCall,
@@ -319,7 +340,7 @@
   font-size: var(--creator-t-meta);
   font-weight: var(--creator-w-strong);
   line-height: var(--creator-lh-body);
-  letter-spacing: var(--creator-track-wide);
+  letter-spacing: 0.08em;
 }
 .barNote {
   letter-spacing: 0;
@@ -416,6 +437,21 @@
   width: auto;
   height: auto;
 }
+/* 안내·지원서 화면은 글이 놓이는 쪽에 그늘을 깔아 어떤 장면에서도 글이 읽히게 한다. */
+.page:not([data-screen='top']) .pageBackground > div::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--creator-shade);
+  pointer-events: none;
+  content: '';
+}
+/* 넓은 화면은 글 바깥에 장면이 보이므로 영상을 밝힌다. */
+@media (min-width: 1200px) and (min-height: 640px) {
+  .page:not([data-screen='top']) .pageBackground video {
+    filter: brightness(1.45);
+  }
+}
 .pageBackground button {
   width: var(--creator-h-tap);
   height: var(--creator-h-tap);
@@ -434,7 +470,6 @@
 .landingCard,
 .guideLead > *,
 .guideBody,
-.applyAside > *,
 .form,
 .success {
   pointer-events: auto;
@@ -465,14 +500,10 @@
 .landingCard {
   display: grid;
   justify-items: start;
-  gap: var(--creator-s-3);
+  gap: var(--creator-s-4);
   max-width: var(--creator-w-card);
   text-shadow: var(--creator-text-glow);
 }
-.landingCard > .eyebrow {
-  letter-spacing: 0;
-}
-
 /* 안내 6종: 왼쪽 제목·설명·버튼은 영상 위에 바로, 오른쪽 내용은 카드로 놓는다. */
 .guide {
   display: grid;
@@ -493,22 +524,8 @@
 .guideIntro {
   display: grid;
   align-content: end;
-  gap: var(--creator-s-3);
+  gap: var(--creator-s-4);
   min-height: var(--creator-h-intro);
-}
-.statement {
-  margin-bottom: var(--creator-s-2);
-  font-size: var(--creator-t-title);
-  font-weight: var(--creator-w-title);
-  line-height: var(--creator-lh-title);
-  letter-spacing: var(--creator-track-title);
-  text-shadow: var(--creator-text-glow);
-}
-.statement > div {
-  justify-content: flex-start;
-}
-.statementAccent {
-  color: var(--creator-coral);
 }
 .guideBody > section {
   display: grid;
@@ -519,8 +536,7 @@
 .timeline,
 .faq,
 .receipt,
-.tracks a,
-.benefits article {
+.row {
   border: var(--creator-line-w) solid var(--creator-line);
   border-radius: var(--creator-r-lg);
   background: var(--creator-sheen) var(--creator-surface);
@@ -563,23 +579,24 @@
   display: grid;
   gap: var(--creator-s-3);
 }
-.tracks a {
+.row {
   display: flex;
   align-items: center;
-  gap: var(--creator-s-4);
+  gap: 20px;
   min-height: var(--creator-h-row);
   padding: var(--creator-s-3) var(--creator-s-6);
   color: var(--creator-ink-soft);
-  font-size: var(--creator-t-label);
+  font-size: var(--creator-t-body);
+  line-height: var(--creator-lh-snug);
   text-decoration: none;
 }
 .tracks strong {
   display: block;
   color: var(--creator-ink);
-  font-size: var(--creator-t-body);
+  font-size: var(--creator-t-card);
   font-weight: var(--creator-w-strong);
 }
-.tracks a > span {
+.row > span {
   flex: 1;
 }
 .tracks svg {
@@ -594,19 +611,19 @@
 }
 .timeline li {
   position: relative;
-  display: grid;
-  grid-template-columns: var(--creator-h-tap) minmax(0, 1fr);
-  gap: var(--creator-s-4);
-  padding-bottom: var(--creator-s-flow);
+  display: flex;
+  align-items: center;
+  gap: var(--creator-s-6);
+  padding-bottom: var(--creator-s-8);
 }
 .timeline li:last-child {
   padding-bottom: 0;
 }
 .timeline li:not(:last-child)::before {
   position: absolute;
-  top: var(--creator-h-tap);
+  top: var(--creator-h-control);
   bottom: 0;
-  left: calc(var(--creator-h-tap) / 2);
+  left: calc(var(--creator-h-control) / 2);
   width: var(--creator-line-w);
   background: var(--creator-edge);
   content: '';
@@ -614,8 +631,9 @@
 .timeline li > span {
   display: grid;
   place-items: center;
-  width: var(--creator-h-tap);
-  height: var(--creator-h-tap);
+  flex: none;
+  width: var(--creator-h-control);
+  height: var(--creator-h-control);
   border: var(--creator-line-w) solid var(--creator-tint-line);
   border-radius: var(--creator-r-full);
   background: var(--creator-tint);
@@ -624,49 +642,13 @@
   font-weight: var(--creator-w-strong);
 }
 .timeline h3 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--creator-s-1) var(--creator-s-3);
-  min-height: var(--creator-h-tap);
-}
-.timeline em {
-  padding: var(--creator-s-1) var(--creator-s-3);
-  border-radius: var(--creator-r-full);
-  background: var(--creator-tint);
-  color: var(--creator-coral);
-  font-size: var(--creator-t-meta);
-  font-style: normal;
-}
-.timeline p {
-  color: var(--creator-muted);
-}
-.benefits {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(var(--creator-w-benefit), 1fr)
-  );
-  gap: var(--creator-s-4);
-}
-.benefits article {
-  display: grid;
-  align-content: start;
-  gap: var(--creator-s-3);
-  padding: var(--creator-s-6);
-}
-.benefits svg {
-  color: var(--creator-coral);
-}
-.benefits p {
-  color: var(--creator-ink-soft);
-  font-size: var(--creator-t-label);
+  font-size: var(--creator-t-list);
 }
 .faq > div + div {
   border-top: var(--creator-line-w) solid var(--creator-line);
 }
 .faq h3 {
-  font-size: var(--creator-t-body);
+  font-size: var(--creator-t-card);
 }
 .faq button {
   display: flex;
@@ -766,39 +748,9 @@
   gap: var(--creator-s-12);
   padding: var(--creator-s-2) var(--creator-s-edge) var(--creator-s-4);
 }
-.applyAside {
-  display: grid;
-  gap: var(--creator-s-6);
+.applyLead {
+  font-size: var(--creator-t-side);
   text-shadow: var(--creator-text-glow);
-}
-.applyIntro {
-  display: grid;
-  gap: var(--creator-s-3);
-}
-.applyIntro h2 span {
-  color: var(--creator-title-soft);
-}
-.steps {
-  display: grid;
-  align-content: start;
-}
-.steps li {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--creator-s-3);
-  min-height: var(--creator-h-step);
-  color: var(--creator-ink-soft);
-  font-size: var(--creator-t-label);
-}
-.steps li:not(:last-child)::before {
-  position: absolute;
-  top: var(--creator-w-dot);
-  bottom: 0;
-  left: calc(var(--creator-w-dot) / 2 - var(--creator-line-w) / 2);
-  width: var(--creator-line-w);
-  background: var(--creator-edge);
-  content: '';
 }
 .stepDot {
   display: grid;
@@ -814,42 +766,11 @@
   font-weight: var(--creator-w-strong);
   line-height: 1;
 }
-.steps li[data-done='true'] .stepDot,
 .receipt[data-empty='false'] .stepDot,
 .afterSubmit li[data-done='true'] > span {
   border-color: var(--creator-tint-line);
   background: var(--creator-tint);
   color: var(--creator-coral);
-}
-.steps li[aria-current] {
-  color: var(--creator-ink);
-  font-size: var(--creator-t-body);
-  font-weight: var(--creator-w-strong);
-}
-.steps li[aria-current] .stepDot {
-  border-color: var(--creator-action);
-  background: var(--creator-action);
-  box-shadow: var(--creator-dot-glow);
-  color: var(--creator-on-action);
-}
-.stepName {
-  display: grid;
-  align-content: start;
-  min-width: 0;
-  line-height: var(--creator-w-dot);
-}
-.stepName small {
-  overflow: hidden;
-  color: var(--creator-ink-soft);
-  font-size: var(--creator-t-meta);
-  font-weight: var(--creator-w-regular);
-  line-height: var(--creator-lh-snug);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.asideNote {
-  color: var(--creator-ink-soft);
-  font-size: var(--creator-t-meta);
 }
 .form,
 .success {
@@ -892,6 +813,10 @@
 .stepBar i[data-on='true'] {
   background: linear-gradient(90deg, var(--creator-tint-line), #f20d2f);
 }
+.formHeading h2,
+.successBody h2 {
+  font-size: var(--creator-t-question);
+}
 .formHeading {
   display: grid;
   gap: var(--creator-s-2);
@@ -899,6 +824,7 @@
 }
 .formHeading p {
   color: var(--creator-ink-soft);
+  font-size: var(--creator-t-label);
 }
 /* 초점이 옮겨가 스크롤될 때 위 막대와 아래 고정 버튼 막대에 가려지지 않게 한다. */
 .form :where(input, textarea) {
@@ -1090,7 +1016,7 @@
   display: grid;
   grid-template-columns: var(--creator-w-question) minmax(0, 1fr);
   align-items: center;
-  gap: var(--creator-s-2) var(--creator-s-6);
+  gap: var(--creator-s-2) var(--creator-s-4);
   min-width: 0;
   padding-block: var(--creator-s-row);
   border: 0;
@@ -1101,7 +1027,6 @@
   border-top: 0;
 }
 .question > p {
-  text-wrap: balance;
   font-size: var(--creator-t-label);
   font-weight: var(--creator-w-strong);
   line-height: var(--creator-lh-snug);
@@ -1336,6 +1261,11 @@
     --creator-h-bar: var(--creator-h-bar-compact);
     --creator-t-mark: var(--creator-t-mark-compact);
     --creator-s-edge: var(--creator-s-edge-compact);
+    --creator-t-title: clamp(34px, 9.8vw, 56px);
+    --creator-t-question: clamp(27px, 7.2vw, 38px);
+    --creator-t-list: 24px;
+    --creator-t-card: 20px;
+    --creator-shade: linear-gradient(rgb(3 10 15 / 46%) 55%, transparent);
     --creator-frame-top: 8px;
     --creator-frame-side: 8px;
 
@@ -1345,8 +1275,7 @@
   .footer,
   .barLabel,
   .barNote,
-  .applyIntro,
-  .steps,
+  .applyLead,
   .wideOnly {
     display: none;
   }
@@ -1388,6 +1317,7 @@
   }
   .menu a {
     flex: none;
+    padding-inline: 10px;
   }
   /* 글이 길어 스크롤해도 영상은 제자리에 남는다. */
   .page > .pageBackground {
@@ -1401,9 +1331,6 @@
   .pageBackground button {
     top: calc(var(--creator-h-head) + var(--creator-s-1));
     right: var(--creator-s-2);
-  }
-  .timeline em {
-    margin-bottom: var(--creator-s-1);
   }
   .dock {
     position: fixed;
@@ -1462,14 +1389,6 @@
   }
   .guideIntro {
     min-height: 0;
-  }
-  /* 오른쪽 아래에 떠 있는 도움말 버튼 자리를 비운다. */
-  .applyAside {
-    order: 1;
-    padding-right: var(--creator-s-mascot);
-  }
-  .guideBody .note {
-    padding-right: var(--creator-s-mascot);
   }
   .form,
   .success {
@@ -1549,17 +1468,18 @@
 /* 노트북처럼 낮은 화면: 가장 긴 설문·확인 단계도 스크롤 없이 한 화면에 담는다. */
 @media (min-width: 1200px) and (min-height: 640px) and (max-height: 820px) {
   .page {
-    --creator-t-title: clamp(28px, 2.3vw, 32px);
+    --creator-t-question: 30px;
     --creator-h-bar: 64px;
-    --creator-h-control: 48px;
+    --creator-h-control: 50px;
+    --creator-s-top: clamp(14px, 2.2vh, 18px);
+  }
+  .formBody:is([data-step='4'], [data-step='5']) {
     --creator-h-choice: clamp(36px, 5vh, 40px);
     --creator-h-review: clamp(40px, 5.8vh, 48px);
-    --creator-s-top: clamp(14px, 2.2vh, 18px);
     --creator-s-flow: clamp(10px, 1.8vh, 16px);
     --creator-s-row: clamp(5px, calc(3vh - 16px), 8px);
   }
   .application {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 15fr);
     padding-block: var(--creator-s-1) var(--creator-s-2);
   }
   .formActions {

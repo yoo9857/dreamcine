@@ -22,11 +22,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 
-import {
-  PrismaHero,
-  WordsPullUp,
-  WordsPullUpMultiStyle,
-} from '@/components/ui/prisma-hero'
+import { PrismaHero, WordsPullUp } from '@/components/ui/prisma-hero'
 
 import styles from './creator-application.module.css'
 import {
@@ -43,48 +39,43 @@ import {
   type CreatorSurveyAnswers,
 } from '@/src/content/creator-survey'
 
+/** 안내 화면은 두 줄 제목 하나와 한 줄 설명만 쓴다. 자세한 답은 Q&A 에 접어 둔다. */
 const guides = [
   {
     id: 'about',
     menu: '우리들은?',
-    eyebrow: 'WE ARE ILOG',
-    title: '새로운 도구로, 오래 남을 이야기.',
-    lead: 'ilog는 AI 영화와 드라마를 만들고, 창작자와 관객을 연결하는 영상 플랫폼입니다.',
+    title: ['새로운 도구로,', '오래 남을 이야기.'],
+    lead: 'AI 영화와 드라마를 만들고 관객과 잇습니다.',
   },
   {
     id: 'tracks',
     menu: '모집 분야',
-    eyebrow: 'FIND YOUR ROLE',
-    title: '어떤 역할로 함께하고 싶나요?',
-    lead: '경력보다 작품에 담긴 시선과 협업 의지를 봅니다.',
+    title: ['어떤 역할로', '함께하고 싶나요?'],
+    lead: '경력보다 작품을 봅니다.',
   },
   {
     id: 'process',
     menu: '지원 절차',
-    eyebrow: 'YOUR NEXT STEPS',
-    title: '제출하면 이렇게 진행돼요.',
-    lead: '영업일 기준 14일 안에 다음 단계 대상자에게 이메일로 연락드립니다.',
+    title: ['제출하면', '이렇게 진행돼요.'],
+    lead: '다음 단계 대상자에게 영업일 14일 안에 이메일을 드립니다.',
   },
   {
     id: 'benefits',
     menu: '혜택',
-    eyebrow: 'CREATE TOGETHER',
-    title: 'ilog에서 함께할 기회',
-    lead: '작품 검토와 미팅 후, 함께할 제작 방향을 정합니다.',
+    title: ['ilog에서', '함께할 기회'],
+    lead: '참여 조건은 미팅에서 확인합니다.',
   },
   {
     id: 'faq',
     menu: 'Q&A',
-    eyebrow: 'BEFORE YOU APPLY',
-    title: '지원 전 궁금한 점',
+    title: ['지원 전', '궁금한 점'],
     lead: '',
   },
   {
     id: 'status',
     menu: '접수현황',
-    eyebrow: 'APPLICATION RECEIPT',
-    title: '접수현황',
-    lead: '이 탭에서 제출한 최근 지원서의 접수 내역입니다.',
+    title: ['내 지원서', '접수현황'],
+    lead: '이 탭에서 제출한 내역만 보입니다.',
   },
 ] as const
 type Guide = (typeof guides)[number]['id']
@@ -96,59 +87,37 @@ const screens: readonly Screen[] = [
 ]
 const aboutFacts = [
   ['누구와', '감독 · 작가 · AI 비주얼 아티스트 · 프로듀서'],
-  ['무엇을', 'AI 영화와 드라마, 인물과 세계를 함께 만듭니다.'],
-  ['어떻게', '작품 검토와 온라인 미팅을 거쳐 제작 방향을 찾습니다.'],
+  ['무엇을', 'AI 영화와 드라마'],
+  ['어떻게', '작품 검토 후 온라인 미팅'],
 ] as const
 const tracks = [
-  [
-    '연출 · 감독',
-    '장면의 리듬과 작품의 방향을 설계하고 제작을 이끌어요.',
-    Clapperboard,
-  ],
-  ['작가 · 스토리', '아이디어를 인물, 세계관, 시나리오로 발전시켜요.', PenTool],
-  [
-    'AI 비주얼 아티스트',
-    'AI 도구로 작품에 필요한 이미지와 영상을 만들어요.',
-    Sparkles,
-  ],
-  ['프로듀서 · 사운드', '제작을 연결하거나 작품의 소리를 만들어요.', Film],
-  [
-    '그 외 · 복합 분야',
-    '여러 역할을 함께 하거나 새로운 분야를 실험해요.',
-    Sparkles,
-  ],
+  ['연출 · 감독', '작품의 방향을 이끌어요.', Clapperboard],
+  ['작가 · 스토리', '인물과 세계를 써요.', PenTool],
+  ['AI 비주얼 아티스트', 'AI로 장면을 만들어요.', Sparkles],
+  ['프로듀서 · 사운드', '제작을 잇고 소리를 입혀요.', Film],
+  ['그 외 · 복합 분야', '여러 역할을 함께 해요.', Sparkles],
 ] as const
 const applicationProcess = [
-  ['01', '지원서 접수', '작품 링크와 만들고 싶은 이야기를 보내주세요.', ''],
-  [
-    '02',
-    '작품 검토',
-    '작품에 담긴 관점과 성장 가능성을 살펴봅니다.',
-    '영업일 14일 안에 이메일 연락',
-  ],
-  ['03', '온라인 미팅', '다음 단계 대상자와 협업 방향을 이야기합니다.', ''],
-  [
-    '04',
-    '프로젝트 매칭',
-    '선정된 크리에이터에게 맞는 제작 트랙을 제안합니다.',
-    '',
-  ],
+  '지원서 접수',
+  '작품 검토',
+  '온라인 미팅',
+  '프로젝트 매칭',
 ] as const
 const benefits = [
   {
     icon: Clapperboard,
     title: '프로젝트 매칭',
-    description: '선정된 크리에이터에게 맞는 제작 트랙을 제안합니다.',
+    description: '선정되면 맞는 제작 트랙을 제안합니다.',
   },
   {
     icon: PenTool,
     title: '작품에 대한 대화',
-    description: '온라인 미팅에서 작업 방식과 다음 이야기를 나눕니다.',
+    description: '온라인 미팅에서 다음 이야기를 나눕니다.',
   },
   {
     icon: Sparkles,
     title: '다양한 분야의 협업',
-    description: '연출, 스토리, 비주얼, 사운드의 시선이 함께 만납니다.',
+    description: '연출부터 사운드까지 함께 만듭니다.',
   },
 ] as const
 const faqs = [
@@ -169,27 +138,27 @@ const faqs = [
     '접수 후 작품 검토와 온라인 미팅을 거칩니다. 선정된 크리에이터에게 제작 트랙을 제안하며, 접수만으로 참여가 확정되지는 않습니다.',
   ],
 ] as const
-const afterSubmit = ['접수', '작품 검토 · 영업일 14일', '온라인 미팅'] as const
+const afterSubmit = ['접수', '작품 검토', '온라인 미팅'] as const
 const steps = [
   {
     title: '어떻게 불러드릴까요?',
     label: '기본 정보',
-    description: '이름과 연락받을 이메일을 알려주세요.',
+    description: '',
   },
   {
-    title: '아이로그를 알게된 경로는 어디인가요?',
+    title: 'ilog를 어디서 알게 됐나요?',
     label: '알게 된 경로',
-    description: '이번 지원을 결정하게 된 경로 하나를 선택해 주세요.',
+    description: '',
   },
   {
     title: '당신의 작품을 보여주세요.',
     label: '작품 링크',
-    description: '대표 작품부터 최대 3개까지. 링크 하나로도 지원할 수 있어요.',
+    description: '링크 하나면 충분해요.',
   },
   {
     title: '당신이 추구하는 장면은?',
     label: '창작 방향·경험',
-    description: '추구하는 분위기와 스타일, 만들고 싶은 작품을 알려주세요.',
+    description: '',
   },
   {
     title: '가격·공개 방식 설문',
@@ -199,7 +168,7 @@ const steps = [
   {
     title: '마지막으로 확인해 주세요.',
     label: '확인·제출',
-    description: '연락처와 작품 링크를 확인한 뒤 제출해 주세요.',
+    description: '',
   },
 ] as const
 const surveyStep = 4
@@ -316,7 +285,6 @@ export function CreatorApplicationExperience() {
   const [screen, setScreen] = useState<Screen>('top')
   const [ready, setReady] = useState(false)
   const [step, setStep] = useState(0)
-  const [furthest, setFurthest] = useState(0)
   const [selectedReferral, setSelectedReferral] = useState('')
   const [pitchLength, setPitchLength] = useState(0)
   const [survey, setSurvey] = useState<CreatorSurveyAnswers>(
@@ -327,7 +295,7 @@ export function CreatorApplicationExperience() {
     status: 'idle',
   })
   const [review, setReview] = useState<Application | null>(null)
-  const [faqIndex, setFaqIndex] = useState(0)
+  const [faqIndex, setFaqIndex] = useState(-1)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const menuRef = useRef<HTMLElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -363,7 +331,6 @@ export function CreatorApplicationExperience() {
 
   const reset = useCallback(() => {
     setStep(0)
-    setFurthest(0)
     setSelectedReferral('')
     setPitchLength(0)
     setSurvey(EMPTY_CREATOR_SURVEY_ANSWERS)
@@ -407,7 +374,6 @@ export function CreatorApplicationExperience() {
   }
   function goToStep(next: number) {
     setStep(next)
-    setFurthest((current) => Math.max(current, next))
   }
   function readForm(formElement: HTMLFormElement): Application {
     const data = new FormData(formElement)
@@ -554,19 +520,6 @@ export function CreatorApplicationExperience() {
     surveyAnswers.length === 0
       ? '답하지 않음 (선택 사항)'
       : `${String(CREATOR_SURVEY_QUESTIONS.length)}문항 중 ${String(surveyAnswers.length)}문항 답함`
-  /** 끝낸 단계 옆에 적는 한 줄. 다음 단계로 넘어갈 때 읽어 둔 내용에서 만든다. */
-  const stepSummaries = review
-    ? [
-        review.displayName,
-        referralSourceLabel(review.referralSource),
-        `링크 ${String(1 + review.additionalPortfolioUrls.length)}개`,
-        firstSentence(review.pitch),
-        surveyAnswers.length === 0
-          ? '답하지 않음'
-          : `${String(surveyAnswers.length)}문항 답함`,
-        '접수 완료',
-      ]
-    : []
   const applyLink = (label: string) => (
     <a
       href="#apply"
@@ -665,9 +618,7 @@ export function CreatorApplicationExperience() {
             </a>
           </div>
         )}
-        {screen === 'top' ? (
-          <p className={styles.barNote}>상시 모집 · 순차 검토</p>
-        ) : null}
+        {screen === 'top' ? <p className={styles.barNote}>상시 모집</p> : null}
       </header>
       <div className={styles.workspace}>
         <div className={styles.landing} hidden={screen !== 'top'}>
@@ -678,11 +629,11 @@ export function CreatorApplicationExperience() {
             <Wordmark />
           </div>
           <div className={styles.landingCard}>
-            <p className={styles.eyebrow}>새로운 시선, 다음 이야기.</p>
-            <h1 id="creator-call-title">AI 영화와 드라마, 함께 만들어요.</h1>
+            <h1 id="creator-call-title">
+              AI 영화와 드라마, <span>함께 만들어요.</span>
+            </h1>
             <p className={styles.lead}>
-              감독, 작가, AI 비주얼 아티스트, 프로듀서를 모집합니다. 작품 링크와
-              만들고 싶은 이야기로 당신의 다음 장면을 시작하세요.
+              감독 · 작가 · AI 비주얼 아티스트 · 프로듀서 모집
             </p>
             <div className={styles.dock}>
               <a
@@ -698,9 +649,7 @@ export function CreatorApplicationExperience() {
                 </span>
               </a>
             </div>
-            <p className={styles.note}>
-              로그인 없이 지원 · 별도 파일 첨부 없음
-            </p>
+            <p className={styles.note}>로그인 없이 지원</p>
           </div>
         </div>
 
@@ -709,47 +658,9 @@ export function CreatorApplicationExperience() {
           hidden={!applying}
           aria-label="크리에이터 지원서"
         >
-          <aside className={styles.applyAside}>
-            <div className={styles.applyIntro}>
-              <p className={styles.eyebrow}>ILOG · CREATOR APPLICATION</p>
-              <h2>
-                새로운 시선이
-                <br />
-                <span>다음 장면이 됩니다.</span>
-              </h2>
-            </div>
-            <ol className={styles.steps}>
-              {steps.map(({ label }, index) => {
-                const current = !submitted && step === index
-                const done = submitted || (!current && index < furthest)
-                return (
-                  <li
-                    key={label}
-                    aria-current={current ? 'step' : undefined}
-                    data-done={done}
-                  >
-                    <span className={styles.stepDot} aria-hidden="true">
-                      {done ? (
-                        <Check size={14} strokeWidth={3} />
-                      ) : (
-                        `0${String(index + 1)}`
-                      )}
-                    </span>
-                    <span className={styles.stepName}>
-                      {label}
-                      {done && stepSummaries[index] ? (
-                        <small>{stepSummaries[index]}</small>
-                      ) : null}
-                    </span>
-                  </li>
-                )
-              })}
-            </ol>
-            <p className={styles.asideNote}>
-              단계를 이동해도 작성한 내용은 유지됩니다. 같은 이메일로 다시
-              제출하면 최신 내용으로 갱신됩니다.
-            </p>
-          </aside>
+          <h2 className={styles.applyLead}>
+            새로운 시선이 <span>다음 장면이 됩니다.</span>
+          </h2>
           {submitted ? (
             <div
               className={styles.success}
@@ -764,8 +675,7 @@ export function CreatorApplicationExperience() {
                 </span>
                 <h2>지원서가 접수됐어요.</h2>
                 <p className={styles.lead}>
-                  영업일 기준 14일 이내에 다음 단계 대상자에게 입력한 이메일로
-                  연락드립니다.
+                  다음 단계 대상자에게 영업일 14일 안에 이메일을 드립니다.
                 </p>
                 <ReceiptNumber id={submitState.id} />
                 <ol className={styles.afterSubmit}>
@@ -832,7 +742,9 @@ export function CreatorApplicationExperience() {
                   <h2 id="form-step-title" tabIndex={-1} ref={titleRef}>
                     {stage.title}
                   </h2>
-                  <p id="form-step-description">{stage.description}</p>
+                  {stage.description ? (
+                    <p id="form-step-description">{stage.description}</p>
+                  ) : null}
                 </div>
                 <fieldset className={styles.formFields} disabled={submitting}>
                   <legend className={styles.srOnly}>
@@ -957,8 +869,7 @@ export function CreatorApplicationExperience() {
                       )
                     })}
                     <p className={styles.hint} id="portfolio-hint">
-                      <strong>YouTube · Vimeo · 개인 웹사이트 등</strong>
-                      비공개 링크는 열람 권한을 확인해 주세요.
+                      비공개 링크는 열람 권한을 열어 주세요.
                     </p>
                   </div>
                   <div className={styles.stage} hidden={step !== 3}>
@@ -1025,7 +936,7 @@ export function CreatorApplicationExperience() {
                           </legend>
                           <p aria-hidden="true">
                             {question.title}
-                            <small>{hint}</small>
+                            {question.multiple ? <small>여러 개</small> : null}
                           </p>
                           <div
                             className={
@@ -1271,14 +1182,15 @@ export function CreatorApplicationExperience() {
           aria-label="크리에이터 모집 안내"
         >
           <div className={styles.guideLead}>
-            {guides.map(({ id, eyebrow, title, lead }) => (
+            {guides.map(({ id, title: [first, second], lead }) => (
               <div
                 key={id}
                 className={styles.guideIntro}
                 hidden={screen !== id}
               >
-                <p className={styles.eyebrow}>{eyebrow}</p>
-                <h2 id={`${id}-title`}>{title}</h2>
+                <h2 id={`${id}-title`}>
+                  {first} <span>{second}</span>
+                </h2>
                 {lead ? <p className={styles.lead}>{lead}</p> : null}
               </div>
             ))}
@@ -1286,17 +1198,6 @@ export function CreatorApplicationExperience() {
           </div>
           <div className={styles.guideBody}>
             <section hidden={screen !== 'about'} aria-labelledby="about-title">
-              <div className={styles.statement}>
-                <WordsPullUpMultiStyle
-                  segments={[
-                    { text: '당신의 시선이' },
-                    {
-                      text: '다음 장면이 됩니다.',
-                      className: styles.statementAccent ?? '',
-                    },
-                  ]}
-                />
-              </div>
               <dl className={styles.facts}>
                 {aboutFacts.map(([term, detail]) => (
                   <div key={term}>
@@ -1305,10 +1206,6 @@ export function CreatorApplicationExperience() {
                   </div>
                 ))}
               </dl>
-              <p className={styles.note}>
-                공개할 포트폴리오가 있다면 국적·경력·학력과 관계없이 지원할 수
-                있어요.
-              </p>
             </section>
             <section
               hidden={screen !== 'tracks'}
@@ -1319,12 +1216,13 @@ export function CreatorApplicationExperience() {
                   <li key={title}>
                     <a
                       href="#apply"
+                      className={styles.row}
                       onClick={(event) => {
                         setStep(0)
                         navigate(event, 'apply')
                       }}
                     >
-                      <Icon size={24} aria-hidden="true" />
+                      <Icon size={28} aria-hidden="true" />
                       <span>
                         <strong>{title}</strong>
                         {description}
@@ -1340,38 +1238,29 @@ export function CreatorApplicationExperience() {
               aria-labelledby="process-title"
             >
               <ol className={styles.timeline}>
-                {applicationProcess.map(
-                  ([number, title, description, emphasis]) => (
-                    <li key={number}>
-                      <span aria-hidden="true">{number}</span>
-                      <div>
-                        <h3>
-                          {title}
-                          {emphasis ? <em>{emphasis}</em> : null}
-                        </h3>
-                        <p>{description}</p>
-                      </div>
-                    </li>
-                  ),
-                )}
+                {applicationProcess.map((title, index) => (
+                  <li key={title}>
+                    <span aria-hidden="true">{`0${String(index + 1)}`}</span>
+                    <h3>{title}</h3>
+                  </li>
+                ))}
               </ol>
             </section>
             <section
               hidden={screen !== 'benefits'}
               aria-labelledby="benefits-title"
             >
-              <div className={styles.benefits}>
+              <ul className={styles.tracks}>
                 {benefits.map(({ icon: Icon, title, description }) => (
-                  <article key={title}>
+                  <li key={title} className={styles.row}>
                     <Icon size={28} aria-hidden="true" />
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </article>
+                    <span>
+                      <strong>{title}</strong>
+                      {description}
+                    </span>
+                  </li>
                 ))}
-              </div>
-              <p className={styles.note}>
-                프로젝트별 참여 조건과 진행 방식은 미팅에서 확인합니다.
-              </p>
+              </ul>
             </section>
             <section hidden={screen !== 'faq'} aria-labelledby="faq-title">
               <div className={styles.faq}>
@@ -1431,15 +1320,11 @@ export function CreatorApplicationExperience() {
                       </div>
                     </dl>
                     <p className={styles.note}>
-                      영업일 기준 14일 안에 다음 단계 대상자에게 이메일로
-                      안내합니다. 심사 결과는 이메일을 확인해 주세요.
+                      다음 단계 대상자에게 영업일 14일 안에 이메일을 드립니다.
                     </p>
                   </>
                 ) : (
-                  <ol>
-                    <li>작품 링크와 만들고 싶은 이야기를 준비해 주세요.</li>
-                    <li>지원서를 제출하면 접수 번호가 여기에 표시됩니다.</li>
-                  </ol>
+                  <p>제출하면 접수 번호가 여기에 표시됩니다.</p>
                 )}
               </div>
             </section>
@@ -1447,7 +1332,6 @@ export function CreatorApplicationExperience() {
         </section>
       </div>
       <footer className={styles.footer}>
-        <span>ILOG · NEW VOICES, NEW WORLDS.</span>
         <a href="mailto:support@ilog.kr">문의 메일</a>
       </footer>
     </main>

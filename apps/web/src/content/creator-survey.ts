@@ -31,7 +31,7 @@ export const CREATOR_SURVEY_QUESTIONS = [
   },
   {
     key: 'episodePrice',
-    title: '한 회차의 알맞은 가격',
+    title: '알맞은 회차 가격',
     multiple: false,
     options: [
       { value: 'KRW_100', label: '100원' },
@@ -43,7 +43,7 @@ export const CREATOR_SURVEY_QUESTIONS = [
   },
   {
     key: 'exclusiveConditions',
-    title: '선공개·단독 공개에 필요한 조건',
+    title: '독점 공개 조건',
     multiple: true,
     exclusive: 'NOT_POSSIBLE',
     options: [
@@ -57,7 +57,7 @@ export const CREATOR_SURVEY_QUESTIONS = [
   },
   {
     key: 'exclusivePeriod',
-    title: '받아들일 수 있는 독점 기간',
+    title: '가능한 독점 기간',
     multiple: false,
     options: [
       { value: 'NONE', label: '독점은 안 한다' },
@@ -69,7 +69,7 @@ export const CREATOR_SURVEY_QUESTIONS = [
   },
   {
     key: 'revenueShare',
-    title: '참여할 만한 창작자 수익 몫',
+    title: '창작자 수익 몫',
     multiple: false,
     options: [
       { value: 'SHARE_50', label: '50%' },
