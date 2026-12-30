@@ -5,6 +5,8 @@ import { AppError } from '@aidream/core'
 import type { RouteSession } from '@/src/auth/types'
 
 const repositories = vi.hoisted(() => ({
+  clearCreatorApplicationSurvey: vi.fn().mockResolvedValue(undefined),
+  deleteCreatorApplication: vi.fn().mockResolvedValue(undefined),
   findAssetById: vi.fn(),
   getUserDetailForAdmin: vi.fn(),
   listAssetsForAdmin: vi.fn(),
@@ -26,6 +28,8 @@ vi.mock('@aidream/queue', () => ({
 
 import {
   changeUserRole,
+  clearAdminCreatorApplicationSurvey,
+  deleteAdminCreatorApplication,
   getAdminUserDetail,
   getAdminCreatorReferralCounts,
   getAdminCreatorSurveySummary,
@@ -113,6 +117,36 @@ describe('creator survey summary', () => {
       getAdminCreatorSurveySummary(session('MODERATOR')),
     ).toThrowError(AppError)
     expect(repositories.getCreatorSurveySummary).not.toHaveBeenCalled()
+  })
+})
+
+describe('creator application deletion', () => {
+  beforeEach(() => {
+    repositories.deleteCreatorApplication.mockClear()
+    repositories.clearCreatorApplicationSurvey.mockClear()
+  })
+
+  it('관리자의 삭제 범위를 저장소에 그대로 전달한다', async () => {
+    await deleteAdminCreatorApplication(session(), 'app_1')
+    expect(repositories.deleteCreatorApplication).toHaveBeenCalledWith('app_1')
+    expect(repositories.clearCreatorApplicationSurvey).not.toHaveBeenCalled()
+
+    await clearAdminCreatorApplicationSurvey(session(), 'app_2')
+    expect(repositories.clearCreatorApplicationSurvey).toHaveBeenCalledWith(
+      'app_2',
+    )
+    expect(repositories.deleteCreatorApplication).toHaveBeenCalledOnce()
+  })
+
+  it('관리자가 아니면 아무것도 지우지 않는다', async () => {
+    await expect(
+      deleteAdminCreatorApplication(session('MODERATOR'), 'app_1'),
+    ).rejects.toMatchObject({ code: 'E_PERM_DENIED' })
+    await expect(
+      clearAdminCreatorApplicationSurvey(session('MODERATOR'), 'app_1'),
+    ).rejects.toMatchObject({ code: 'E_PERM_DENIED' })
+    expect(repositories.deleteCreatorApplication).not.toHaveBeenCalled()
+    expect(repositories.clearCreatorApplicationSurvey).not.toHaveBeenCalled()
   })
 })
 

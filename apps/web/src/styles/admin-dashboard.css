@@ -4818,3 +4818,79 @@ body:has(.admin-shell) .aidream-theme-control {
     border-right: 0;
   }
 }
+
+/* 지원 정보 삭제. 목록의 버튼은 조용하게, 붉은색은 확인 창의 삭제 버튼에만 쓴다. */
+.admin-application-delete {
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #5f6470;
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-application-delete:hover {
+  color: var(--admin-text);
+  background: #f1f2f5;
+}
+@media (max-width: 767px) {
+  .admin-application-delete {
+    min-height: 44px;
+    margin-left: -10px;
+  }
+}
+/* 관리자 사이드바(70)보다 위. 대화상자는 .admin-shell 밖에 그려져 테마 토큰을 쓴다. */
+.admin-delete-overlay {
+  z-index: 80;
+}
+.admin-delete-dialog {
+  z-index: 90;
+  width: calc(100% - 32px);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.admin-delete-scopes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.admin-delete-scopes label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border-subtle);
+  cursor: pointer;
+}
+.admin-delete-scopes label:last-child {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.admin-delete-scopes input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--color-fg);
+}
+.admin-delete-scopes span {
+  display: grid;
+  gap: 2px;
+}
+.admin-delete-scopes strong {
+  color: var(--color-fg);
+  font-size: 15px;
+}
+.admin-delete-scopes small,
+.admin-delete-text {
+  color: var(--color-fg-secondary);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.admin-delete-scopes + .admin-delete-text {
+  margin-top: 14px;
+}
+.admin-delete-error {
+  margin-top: 10px;
+  color: var(--color-danger);
+  font-size: 14px;
+  font-weight: 700;
+}

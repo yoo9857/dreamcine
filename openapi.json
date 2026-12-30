@@ -3534,6 +3534,44 @@
         }
       }
     },
+    "/admin/creator-applications/{id}": {
+      "delete": {
+        "tags": ["moderation"],
+        "summary": "크리에이터 지원서 삭제 (되돌릴 수 없음)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "삭제 완료" },
+          "403": { "description": "ADMIN 필요" },
+          "404": { "description": "지원서를 찾을 수 없음" }
+        }
+      }
+    },
+    "/admin/creator-applications/{id}/survey": {
+      "delete": {
+        "tags": ["moderation"],
+        "summary": "크리에이터 지원서의 설문 답만 삭제",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "삭제 완료" },
+          "403": { "description": "ADMIN 필요" },
+          "404": { "description": "지원서를 찾을 수 없음" }
+        }
+      }
+    },
     "/admin/assets/{id}/retry": {
       "post": {
         "tags": ["moderation"],

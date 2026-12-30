@@ -340,6 +340,8 @@ Errors   E_EPISODE_NOT_FOUND, E_PERM_NOT_OWNER, E_ASSET_NOT_READY, E_SUBTITLE_IN
 | POST | `/api/admin/reports/:id/action` | MODERATOR | 조치 |
 | GET | `/api/admin/users` | ADMIN | 사용자 검색 |
 | POST | `/api/admin/users/:id/status` | ADMIN | 정지/해제 |
+| DELETE | `/api/admin/creator-applications/:id` | ADMIN | 지원서 삭제 (설문 답 포함, 되돌릴 수 없음) |
+| DELETE | `/api/admin/creator-applications/:id/survey` | ADMIN | 설문 답만 삭제 |
 
 ```ts
 // POST /api/reports
