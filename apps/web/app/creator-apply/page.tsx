@@ -1,3 +1,5 @@
+import { preload } from 'react-dom'
+
 import { publicPageMetadata } from '@/src/lib/seo/site'
 
 import { CreatorApplicationExperience } from '@/src/components/creator/CreatorApplicationExperience'
@@ -9,6 +11,13 @@ export const metadata = publicPageMetadata({
   path: '/creator-apply',
 })
 
+const fonts = [
+  '/fonts/creator-medium-core.woff2',
+  '/fonts/creator-extrabold-core.woff2',
+]
+
 export default function CreatorApplyPage() {
+  for (const href of fonts)
+    preload(href, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
   return <CreatorApplicationExperience />
 }

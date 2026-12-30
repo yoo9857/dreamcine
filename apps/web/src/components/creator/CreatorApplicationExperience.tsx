@@ -12,6 +12,7 @@ import {
 
 import { PrismaHero, WordsPullUp } from '@/components/ui/prisma-hero'
 
+import './creator-fonts.css'
 import styles from './creator-application.module.css'
 import {
   CREATOR_REFERRALS,
@@ -45,7 +46,7 @@ const guides = [
     id: 'benefits',
     menu: '혜택',
     title: ['ilog에서', '함께할 기회'],
-    lead: '참여 조건은 미팅에서 확인합니다.',
+    lead: 'ilog와 함께 제작하는 프로젝트는 조건이 다릅니다.\n역할, 비용, 작품의 권리를 시작하기 전에 계약서로 정합니다.',
   },
   {
     id: 'faq',
@@ -92,7 +93,21 @@ const benefits = [
     description: '연출부터 사운드까지 함께 만듭니다.',
   },
 ] as const
-const faqs = [
+const workTerms = [
+  [
+    '작품의 권리는 그대로 작가님께 남습니다',
+    'ilog는 작품의 저작권을 넘겨받지 않습니다. 작품을 ilog에서 보여주는 데 필요한 저장, 변환, 전송만 허락받습니다.',
+  ],
+  [
+    '유튜브에 올린 작품도 괜찮습니다',
+    '다른 곳에 공개한 작품을 올려도 되고, ilog에 올린 뒤 다른 곳에 공개해도 됩니다. 독점 공개는 작가님이 따로 계약한 작품에만 적용합니다.',
+  ],
+  [
+    '지금은 수익 정산이 없습니다',
+    'ilog는 베타 서비스라 아직 조회수나 광고에 따른 정산금을 드리지 않습니다. 정산을 시작할 때는 배분율과 지급일을 먼저 알리고, 동의한 작품에만 적용합니다.',
+  ],
+] as const
+const applyFaqs = [
   [
     '경력이 많지 않아도 지원할 수 있나요?',
     '국적·경력·학력 제한은 없습니다. 공개할 포트폴리오와 만들고 싶은 이야기가 있다면 지원해 주세요. 작품의 관점과 성장 가능성도 함께 봅니다.',
@@ -109,6 +124,29 @@ const faqs = [
     '지원하면 바로 프로젝트에 참여하나요?',
     '접수 후 작품 검토와 온라인 미팅을 거칩니다. 선정된 크리에이터에게 제작 트랙을 제안하며, 접수만으로 참여가 확정되지는 않습니다.',
   ],
+] as const
+const workFaqs = [
+  [
+    '유튜브에 이미 올린 작품도 올릴 수 있나요?',
+    '네. 유튜브 영상을 내리지 않아도 됩니다. 다른 곳과 독점 계약을 맺은 작품이라면 그 계약을 먼저 확인해 주세요.',
+  ],
+  [
+    '올린 작품을 내리고 싶으면 어떻게 하나요?',
+    '스튜디오에서 언제든 작품을 숨기거나 삭제할 수 있습니다. 따로 독점 계약을 맺은 작품은 계약서에 적힌 기간을 따릅니다.',
+  ],
+  [
+    'ilog가 제 작품을 홍보에 쓰나요?',
+    'ilog 안에서 작품을 소개할 때 제목과 대표 이미지를 씁니다. ilog 밖의 광고나 SNS에 영상을 쓰고 싶을 때는 먼저 여쭤보고 허락을 받습니다.',
+  ],
+  ['제 작품을 AI 학습에 쓰나요?', '쓰지 않습니다.'],
+  [
+    'AI로 만든 작품도 저작권이 있나요?',
+    '사람이 창작에 기여한 부분이 보호 대상입니다. 시나리오, 편집본, 작업 기록을 보관해 두시길 권합니다. 작품에 쓴 음악, 목소리, 얼굴, 원작은 쓸 권리가 있어야 합니다.',
+  ],
+] as const
+const faqGroups = [
+  { label: '지원', items: applyFaqs },
+  { label: '작품과 권리', items: workFaqs },
 ] as const
 const steps = [
   {
@@ -199,6 +237,40 @@ function Wordmark() {
   return <WordsPullUp text="ILOG" showAsterisk />
 }
 
+/** 제목만 보이는 목록. 누르면 그 아래에 설명이 펼쳐지고, 한 번에 하나만 열린다. */
+function FoldedList({
+  id,
+  items,
+}: {
+  id: string
+  items: readonly (readonly [string, string])[]
+}) {
+  const [open, setOpen] = useState(-1)
+  return (
+    <div className={classes(styles.list, styles.folded)}>
+      {items.map(([title, body], index) => (
+        <div key={title}>
+          <h3>
+            <button
+              type="button"
+              aria-expanded={open === index}
+              aria-controls={`${id}-${String(index)}`}
+              onClick={() => {
+                setOpen(open === index ? -1 : index)
+              }}
+            >
+              {title}
+            </button>
+          </h3>
+          <p id={`${id}-${String(index)}`} hidden={open !== index}>
+            {body}
+          </p>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function ReceiptNumber({ id }: { id: string }) {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
     'idle',
@@ -260,7 +332,7 @@ export function CreatorApplicationExperience() {
     status: 'idle',
   })
   const [review, setReview] = useState<Application | null>(null)
-  const [faqIndex, setFaqIndex] = useState(-1)
+  const [faqGroup, setFaqGroup] = useState(0)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const menuRef = useRef<HTMLElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
@@ -598,7 +670,9 @@ export function CreatorApplicationExperience() {
               누구나 만드는 <span>AI 영화와 드라마.</span>
             </h1>
             <p className={styles.lead}>
-              로그인 없이, 작품 링크 하나로 지원하세요.
+              {
+                '작품의 권리는 그대로 작가님께 남습니다.\n로그인 없이, 작품 링크 하나로 지원하세요.'
+              }
             </p>
             <div className={styles.dock}>
               <a
@@ -1078,7 +1152,7 @@ export function CreatorApplicationExperience() {
                       <p className={styles.privacyNote} id="consent-hint">
                         입력 정보는 지원 검토와 유입 경로 통계에 사용합니다.
                         삭제 요청:{' '}
-                        <a href="mailto:privacy@ilog.kr">privacy@ilog.kr</a>
+                        <a href="mailto:privacy@ilog.info">privacy@ilog.info</a>
                       </p>
                       {errorFor('privacyConsent')}
                       {submitState.status === 'error' ? (
@@ -1175,32 +1249,34 @@ export function CreatorApplicationExperience() {
                   </li>
                 ))}
               </ul>
+              <h3 className={styles.listTitle}>올리기 전에 알아둘 세 가지</h3>
+              <FoldedList id="work-terms" items={workTerms} />
             </section>
             <section hidden={screen !== 'faq'} aria-labelledby="faq-title">
-              <div className={classes(styles.list, styles.faq)}>
-                {faqs.map(([question, answer], index) => (
-                  <div key={question}>
-                    <h3>
-                      <button
-                        type="button"
-                        aria-expanded={faqIndex === index}
-                        aria-controls={`faq-answer-${String(index)}`}
-                        onClick={() => {
-                          setFaqIndex(faqIndex === index ? -1 : index)
-                        }}
-                      >
-                        {question}
-                      </button>
-                    </h3>
-                    <p
-                      id={`faq-answer-${String(index)}`}
-                      hidden={faqIndex !== index}
-                    >
-                      {answer}
-                    </p>
-                  </div>
+              <div
+                className={styles.groups}
+                role="group"
+                aria-label="질문 묶음"
+              >
+                {faqGroups.map(({ label }, index) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={styles.textButton}
+                    aria-pressed={faqGroup === index}
+                    onClick={() => {
+                      setFaqGroup(index)
+                    }}
+                  >
+                    {label}
+                  </button>
                 ))}
               </div>
+              {faqGroups.map(({ label, items }, index) => (
+                <div key={label} hidden={faqGroup !== index}>
+                  <FoldedList id={`faq-${String(index)}`} items={items} />
+                </div>
+              ))}
             </section>
             <section
               hidden={screen !== 'status'}
@@ -1234,7 +1310,7 @@ export function CreatorApplicationExperience() {
         </section>
       </div>
       <footer className={styles.footer}>
-        <a href="mailto:support@ilog.kr">문의 메일</a>
+        <a href="mailto:support@ilog.info">문의 메일</a>
       </footer>
     </main>
   )

@@ -264,6 +264,34 @@ const sizes = [
   [320, 568],
   [844, 390],
 ] as const
+for (const [width, height] of sizes) {
+  test(`${String(width)}×${String(height)}에서 작품 조건과 Q&A의 설명을 펼쳐 끝까지 읽을 수 있다`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/creator-apply#benefits', {
+      waitUntil: 'domcontentloaded',
+    })
+    const nav = page.getByRole('navigation', { name: '크리에이터 모집 페이지' })
+    const guide = page.getByRole('region', { name: '크리에이터 모집 안내' })
+    const read = async (title: string, answer: string) => {
+      await guide.getByRole('button', { name: title }).click()
+      const text = guide.getByText(answer)
+      await text.scrollIntoViewIfNeeded()
+      await expect(text).toBeInViewport({ ratio: 0.95 })
+    }
+    await read('작품의 권리는 그대로 작가님께', '저작권을 넘겨받지 않습니다')
+    await read('유튜브에 올린 작품도 괜찮습니다', '따로 계약한 작품에만')
+    await read('지금은 수익 정산이 없습니다', '동의한 작품에만 적용합니다')
+    await expect(
+      guide.getByText('함께 제작하는 프로젝트는 조건이 다릅니다'),
+    ).toBeVisible()
+    await nav.getByRole('link', { name: 'Q&A', exact: true }).click()
+    await guide.getByRole('button', { name: '작품과 권리' }).click()
+    await read('AI로 만든 작품도 저작권이 있나요?', '사람이 창작에 기여한 부분')
+  })
+}
+
 /** 가로 넘침, 페이지 세로 넘침, 화면 안쪽에 따로 스크롤되는 영역의 수. */
 function overflow(page: Page) {
   return page.evaluate(() => ({
