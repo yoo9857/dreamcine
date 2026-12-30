@@ -250,6 +250,7 @@
 /* 워드마크. 글자와 별표는 prisma-hero 의 요소 그대로이고 여기서는 크기만 준다. */
 .wordmark {
   color: var(--creator-ivory);
+  font-family: var(--aidream-font-sans, system-ui, sans-serif);
   font-weight: var(--creator-w-mark);
   line-height: var(--creator-lh-mark);
   letter-spacing: var(--creator-track-mark);
@@ -294,19 +295,6 @@
   cursor: wait;
   opacity: 0.6;
 }
-/* 첫 화면의 주 버튼: 화살표를 검은 동그라미에 넣는다. */
-.heroButton {
-  gap: var(--creator-s-4);
-  padding: 0 6px 0 var(--creator-s-6);
-}
-.heroButton > span {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--creator-r-full);
-  background: var(--creator-notch);
-}
 .bar .ghostButton {
   background: var(--creator-veil);
 }
@@ -334,15 +322,7 @@
   font-size: var(--creator-t-bar);
   text-decoration: none;
 }
-.barCall,
-.barNote {
-  color: var(--creator-ink);
-  font-size: var(--creator-t-meta);
-  font-weight: var(--creator-w-strong);
-  line-height: var(--creator-lh-body);
-  letter-spacing: 0.08em;
-}
-.barNote {
+.barCall {
   letter-spacing: 0;
 }
 .notch {
@@ -1274,7 +1254,6 @@
   }
   .footer,
   .barLabel,
-  .barNote,
   .applyLead,
   .wideOnly {
     display: none;
@@ -1348,9 +1327,6 @@
   }
   .dock > * {
     flex: 1;
-  }
-  .heroButton {
-    justify-content: space-between;
   }
   .dock > .backButton {
     flex: none;
@@ -1515,5 +1491,176 @@
 @keyframes creator-enter {
   from {
     opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 시안: 첫 화면. 확인을 받으면 이 기준을 모든 화면의 기본값으로 옮긴다.
+ *  - 좌우 기준선 하나(--x), 아래 기준선 하나(--y). 모든 요소가 여기에 붙는다.
+ *  - 글자 4단계, 굵기 2개. 색은 아이보리 3단계와 빨강 하나(지원 버튼).
+ *  - 상자, 그림자, 빛, 아이콘을 쓰지 않는다.
+ * ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Pretendard Creator';
+  src: url('/fonts/Pretendard-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pretendard Creator';
+  src: url('/fonts/Pretendard-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+.page[data-screen='top'] {
+  --x: 64px;
+  --y: 56px;
+  --ink: #f7f5eb;
+  --ink-2: rgb(247 245 235 / 78%);
+  --ink-3: rgb(247 245 235 / 62%);
+  --t1: clamp(44px, 3.9vw, 72px);
+  --t3: clamp(17px, 1.1vw, 21px);
+  --t4: clamp(15px, 0.95vw, 17px);
+  --mark-drop: 0.016em;
+  --mark-shift: -0.086em;
+
+  color: var(--ink);
+  font-family:
+    'Pretendard Creator', var(--aidream-font-sans, system-ui), sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+.page[data-screen='top'] .bar {
+  align-items: start;
+  padding-inline: var(--x);
+}
+.page[data-screen='top'] .barCall {
+  padding: 0;
+  color: var(--ink);
+  font-size: var(--t4);
+  font-weight: 500;
+  letter-spacing: inherit;
+}
+.page[data-screen='top'] .notch {
+  gap: 0;
+  padding: 0 var(--creator-s-4);
+}
+.page[data-screen='top'] .menu a,
+.page[data-screen='top'] .barAction {
+  min-height: var(--creator-h-tap);
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-3);
+  font-size: var(--t4);
+  font-weight: 500;
+  letter-spacing: inherit;
+}
+.page[data-screen='top'] .menu a:hover,
+.page[data-screen='top'] .barAction,
+.page[data-screen='top'] .barAction:hover {
+  filter: none;
+  color: var(--ink);
+}
+.page[data-screen='top'] .barAction svg {
+  display: none;
+}
+.page[data-screen='top'] .pageBackground button {
+  top: 0;
+  right: calc(var(--x) - var(--creator-frame-side) - 15px);
+  border: 0;
+  background: none;
+  opacity: 0.7;
+}
+.page[data-screen='top'] .pageBackground button:hover {
+  opacity: 1;
+}
+.page[data-screen='top'] .landing {
+  grid-template-columns: 8fr 5fr;
+  align-items: end;
+  gap: 0;
+  padding: 0 var(--x) var(--y);
+}
+/* 글자 상자가 아니라 글자 자체가 기준선에 닿게 옮긴다. */
+.page[data-screen='top'] .landingMark {
+  margin: 0 0 var(--mark-drop) var(--mark-shift);
+}
+.page[data-screen='top'] .landingCard {
+  gap: 0;
+  max-width: none;
+  text-shadow: none;
+}
+.page[data-screen='top'] .landingCard h1 {
+  margin-left: -0.03em;
+  font-size: var(--t1);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+.page[data-screen='top'] .lead {
+  margin-top: 20px;
+  color: var(--ink-2);
+  font-size: var(--t3);
+  line-height: 1.5;
+}
+.page[data-screen='top'] .landingCard .dock {
+  margin: 36px 0 0;
+}
+.page[data-screen='top'] .dock .primaryButton {
+  min-height: calc(3.06 * var(--t3));
+  padding-inline: 1.65em;
+  border: 0;
+  background: var(--creator-action);
+  box-shadow: none;
+  font-size: var(--t3);
+  font-weight: 500;
+  letter-spacing: inherit;
+}
+.page[data-screen='top'] .footer {
+  padding-left: var(--x);
+}
+.page[data-screen='top'] .footer a {
+  margin-left: calc(-1 * var(--creator-s-2));
+  color: var(--ink-3);
+}
+@media (max-width: 1199px), (max-height: 639px) {
+  .page[data-screen='top'] {
+    --x: 24px;
+    --t1: clamp(36px, 10vw, 56px);
+    --t3: 16px;
+    --t4: 15px;
+  }
+  .page[data-screen='top'] .bar {
+    align-items: center;
+    margin-inline: var(--creator-frame-side);
+    padding-inline: 16px;
+  }
+  .page[data-screen='top'] .barAction {
+    margin-right: -14px;
+  }
+  .page[data-screen='top'] .menu {
+    padding-inline: 6px;
+    border-top: 0;
+  }
+  .page[data-screen='top'] .menu a {
+    padding-inline: 10px;
+  }
+  .page[data-screen='top'] .pageBackground button {
+    top: calc(var(--creator-h-head) - 4px);
+    right: 0;
+  }
+  .page[data-screen='top'] .landing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 48px var(--x) 32px;
+  }
+  .page[data-screen='top'] .lead {
+    margin-top: 12px;
+  }
+  .page[data-screen='top'] .landingCard .dock {
+    margin: 0;
+    padding-inline: var(--x);
+    border-top: 0;
   }
 }

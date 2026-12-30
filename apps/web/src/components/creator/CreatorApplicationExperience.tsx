@@ -3,11 +3,9 @@
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Check,
   ChevronDown,
   Clapperboard,
-  Film,
   PenTool,
   Sparkles,
   TriangleAlert,
@@ -48,12 +46,6 @@ const guides = [
     lead: 'AI 영화와 드라마를 만들고 관객과 잇습니다.',
   },
   {
-    id: 'tracks',
-    menu: '모집 분야',
-    title: ['어떤 역할로', '함께하고 싶나요?'],
-    lead: '경력보다 작품을 봅니다.',
-  },
-  {
     id: 'process',
     menu: '지원 절차',
     title: ['제출하면', '이렇게 진행돼요.'],
@@ -86,16 +78,9 @@ const screens: readonly Screen[] = [
   ...guides.map(({ id }) => id),
 ]
 const aboutFacts = [
-  ['누구와', '감독 · 작가 · AI 비주얼 아티스트 · 프로듀서'],
+  ['누구나', '경력 · 학력 · 국적 제한 없음'],
   ['무엇을', 'AI 영화와 드라마'],
   ['어떻게', '작품 검토 후 온라인 미팅'],
-] as const
-const tracks = [
-  ['연출 · 감독', '작품의 방향을 이끌어요.', Clapperboard],
-  ['작가 · 스토리', '인물과 세계를 써요.', PenTool],
-  ['AI 비주얼 아티스트', 'AI로 장면을 만들어요.', Sparkles],
-  ['프로듀서 · 사운드', '제작을 잇고 소리를 입혀요.', Film],
-  ['그 외 · 복합 분야', '여러 역할을 함께 해요.', Sparkles],
 ] as const
 const applicationProcess = [
   '지원서 접수',
@@ -543,6 +528,8 @@ export function CreatorApplicationExperience() {
       <PrismaHero
         videoSrc="/brand/creator/ilog-cinematic-loop.mp4"
         posterSrc="/brand/creator/ilog-cinematic-poster.jpg"
+        headline="누구나 만드는 AI 영화와 드라마."
+        description="로그인 없이, 작품 링크 하나로 지원하세요."
         backgroundOnly={screen !== 'top'}
         contentReady={false}
         showNavigation={false}
@@ -559,7 +546,7 @@ export function CreatorApplicationExperience() {
           aria-label="ilog 홈"
         >
           {/* 첫 화면은 큰 워드마크가 있어 위에는 이름표만 둔다. */}
-          {screen === 'top' ? 'ILOG · CREATOR CALL' : <Wordmark />}
+          {screen === 'top' ? '크리에이터 상시 모집' : <Wordmark />}
         </a>
         {applying ? (
           <div className={styles.notch}>
@@ -618,7 +605,6 @@ export function CreatorApplicationExperience() {
             </a>
           </div>
         )}
-        {screen === 'top' ? <p className={styles.barNote}>상시 모집</p> : null}
       </header>
       <div className={styles.workspace}>
         <div className={styles.landing} hidden={screen !== 'top'}>
@@ -630,26 +616,22 @@ export function CreatorApplicationExperience() {
           </div>
           <div className={styles.landingCard}>
             <h1 id="creator-call-title">
-              AI 영화와 드라마, <span>함께 만들어요.</span>
+              누구나 만드는 <span>AI 영화와 드라마.</span>
             </h1>
             <p className={styles.lead}>
-              감독 · 작가 · AI 비주얼 아티스트 · 프로듀서 모집
+              로그인 없이, 작품 링크 하나로 지원하세요.
             </p>
             <div className={styles.dock}>
               <a
                 href="#apply"
-                className={classes(styles.primaryButton, styles.heroButton)}
+                className={styles.primaryButton}
                 onClick={(event) => {
                   navigate(event, 'apply')
                 }}
               >
-                지금 지원서 작성하기
-                <span aria-hidden="true">
-                  <ArrowRight size={19} />
-                </span>
+                지원서 작성하기
               </a>
             </div>
-            <p className={styles.note}>로그인 없이 지원</p>
           </div>
         </div>
 
@@ -1206,32 +1188,6 @@ export function CreatorApplicationExperience() {
                   </div>
                 ))}
               </dl>
-            </section>
-            <section
-              hidden={screen !== 'tracks'}
-              aria-labelledby="tracks-title"
-            >
-              <ul className={styles.tracks}>
-                {tracks.map(([title, description, Icon]) => (
-                  <li key={title}>
-                    <a
-                      href="#apply"
-                      className={styles.row}
-                      onClick={(event) => {
-                        setStep(0)
-                        navigate(event, 'apply')
-                      }}
-                    >
-                      <Icon size={28} aria-hidden="true" />
-                      <span>
-                        <strong>{title}</strong>
-                        {description}
-                      </span>
-                      <ArrowUpRight size={18} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
             </section>
             <section
               hidden={screen !== 'process'}

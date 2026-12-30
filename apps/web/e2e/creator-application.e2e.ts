@@ -56,7 +56,7 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
     waitUntil: 'domcontentloaded',
   })
   expect(response?.status()).toBe(200)
-  await page.getByRole('link', { name: '지금 지원서 작성하기' }).click()
+  await page.getByRole('link', { name: '지원서 작성하기' }).click()
   await page.getByRole('button', { name: /^다음 단계/ }).click()
   await expect(
     page.getByRole('textbox', { name: '이름 또는 활동명' }),
@@ -146,11 +146,11 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   ).toBeVisible()
 })
 
-test('모집 분야에서 지원해도 유입 경로를 임의로 선택하지 않는다', async ({
+test('첫 화면에서 지원해도 유입 경로를 임의로 선택하지 않는다', async ({
   page,
 }) => {
-  await page.goto('/creator-apply#tracks', { waitUntil: 'domcontentloaded' })
-  await page.getByRole('link', { name: /연출 · 감독/ }).click()
+  await page.goto('/creator-apply', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('link', { name: '지원서 작성하기' }).click()
   await expect(
     page.getByRole('textbox', { name: '이름 또는 활동명' }),
   ).toBeVisible()
@@ -293,26 +293,18 @@ for (const [width, height] of sizes) {
     const nav = page.getByRole('navigation', { name: '크리에이터 모집 페이지' })
     await expect(nav.getByRole('link')).toHaveText([
       '우리들은?',
-      '모집 분야',
       '지원 절차',
       '혜택',
       'Q&A',
       '접수현황',
     ])
     await expect(
-      page.getByRole('link', { name: '지금 지원서 작성하기' }),
+      page.getByRole('link', { name: '지원서 작성하기' }),
     ).toBeInViewport({ ratio: 1 })
     await check('첫 화면')
     const guide = page.getByRole('region', { name: '크리에이터 모집 안내' })
     const places: number[] = []
-    for (const label of [
-      '우리들은?',
-      '모집 분야',
-      '지원 절차',
-      '혜택',
-      'Q&A',
-      '접수현황',
-    ]) {
+    for (const label of ['우리들은?', '지원 절차', '혜택', 'Q&A', '접수현황']) {
       const link = nav.getByRole('link', { name: label, exact: true })
       await link.click()
       await expect(link).toHaveAttribute('aria-current', 'page')
@@ -415,7 +407,7 @@ test('소개 화면 로딩 완료와 메뉴 전환 뒤에도 배경 영상이 �
     .poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime))
     .not.toBe(before)
   await expect(page.locator('[style*="background-image"]')).toHaveCount(0)
-  await page.getByRole('link', { name: '모집 분야', exact: true }).click()
+  await page.getByRole('link', { name: '혜택', exact: true }).click()
   await expect(video).toHaveCount(1)
   expect(await originalVideo?.evaluate((el) => el.isConnected)).toBe(true)
   await page.getByRole('link', { name: '지원 절차', exact: true }).click()
@@ -424,7 +416,7 @@ test('소개 화면 로딩 완료와 메뉴 전환 뒤에도 배경 영상이 �
     window.location.hash = 'top'
   })
   await expect(
-    page.getByRole('heading', { name: 'AI 영화와 드라마, 함께 만들어요.' }),
+    page.getByRole('heading', { name: '누구나 만드는 AI 영화와 드라마.' }),
   ).toBeVisible()
   await expect(video).toHaveCount(1)
   expect(await video.boundingBox()).toEqual(initialBounds)
@@ -433,7 +425,7 @@ test('소개 화면 로딩 완료와 메뉴 전환 뒤에도 배경 영상이 �
   await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(video).toHaveCount(1)
   await expect(
-    page.getByRole('heading', { name: 'AI 영화와 드라마, 함께 만들어요.' }),
+    page.getByRole('heading', { name: '누구나 만드는 AI 영화와 드라마.' }),
   ).toBeVisible()
 })
 
@@ -443,7 +435,7 @@ test('동작 줄이기에서는 같은 장면의 정지 배경을 보여준다',
   await expect(page.locator('video')).toHaveCount(0)
   await expect(page.locator('[style*="background-image"]')).toHaveCount(1)
   await expect(
-    page.getByRole('heading', { name: 'AI 영화와 드라마, 함께 만들어요.' }),
+    page.getByRole('heading', { name: '누구나 만드는 AI 영화와 드라마.' }),
   ).toBeVisible()
 })
 

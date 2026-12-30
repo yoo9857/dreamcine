@@ -33,20 +33,21 @@ function filmList(): string {
 const entries: readonly HelpEntry[] = [
   {
     id: 'creator-tracks',
-    title: '어떤 분야를 모집하나요?',
+    title: '누가 지원할 수 있나요?',
     prompts: [
+      '누가 지원',
+      '누구나 지원',
+      '일반인 지원',
       '모집 분야',
       '지원 분야',
       '감독 지원',
       '작가 지원',
-      '프로듀서 지원',
-      '비주얼 아티스트 지원',
     ],
     keywords: [],
     answer:
-      '연출·감독, 작가·스토리, AI 비주얼 아티스트, 프로듀서·사운드, 그 외·복합 분야를 모집합니다. 지원서에는 분야 선택 단계가 없으며, 주요 경험과 사용 도구에 원하는 역할을 자유롭게 적을 수 있어요. 국적·경력·학력 제한은 없습니다.',
-    href: '/creator-apply#tracks',
-    linkLabel: '모집 분야 확인',
+      '누구나 지원할 수 있습니다. 국적·경력·학력 제한이 없고, 지원서에서 분야를 고르지 않아요. 직접 만든 작품의 링크 하나를 보내 주세요.',
+    href: '/creator-apply',
+    linkLabel: '크리에이터 지원',
   },
   {
     id: 'creator-form',
