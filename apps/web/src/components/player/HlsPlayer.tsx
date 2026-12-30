@@ -17,6 +17,12 @@ import { NextEpisodeCard } from './NextEpisodeCard'
 import { PlayerControls } from './PlayerControls'
 import { SubtitleOverlay } from './SubtitleOverlay'
 
+/** 혼자서도 풀 수 있는 소리 한 조각. */
+export interface SoundChunk {
+  readonly bytes: Uint8Array<ArrayBuffer>
+  readonly startSec: number
+}
+
 export interface HlsPlayerProps {
   readonly masterUrl: string
   readonly posterUrl?: string
@@ -27,6 +33,10 @@ export interface HlsPlayerProps {
   readonly subtitles?: readonly PlayerSubtitle[]
   /** 자막 편집기가 한 문장씩 들려주려고 영상을 직접 다룬다. */
   readonly onVideo?: (video: HTMLVideoElement | null) => void
+  /** 재생하려고 이미 받은 소리. 파형을 그리는 데 다시 내려받지 않는다. */
+  readonly onSound?: (chunk: SoundChunk) => void
+  /** 그림과 자막만 보여 준다. 재생은 바깥의 시간표가 맡는다. */
+  readonly bare?: boolean
   readonly autoPlay?: boolean
   readonly onProgress: (positionSec: number) => void
   readonly onWatchedSeconds: (total: number) => void
@@ -70,11 +80,17 @@ function parseSeekFrames(vtt: string): readonly SeekFrame[] {
   }))
 }
 
+/** 소리 조각은 머리말과 붙어 있어야 풀린다. 머리말은 'ftyp' 으로 시작한다. */
+function isInitSegment(data: Uint8Array): boolean {
+  return String.fromCharCode(...data.subarray(4, 8)) === 'ftyp'
+}
+
 function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const [controlsVisible, setControlsVisible] = useState(true)
   const [seekFrames, setSeekFrames] = useState<readonly SeekFrame[]>([])
-  const controller = usePlayer(video)
+  const bare = props.bare === true
+  const controller = usePlayer(video, !bare)
   const subtitles = useSubtitles(video, props.subtitles ?? NO_SUBTITLES)
   const callbacks = useRef(props)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -167,6 +183,23 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
         video.dispatchEvent(
           new CustomEvent('aidream:levels', { detail: levels }),
         )
+      })
+      let head: Uint8Array | null = null
+      hls.on(Hls.Events.BUFFER_APPENDING, (_event, { type, data, frag }) => {
+        const receive = callbacks.current.onSound
+        if (receive === undefined || type !== 'audio') return
+        if (isInitSegment(data)) {
+          head = data.slice()
+          return
+        }
+        if (head === null) return
+        const bytes = new Uint8Array(head.length + data.length)
+        bytes.set(head)
+        bytes.set(data, head.length)
+        receive({
+          bytes,
+          startSec: frag.elementaryStreams.audio?.startPTS ?? frag.start,
+        })
       })
       hls.on(Hls.Events.ERROR, (_event, data) => {
         if (!data.fatal || hls === null) return
@@ -271,6 +304,46 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
     controller.state.status === 'loading' ||
     controller.state.status === 'buffering'
 
+  const buffering = busy ? (
+    <div
+      className="ilog-player-buffering"
+      role="status"
+      aria-label="영상을 불러오는 중"
+    >
+      <LoaderCircle />
+    </div>
+  ) : null
+  const failure =
+    controller.state.status === 'error' ? (
+      <p role="alert" className="ilog-player-error">
+        영상을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
+      </p>
+    ) : null
+
+  if (bare)
+    return (
+      <div className="ilog-player">
+        <video
+          ref={setVideo}
+          className="ilog-player-video"
+          poster={props.posterUrl}
+          playsInline
+          preload="metadata"
+          aria-label="에피소드 동영상"
+          onClick={() => {
+            void controller.togglePlayback()
+          }}
+        />
+        <SubtitleOverlay
+          language={subtitles.language}
+          size={subtitles.size}
+          text={subtitles.text}
+        />
+        {buffering}
+        {failure}
+      </div>
+    )
+
   return (
     <div
       className={`ilog-player${controlsVisible ? ' is-controls-visible' : ''}${playing ? ' is-playing' : ''}`}
@@ -318,15 +391,7 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
         size={subtitles.size}
         text={subtitles.text}
       />
-      {busy ? (
-        <div
-          className="ilog-player-buffering"
-          role="status"
-          aria-label="영상을 불러오는 중"
-        >
-          <LoaderCircle />
-        </div>
-      ) : (
+      {buffering ?? (
         <button
           type="button"
           className="ilog-player-center-action"
@@ -396,11 +461,7 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
           }}
         />
       ) : null}
-      {controller.state.status === 'error' ? (
-        <p role="alert" className="ilog-player-error">
-          영상을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-        </p>
-      ) : null}
+      {failure}
     </div>
   )
 }

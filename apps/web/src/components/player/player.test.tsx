@@ -19,7 +19,11 @@ import type { PlayerState } from '@/src/hooks/use-player'
 const hlsMocks = vi.hoisted(() => ({ instances: [] as MockHls[] }))
 
 class MockHls {
-  static readonly Events = { MANIFEST_PARSED: 'manifest', ERROR: 'error' }
+  static readonly Events = {
+    MANIFEST_PARSED: 'manifest',
+    BUFFER_APPENDING: 'appending',
+    ERROR: 'error',
+  }
   static readonly ErrorTypes = {
     NETWORK_ERROR: 'networkError',
     MEDIA_ERROR: 'mediaError',
@@ -124,6 +128,61 @@ describe('HlsPlayer', () => {
       expect(screen.queryByLabelText('영상을 불러오는 중')).toBeNull()
     })
     expect(screen.getAllByRole('button', { name: '재생' })).toHaveLength(2)
+  })
+
+  it('처음 온 사람에게도 소리가 들린다', async () => {
+    localStorage.clear()
+    render(
+      <HlsPlayer
+        masterUrl="https://cdn.example.com/master.m3u8"
+        startAtSec={0}
+        durationSec={120}
+        onProgress={vi.fn()}
+        onWatchedSeconds={vi.fn()}
+        onEnded={vi.fn()}
+        onError={vi.fn()}
+      />,
+    )
+    const video =
+      await screen.findByLabelText<HTMLVideoElement>('에피소드 동영상')
+    expect(video.volume).toBe(1)
+  })
+
+  it('편집기에서는 그림만 보이고, 받은 소리를 머리말과 붙여 나눠 준다', async () => {
+    const onSound = vi.fn()
+    render(
+      <HlsPlayer
+        bare
+        masterUrl="https://cdn.example.com/master.m3u8"
+        startAtSec={0}
+        durationSec={120}
+        onSound={onSound}
+        onProgress={vi.fn()}
+        onWatchedSeconds={vi.fn()}
+        onEnded={vi.fn()}
+        onError={vi.fn()}
+      />,
+    )
+    await screen.findByLabelText('에피소드 동영상')
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    await waitFor(() => {
+      expect(hlsMocks.instances).toHaveLength(1)
+    })
+    const send = hlsMocks.instances[0]?.handlers.get('appending') as (
+      name: string,
+      data: object,
+    ) => void
+    const frag = { start: 6, elementaryStreams: { audio: { startPTS: 6.02 } } }
+    const head = Uint8Array.from([0, 0, 0, 8, 0x66, 0x74, 0x79, 0x70])
+    send('', { type: 'audio', data: Uint8Array.of(1, 2), frag })
+    send('', { type: 'audio', data: head, frag })
+    send('', { type: 'video', data: Uint8Array.of(9), frag })
+    send('', { type: 'audio', data: Uint8Array.of(1, 2), frag })
+    expect(onSound).toHaveBeenCalledTimes(1)
+    expect(onSound).toHaveBeenCalledWith({
+      bytes: Uint8Array.from([...head, 1, 2]),
+      startSec: 6.02,
+    })
   })
 
   it('does not report buffering while media is intentionally paused', async () => {

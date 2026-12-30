@@ -35,6 +35,7 @@ import {
   isPublicEpisode,
 } from '@/src/lib/seo/episode-metadata'
 
+import '@/src/components/creator/creator-fonts.css'
 import '@/src/styles/player.css'
 import '@/src/styles/watch-experience.css'
 
