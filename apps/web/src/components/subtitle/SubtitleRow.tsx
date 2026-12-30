@@ -1,7 +1,7 @@
 'use client'
 
 import { LIMITS } from '@aidream/core'
-import { Check, Minus, Play, Plus, Trash2 } from 'lucide-react'
+import { Play } from 'lucide-react'
 import React, {
   memo,
   useEffect,
@@ -18,14 +18,16 @@ import {
   type DraftProblem,
 } from './subtitle-draft'
 
-const STEP_MS = 100
-
 export interface SubtitleRowActions {
   readonly onOpen: (id: string) => void
   readonly onClose: () => void
+  /** 다른 곳을 보다가 돌아왔으면 그 장면을 다시 보여 준다. */
+  readonly onReturn: (id: string) => void
   readonly onPlay: (id: string) => void
   readonly onNext: (id: string) => void
   readonly onKeep: (id: string) => void
+  readonly onSplit: (id: string, caret: number) => void
+  readonly onJoin: (id: string) => void
   readonly onRemove: (id: string) => void
   readonly onChange: (
     id: string,
@@ -33,49 +35,15 @@ export interface SubtitleRowActions {
   ) => void
 }
 
-function Nudge({
-  label,
-  value,
-  onChange,
-}: {
-  readonly label: string
-  readonly value: number
-  readonly onChange: (value: number) => void
-}): ReactNode {
-  return (
-    <span className="studio-subtitle-nudge">
-      <button
-        type="button"
-        aria-label={`${label} 0.1초 앞으로`}
-        onClick={() => {
-          onChange(Math.max(0, value - STEP_MS))
-        }}
-      >
-        <Minus aria-hidden="true" />
-      </button>
-      <span>
-        {label} {clockTenths(value)}
-      </span>
-      <button
-        type="button"
-        aria-label={`${label} 0.1초 뒤로`}
-        onClick={() => {
-          onChange(value + STEP_MS)
-        }}
-      >
-        <Plus aria-hidden="true" />
-      </button>
-    </span>
-  )
-}
-
-/** 펼친 한 줄. 글자, 시각, 지우기가 모두 이 안에 있다. */
+/** 펼친 한 줄. 글자만 다룬다. 시각은 시간표에서 끌어 맞춘다. */
 function OpenRow({
   cue,
+  last,
   originalLanguage,
   actions,
 }: {
   readonly cue: DraftCue
+  readonly last: boolean
   readonly originalLanguage: string | undefined
   readonly actions: SubtitleRowActions
 }): ReactNode {
@@ -100,11 +68,16 @@ function OpenRow({
       <textarea
         ref={field}
         aria-label={`${clockTenths(cue.startMs)} 자막`}
-        rows={Math.max(2, cue.text.split('\n').length)}
+        rows={Math.max(1, cue.text.split('\n').length)}
         maxLength={LIMITS.SUBTITLE_CUE_MAX_LEN}
         value={cue.text}
         placeholder="자막을 입력하세요"
+        // 말투와 이름마다 붉은 줄이 그어져 고칠 곳처럼 보인다.
+        spellCheck={false}
         onKeyDown={onKeyDown}
+        onFocus={() => {
+          actions.onReturn(cue.id)
+        }}
         onChange={(event) => {
           // 사람이 고친 문장은 확인이 끝난 문장이다.
           actions.onChange(cue.id, {
@@ -117,42 +90,46 @@ function OpenRow({
         <small lang={originalLanguage}>{cue.original}</small>
       )}
       {cue.check === undefined ? null : (
-        <div className="studio-subtitle-check">
-          <span>{CHECK_TEXT[cue.check]}</span>
+        <p className="studio-subtitle-check">{CHECK_TEXT[cue.check]}</p>
+      )}
+      <div className="studio-subtitle-acts">
+        {cue.check === undefined ? null : (
           <button
             type="button"
+            data-main="true"
             onClick={() => {
               actions.onKeep(cue.id)
             }}
           >
-            <Check aria-hidden="true" /> 이대로 두기
+            이대로 두기
           </button>
-        </div>
-      )}
-      <div className="studio-subtitle-timing">
-        <Nudge
-          label="시작"
-          value={cue.startMs}
-          onChange={(startMs) => {
-            actions.onChange(cue.id, { startMs })
-          }}
-        />
-        <Nudge
-          label="끝"
-          value={cue.endMs}
-          onChange={(endMs) => {
-            actions.onChange(cue.id, { endMs })
-          }}
-        />
+        )}
         <button
           type="button"
-          className="studio-subtitle-remove"
+          onClick={() => {
+            actions.onSplit(cue.id, field.current?.selectionStart ?? 0)
+          }}
+        >
+          나누기
+        </button>
+        <button
+          type="button"
+          disabled={last}
+          aria-label="다음 문장과 합치기"
+          onClick={() => {
+            actions.onJoin(cue.id)
+          }}
+        >
+          합치기
+        </button>
+        <button
+          type="button"
           aria-label={`${clockTenths(cue.startMs)} 자막 지우기`}
           onClick={() => {
             actions.onRemove(cue.id)
           }}
         >
-          <Trash2 aria-hidden="true" />
+          지우기
         </button>
       </div>
     </div>
@@ -161,6 +138,7 @@ function OpenRow({
 
 export const SubtitleRow = memo(function SubtitleRow({
   cue,
+  last,
   open,
   playing,
   problem,
@@ -168,6 +146,8 @@ export const SubtitleRow = memo(function SubtitleRow({
   actions,
 }: {
   readonly cue: DraftCue
+  /** 뒤에 합칠 문장이 없다. */
+  readonly last: boolean
   readonly open: boolean
   readonly playing: boolean
   readonly problem: DraftProblem | null
@@ -189,6 +169,7 @@ export const SubtitleRow = memo(function SubtitleRow({
       data-open={open}
       data-playing={playing}
       data-problem={problem !== null}
+      data-check={cue.check !== undefined}
     >
       <button
         type="button"
@@ -204,6 +185,7 @@ export const SubtitleRow = memo(function SubtitleRow({
       {open ? (
         <OpenRow
           cue={cue}
+          last={last}
           originalLanguage={originalLanguage}
           actions={actions}
         />
@@ -221,7 +203,9 @@ export const SubtitleRow = memo(function SubtitleRow({
           {cue.original === null ? null : (
             <small lang={originalLanguage}>{cue.original}</small>
           )}
-          {cue.check === undefined ? null : <em>{CHECK_TEXT[cue.check]}</em>}
+          {cue.check === undefined ? null : (
+            <em className="sr-only">확인할 문장</em>
+          )}
         </button>
       )}
       {problem === null ? null : <p role="alert">{PROBLEM_TEXT[problem]}</p>}

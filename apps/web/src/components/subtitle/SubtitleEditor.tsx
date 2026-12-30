@@ -9,9 +9,8 @@ import { Button, DropdownMenu, IconButton } from '@aidream/ui'
 import {
   EllipsisVertical,
   Plus,
+  Redo2,
   RefreshCw,
-  Save,
-  SkipForward,
   Trash2,
   Undo2,
 } from 'lucide-react'
@@ -31,20 +30,28 @@ import { readApiError } from '@/src/lib/error-messages'
 
 import { bringIntoView } from './row-scroll'
 import {
+  countWord,
   draftProblems,
   insertCue,
+  joinNext,
   nextToCheck,
   NO_ROOM_TEXT,
   replaceWord,
   sortDraft,
+  splitCue,
   toDraft,
+  type CueTime,
   type DraftCue,
 } from './subtitle-draft'
 import { keepKey, readKept } from './subtitle-keep'
+import { SubtitleFrame } from './SubtitleFrame'
 import { SubtitleReplace } from './SubtitleReplace'
 import type { SubtitleRowActions } from './SubtitleRow'
 import { SubtitleRows } from './SubtitleRows'
+import { SubtitleTimeline } from './SubtitleTimeline'
 import { useClipPlayer } from './use-clip-player'
+import { useEditorKeys } from './use-editor-keys'
+import { useSoundWave } from './use-sound-wave'
 import { useSubtitleDraft } from './use-subtitle-draft'
 
 export interface SubtitleMedia {
@@ -60,7 +67,11 @@ interface Notice {
 
 /** 목록을 손으로 넘긴 뒤 이만큼은 재생 위치로 끌고 가지 않는다. */
 const FOLLOW_PAUSE_MS = 4000
+/** 손으로 영상을 넘기는 동안에는 목록도 함께 넘어간다. */
+const SCRUB_FOLLOW_MS = 600
 const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6]
+
+const NO_CUES: readonly DraftCue[] = []
 
 const noop = (): void => undefined
 
@@ -71,37 +82,62 @@ async function readDocument(url: string): Promise<SubtitleDocument> {
 }
 
 export function SubtitleEditor({
+  title,
+  backHref,
   episodeId,
   media,
   track,
   original,
   busy,
+  warning,
+  asking,
   onRemake,
   onDelete,
 }: {
+  readonly title: string
+  readonly backHref: string
   readonly episodeId: string
   readonly media: SubtitleMedia
   readonly track: SubtitleTrackResponse
   readonly original: SubtitleTrackResponse | null
   readonly busy: boolean
+  /** 편집 밖에서 생긴 문제. */
+  readonly warning: string | null
+  /** 되묻는 창. 틀 안에 있어야 글꼴과 색을 물려받는다. */
+  readonly asking: ReactNode
   readonly onRemake: () => void
   readonly onDelete: () => void
 }): ReactNode {
   const key = keepKey(episodeId, track.language)
   const [version, setVersion] = useState(0)
-  const [{ cues, saved, past }, dispatch] = useSubtitleDraft(key, version)
+  const [{ cues, saved, past, future }, dispatch] = useSubtitleDraft(
+    key,
+    version,
+  )
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
   const [replacing, setReplacing] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
+  const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const clip = useClipPlayer()
+  const wave = useSoundWave(media.durationSec)
   const list = useRef<HTMLDivElement>(null)
   const latest = useRef<readonly DraftCue[]>([])
   const positionMs = useRef(0)
   const touchedListAt = useRef(0)
+  const scrubbedAt = useRef(0)
+  const typing = useRef(false)
   const nextId = useRef(0)
   latest.current = cues ?? []
+  const { attach } = clip
+  const onVideo = useCallback(
+    (next: HTMLVideoElement | null): void => {
+      attach(next)
+      setVideo(next)
+    },
+    [attach],
+  )
   const dirty = cues !== saved
   const durationMs = media.durationSec * 1000
   const base = `/api/episodes/${encodeURIComponent(episodeId)}/subtitles/`
@@ -124,7 +160,7 @@ export function SubtitleEditor({
       if (kept !== null)
         setNotice({
           tone: 'ok',
-          text: '저장하지 않고 나갔던 수정을 되살렸습니다.',
+          text: '지난번 수정을 되살렸습니다.',
         })
     } catch {
       setNotice({
@@ -154,6 +190,13 @@ export function SubtitleEditor({
     },
     [locate],
   )
+  const onScrub = useCallback(
+    (ms: number): void => {
+      scrubbedAt.current = Date.now()
+      locate(ms)
+    },
+    [locate],
+  )
 
   const actions = useMemo<SubtitleRowActions>(() => {
     const find = (id: string): DraftCue | undefined =>
@@ -178,6 +221,14 @@ export function SubtitleEditor({
       onClose: () => {
         setOpenId(null)
       },
+      onReturn: (id) => {
+        const cue = find(id)
+        const ms = positionMs.current
+        if (cue !== undefined && (ms < cue.startMs || ms > cue.endMs)) {
+          clip.show(cue.startMs)
+          locate(cue.startMs)
+        }
+      },
       onPlay: (id) => {
         const cue = find(id)
         if (cue !== undefined) listen(cue)
@@ -200,6 +251,30 @@ export function SubtitleEditor({
             : null,
         )
       },
+      onSplit: (id, caret) => {
+        nextId.current += 1
+        const next = splitCue(
+          latest.current,
+          id,
+          caret,
+          `new-${String(nextId.current)}`,
+        )
+        if (next !== null) dispatch({ type: 'replace', cues: next })
+        setNotice(
+          next === null
+            ? { tone: 'error', text: '더 나눌 수 없는 짧은 문장입니다.' }
+            : null,
+        )
+      },
+      onJoin: (id) => {
+        const next = joinNext(latest.current, id)
+        if (next !== null) dispatch({ type: 'replace', cues: next })
+        setNotice(
+          next === null
+            ? { tone: 'error', text: '합치면 한 화면에 담기에 너무 깁니다.' }
+            : null,
+        )
+      },
       onRemove: (id) => {
         dispatch({ type: 'remove', id })
         setOpenId(null)
@@ -207,6 +282,7 @@ export function SubtitleEditor({
       },
       onChange: (id, patch) => {
         if (clip.isPlaying()) clip.pause()
+        typing.current = true
         dispatch({ type: 'edit', id, patch })
         setNotice(null)
       },
@@ -219,13 +295,10 @@ export function SubtitleEditor({
   }, [openId])
   // 이어서 볼 때는 목록이 따라가되, 고치거나 둘러보는 사람은 끌고 가지 않는다.
   useEffect(() => {
-    if (
-      playingId === null ||
-      !clip.isPlaying() ||
-      Date.now() - touchedListAt.current < FOLLOW_PAUSE_MS ||
-      isEditable(document.activeElement)
-    )
-      return
+    if (playingId === null || isEditable(document.activeElement)) return
+    const following =
+      clip.isPlaying() && Date.now() - touchedListAt.current > FOLLOW_PAUSE_MS
+    if (!following && Date.now() - scrubbedAt.current > SCRUB_FOLLOW_MS) return
     bringIntoView(list.current, playingId)
   }, [clip, playingId])
 
@@ -276,6 +349,7 @@ export function SubtitleEditor({
   }
   const replaceAll = (from: string, to: string): void => {
     if (cues === null) return
+    const count = countWord(cues, from)
     dispatch({
       type: 'replace',
       cues: cues.map((cue) => ({
@@ -284,12 +358,24 @@ export function SubtitleEditor({
       })),
     })
     setReplacing(false)
-    setNotice({ tone: 'ok', text: `'${from}'을(를) '${to}'(으)로 바꿨습니다.` })
+    setNotice({ tone: 'ok', text: `이름을 ${String(count)}곳 바꿨습니다` })
   }
   const undo = useCallback((): void => {
     dispatch({ type: 'undo' })
     setNotice(null)
   }, [dispatch])
+  const redo = useCallback((): void => {
+    dispatch({ type: 'redo' })
+    setNotice(null)
+  }, [dispatch])
+  const onRetime = useCallback(
+    (id: string, patch: Partial<CueTime>, stroke: number): void => {
+      typing.current = false
+      dispatch({ type: 'edit', id, patch, stroke })
+      setNotice(null)
+    },
+    [dispatch],
+  )
 
   const savable =
     cues !== null && cues.length > 0 && dirty && !saving && problems.size === 0
@@ -330,7 +416,7 @@ export function SubtitleEditor({
       }
       setVersion(SubtitleDocumentSchema.parse(payload).version)
       dispatch({ type: 'saved', from: cues, sent })
-      setNotice({ tone: 'ok', text: '저장했습니다. 시청자에게 바로 보입니다.' })
+      setNotice({ tone: 'ok', text: '저장했습니다' })
     } catch {
       setNotice({
         tone: 'error',
@@ -341,167 +427,197 @@ export function SubtitleEditor({
     }
   }
 
-  const shortcuts = useRef({ save, undo })
-  shortcuts.current = { save, undo }
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (!event.ctrlKey && !event.metaKey) return
-      const pressed = event.key.toLowerCase()
-      if (pressed === 's') void shortcuts.current.save()
-      // 글을 쓰는 중에는 브라우저의 되돌리기가 글자 단위로 더 잘 되돌린다.
-      else if (pressed === 'z' && !event.shiftKey && !isEditable(event.target))
-        shortcuts.current.undo()
-      else return
-      event.preventDefault()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [])
+  useEditorKeys({
+    video,
+    clip,
+    save: () => void save(),
+    undo,
+    redo,
+    move: (step) => {
+      const all = latest.current
+      const at = all.findIndex((cue) => cue.id === (openId ?? playingId))
+      const next = all[step < 0 ? Math.max(0, at - 1) : at + 1]
+      if (next !== undefined) actions.onOpen(next.id)
+    },
+  })
 
-  const status: { readonly tone: string; readonly text: string } =
-    notice ??
-    (problems.size > 0
-      ? {
-          tone: 'error',
-          text: `${String(problems.size)}개 문장을 고쳐야 저장할 수 있습니다.`,
-        }
+  const failure = notice?.tone === 'error' ? notice.text : warning
+  const status =
+    notice?.tone === 'ok'
+      ? notice.text
       : dirty
-        ? { tone: 'dirty', text: '저장하지 않은 수정이 있습니다.' }
-        : {
-            tone: 'hint',
-            text:
-              waiting > 0
-                ? '확인할 문장은 AI가 자신 없어 하는 문장입니다.'
-                : 'AI가 만든 자막입니다. 이름과 고유명사를 특히 확인해 주세요.',
-          })
+        ? '저장하지 않은 수정이 있습니다'
+        : '모두 저장됨'
+  const goToProblem = (): void => {
+    const cue = cues?.find((candidate) => problems.has(candidate.id))
+    if (cue !== undefined) actions.onOpen(cue.id)
+  }
 
   return (
-    <section className="studio-subtitle-editor" aria-label="자막 고치기">
-      <div className="studio-subtitle-stage">
-        <HlsPlayer
-          masterUrl={media.masterUrl}
-          posterUrl={media.posterUrl}
-          startAtSec={0}
-          durationSec={media.durationSec}
-          subtitles={preview}
-          onVideo={clip.attach}
-          onProgress={onProgress}
-          onWatchedSeconds={noop}
-          onEnded={noop}
-          onError={noop}
-        />
-        <p className="studio-subtitle-keys">
-          <kbd>Ctrl+Enter</kbd> 다음 문장 <kbd>Ctrl+S</kbd> 저장 <kbd>Esc</kbd>{' '}
-          닫기
+    <SubtitleFrame
+      title={title}
+      backHref={backHref}
+      status={
+        <p role="status" data-tone={notice?.tone === 'ok' ? 'ok' : undefined}>
+          {cues === null ? '' : status}
         </p>
-      </div>
-      <div className="studio-subtitle-list">
-        <header>
-          <strong>
-            {cues === null ? track.label : `${String(cues.length)}문장`}
-          </strong>
-          <div>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={cues === null}
-              title="지금 재생 위치에 넣습니다"
-              onClick={add}
-            >
-              <Plus aria-hidden="true" /> 문장 추가
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              disabled={cues === null}
-              aria-expanded={replacing}
-              onClick={() => {
-                setReplacing((shown) => !shown)
-              }}
-            >
-              이름 바꾸기
-            </Button>
-            <DropdownMenu
-              className="studio-subtitle-menu"
-              trigger={
-                <IconButton
-                  size="sm"
-                  label="더 보기"
-                  disabled={busy}
-                  icon={<EllipsisVertical aria-hidden="true" />}
-                />
-              }
-              items={[
-                {
-                  id: 'remake',
-                  label: '처음부터 다시 만들기',
-                  icon: <RefreshCw size={16} aria-hidden="true" />,
-                  onSelect: onRemake,
-                },
-                {
-                  id: 'delete',
-                  label: '자막 지우기',
-                  icon: <Trash2 size={16} aria-hidden="true" />,
-                  destructive: true,
-                  onSelect: onDelete,
-                },
-              ]}
-            />
-          </div>
-          {replacing && cues !== null ? (
-            <SubtitleReplace cues={cues} onReplace={replaceAll} />
-          ) : null}
-        </header>
-        {cues === null ? (
-          <div className="studio-subtitle-skeleton" aria-busy={notice === null}>
-            {notice === null
-              ? SKELETON_ROWS.map((row) => <span key={row} />)
-              : null}
-          </div>
-        ) : (
-          <SubtitleRows
-            ref={list}
-            cues={cues}
-            problems={problems}
-            openId={openId}
-            playingId={playingId}
-            originalLanguage={original?.language}
-            actions={actions}
-            onTouch={touchList}
+      }
+      tools={
+        <div className="studio-subtitle-tools">
+          <IconButton
+            label="되돌리기"
+            disabled={past.length === 0}
+            icon={<Undo2 aria-hidden="true" />}
+            onClick={undo}
           />
-        )}
-        <footer>
-          <p data-tone={status.tone} role="status">
-            {status.text}
-          </p>
-          <div>
-            <IconButton
-              label="되돌리기"
-              disabled={past.length === 0}
-              icon={<Undo2 aria-hidden="true" />}
-              onClick={undo}
-            />
-            {waiting === 0 ? null : (
-              <Button type="button" variant="secondary" onClick={goToCheck}>
-                <SkipForward aria-hidden="true" /> 확인할 문장 {String(waiting)}
-                개
-              </Button>
+          <IconButton
+            className="studio-subtitle-redo"
+            label="다시 하기"
+            disabled={future.length === 0}
+            icon={<Redo2 aria-hidden="true" />}
+            onClick={redo}
+          />
+          <DropdownMenu
+            className="studio-subtitle-menu"
+            trigger={
+              <IconButton
+                label="더 보기"
+                disabled={busy}
+                icon={<EllipsisVertical aria-hidden="true" />}
+              />
+            }
+            items={[
+              {
+                id: 'remake',
+                label: '처음부터 다시 만들기',
+                icon: <RefreshCw size={16} aria-hidden="true" />,
+                onSelect: onRemake,
+              },
+              {
+                id: 'delete',
+                label: '자막 지우기',
+                icon: <Trash2 size={16} aria-hidden="true" />,
+                destructive: true,
+                onSelect: onDelete,
+              },
+            ]}
+          />
+          <Button
+            type="button"
+            loading={saving}
+            disabled={!savable}
+            onClick={() => void save()}
+          >
+            저장
+          </Button>
+        </div>
+      }
+    >
+      {failure === null ? null : (
+        <p role="alert" className="studio-subtitle-failure">
+          {failure}
+        </p>
+      )}
+      <section className="studio-subtitle-editor" aria-label="자막 고치기">
+        <div className="studio-subtitle-stage">
+          <HlsPlayer
+            bare
+            masterUrl={media.masterUrl}
+            posterUrl={media.posterUrl}
+            startAtSec={0}
+            durationSec={media.durationSec}
+            subtitles={preview}
+            onVideo={onVideo}
+            onSound={wave.receive}
+            onProgress={onProgress}
+            onWatchedSeconds={noop}
+            onEnded={noop}
+            onError={noop}
+          />
+        </div>
+        <SubtitleTimeline
+          video={video}
+          cues={(typing.current ? shown : cues) ?? NO_CUES}
+          openId={openId}
+          playingId={playingId}
+          durationMs={durationMs}
+          wave={wave}
+          onSelect={actions.onOpen}
+          onScrub={onScrub}
+          onRetime={onRetime}
+        />
+        <div className="studio-subtitle-list">
+          <header>
+            <strong>
+              {cues === null ? track.label : `${String(cues.length)}문장`}
+            </strong>
+            {problems.size > 0 ? (
+              <button
+                type="button"
+                className="studio-subtitle-waiting"
+                data-problem="true"
+                title="고쳐야 저장할 수 있습니다"
+                onClick={goToProblem}
+              >
+                고칠 문장 {String(problems.size)}개
+              </button>
+            ) : waiting === 0 ? null : (
+              <button
+                type="button"
+                className="studio-subtitle-waiting"
+                onClick={goToCheck}
+              >
+                확인할 문장 {String(waiting)}개
+              </button>
             )}
-            <Button
-              type="button"
-              loading={saving}
-              disabled={!savable}
-              onClick={() => void save()}
+            <div>
+              <button
+                type="button"
+                disabled={cues === null}
+                aria-expanded={replacing}
+                onClick={() => {
+                  setReplacing((shown) => !shown)
+                }}
+              >
+                이름 바꾸기
+              </button>
+              <button
+                type="button"
+                disabled={cues === null}
+                title="지금 재생 위치에 넣습니다"
+                onClick={add}
+              >
+                <Plus aria-hidden="true" /> <span>문장 추가</span>
+              </button>
+            </div>
+            {replacing && cues !== null ? (
+              <SubtitleReplace cues={cues} onReplace={replaceAll} />
+            ) : null}
+          </header>
+          {cues === null ? (
+            <div
+              className="studio-subtitle-skeleton"
+              aria-busy={notice === null}
             >
-              <Save aria-hidden="true" /> 저장
-            </Button>
-          </div>
-        </footer>
-      </div>
-    </section>
+              {notice === null
+                ? SKELETON_ROWS.map((row) => <span key={row} />)
+                : null}
+            </div>
+          ) : (
+            <SubtitleRows
+              ref={list}
+              cues={cues}
+              problems={problems}
+              openId={openId}
+              playingId={playingId}
+              originalLanguage={original?.language}
+              actions={actions}
+              onTouch={touchList}
+            />
+          )}
+        </div>
+      </section>
+      {asking}
+    </SubtitleFrame>
   )
 }

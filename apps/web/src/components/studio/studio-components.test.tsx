@@ -201,7 +201,9 @@ describe('CreateEpisodeForm', () => {
       target: { value: 'AI 배경 사용' },
     })
     if (language !== null)
-      fireEvent.click(screen.getByRole('radio', { name: language }))
+      fireEvent.click(
+        screen.getByRole('radio', { name: new RegExp(`^${language}`, 'u') }),
+      )
     const form = title.closest('form')
     if (form === null) throw new Error('missing episode form')
     fireEvent.submit(form)
@@ -217,10 +219,10 @@ describe('CreateEpisodeForm', () => {
     fireEvent.change(screen.getByRole('textbox', { name: '회차 제목' }), {
       target: { value: '밤' },
     })
-    fireEvent.click(screen.getByRole('radio', { name: '영어' }))
+    fireEvent.click(screen.getByRole('radio', { name: /^영어/u }))
     cleanup()
     renderReadyForm()
-    expect(screen.getByRole('radio', { name: '영어' })).toHaveProperty(
+    expect(screen.getByRole('radio', { name: /^영어/u })).toHaveProperty(
       'checked',
       true,
     )

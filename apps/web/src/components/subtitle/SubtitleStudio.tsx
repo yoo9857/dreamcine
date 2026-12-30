@@ -4,98 +4,49 @@ import {
   LIMITS,
   SUBTITLE_SOURCE_LANGUAGES,
   SubtitleOverviewSchema,
-  subtitleLanguageLabel,
   type SubtitleJobResponse,
   type SubtitleOverview,
 } from '@aidream/core'
-import { Button, Progress } from '@aidream/ui'
-import { AlertCircle, Captions, Clock3 } from 'lucide-react'
 import React, { useCallback, useState, type ReactNode } from 'react'
 
 import { usePolling } from '@/src/components/messages/use-polling'
 import { readApiError } from '@/src/lib/error-messages'
 
 import { dropKept, keepKey } from './subtitle-keep'
+import { SubtitleAsk, type Question } from './SubtitleAsk'
 import { SubtitleEditor, type SubtitleMedia } from './SubtitleEditor'
-import {
-  SubtitleLanguageField,
-  type SubtitleChoice,
-} from './SubtitleLanguageField'
-
-const FAILURE_TEXT: Readonly<Record<string, string>> = {
-  NO_SPEECH: '영상에서 대사를 찾지 못했습니다. 음악만 있는 영상일 수 있습니다.',
-  MEDIA: '영상의 소리를 읽지 못했습니다.',
-  ENGINE_LOST: '자막을 만들던 중 연결이 끊겼습니다.',
-}
+import { SubtitleIntro, SubtitleStart, SubtitleWorking } from './SubtitleIntro'
+import type { SubtitleChoice } from './SubtitleLanguageField'
 
 function isWorking(job: SubtitleJobResponse | null): boolean {
   return job?.status === 'QUEUED' || job?.status === 'RUNNING'
 }
 
-function WorkingPanel({
-  job,
-  engineOnline,
-  onCancel,
-  busy,
-}: {
-  readonly job: SubtitleJobResponse
-  readonly engineOnline: boolean | null
-  readonly onCancel: () => void
-  readonly busy: boolean
-}): ReactNode {
-  const running = job.status === 'RUNNING'
-  return (
-    <section className="studio-subtitle-panel" role="status">
-      {running ? (
-        <Captions aria-hidden="true" />
-      ) : (
-        <Clock3 aria-hidden="true" />
-      )}
-      <h2>
-        {running
-          ? '한국어 자막을 만들고 있습니다'
-          : '자막 제작을 기다리고 있습니다'}
-      </h2>
-      <p>
-        {running
-          ? `${subtitleLanguageLabel(job.sourceLanguage)} 대사를 듣고 한국어로 옮기는 중입니다. 보통 영상 길이의 두 배쯤 걸립니다.`
-          : engineOnline === false
-            ? '지금은 자막 제작이 잠시 쉬고 있습니다. 다시 시작되면 순서대로 자동으로 만들어집니다.'
-            : job.ahead === 0
-              ? '곧 시작합니다.'
-              : `앞에 ${String(job.ahead)}개 영상이 있습니다.`}{' '}
-        이 페이지를 떠나도 되고, 완성되면 알림으로 알려드립니다.
-      </p>
-      {running ? (
-        <Progress value={job.progress} label="자막 제작 진행률" />
-      ) : null}
-      <Button type="button" variant="ghost" disabled={busy} onClick={onCancel}>
-        제작 취소
-      </Button>
-    </section>
-  )
-}
-
 export function SubtitleStudio({
+  title,
+  backHref,
   episodeId,
   media,
   initial,
 }: {
+  readonly title: string
+  readonly backHref: string
   readonly episodeId: string
   readonly media: SubtitleMedia
   readonly initial: SubtitleOverview
 }): ReactNode {
   const [overview, setOverview] = useState(initial)
-  // 다시 맡길 때 지난번에 고른 언어가 그대로 있어야 한다.
-  const [choice, setChoice] = useState<SubtitleChoice>(
-    () =>
-      SUBTITLE_SOURCE_LANGUAGES.find(
-        (language) => language === initial.job?.sourceLanguage,
-      ) ?? 'ja',
+  // 다시 맡길 때는 지난번에 고른 언어가 그대로 있어야 한다. 처음에는 비워 둔다.
+  // 미리 골라 두면 확인하지 않고 누르고, 언어가 틀리면 자막 전체가 틀린다.
+  const [choice, setChoice] = useState<SubtitleChoice | undefined>(() =>
+    SUBTITLE_SOURCE_LANGUAGES.find(
+      (language) => language === initial.job?.sourceLanguage,
+    ),
   )
   const [remaking, setRemaking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [question, setQuestion] = useState<Question | null>(null)
   const url = `/api/episodes/${encodeURIComponent(episodeId)}/subtitles`
   const { job, tracks } = overview
   const working = isWorking(job)
@@ -161,108 +112,95 @@ export function SubtitleStudio({
   const request = (): void => {
     void send('POST', '자막 제작을 맡기지 못했습니다.')
   }
-  const discard = (question: string, scope: 'job' | 'all'): void => {
-    if (window.confirm(question))
-      void send('DELETE', '요청을 처리하지 못했습니다.', scope)
+  const discard = (
+    words: Omit<Question, 'run'>,
+    scope: 'job' | 'all',
+  ): void => {
+    setQuestion({
+      ...words,
+      run: () => void send('DELETE', '요청을 처리하지 못했습니다.', scope),
+    })
   }
-
-  const alert =
-    error === null ? null : (
-      <p role="alert" className="studio-registration-error">
-        {error}
-      </p>
+  const asking =
+    question === null ? null : (
+      <SubtitleAsk
+        question={question}
+        onClose={() => {
+          setQuestion(null)
+        }}
+      />
     )
 
-  if (working && job !== null)
+  if (korean === null || remaking || working)
     return (
-      <>
-        {alert}
-        <WorkingPanel
-          job={job}
-          engineOnline={overview.engineOnline}
-          busy={busy}
-          onCancel={() => {
-            discard(
-              korean === null
-                ? '자막 제작을 취소할까요?'
-                : '제작을 취소할까요? 지금 있는 자막은 그대로 남습니다.',
-              'job',
-            )
-          }}
-        />
-      </>
-    )
-
-  if (korean === null || remaking)
-    return (
-      <>
-        {alert}
-        <section className="studio-subtitle-panel">
-          {job?.status === 'FAILED' ? (
-            <AlertCircle aria-hidden="true" />
-          ) : (
-            <Captions aria-hidden="true" />
-          )}
-          <h2>
-            {job?.status === 'FAILED'
-              ? '자막을 만들지 못했습니다'
-              : remaking
-                ? '자막을 처음부터 다시 만듭니다'
-                : '외국어 영상에 한국어 자막을 넣어 드립니다'}
-          </h2>
-          <p>
-            {job?.status === 'FAILED'
-              ? `${FAILURE_TEXT[job.errorCode ?? ''] ?? '제작 중 문제가 생겼습니다.'} 언어를 확인하고 다시 맡겨 주세요.`
-              : remaking
-                ? '새 자막이 완성되면 지금 자막과 직접 고친 문장을 대신합니다. 완성될 때까지는 지금 자막이 그대로 보입니다.'
-                : 'ilog가 대사를 듣고 한국어로 옮겨 시간까지 맞춥니다. 완성된 문장은 직접 고칠 수 있습니다.'}
-          </p>
-          <SubtitleLanguageField
-            value={choice}
-            onChange={setChoice}
-            disabled={busy}
+      <SubtitleIntro title={title} backHref={backHref} media={media}>
+        {working && job !== null ? (
+          <SubtitleWorking
+            job={job}
+            engineOnline={overview.engineOnline}
+            busy={busy}
+            error={error}
+            onCancel={() => {
+              discard(
+                {
+                  title: '자막 제작을 취소할까요?',
+                  detail:
+                    korean === null
+                      ? '지금까지 만든 것은 남지 않습니다.'
+                      : '지금 있는 자막은 그대로 남습니다.',
+                  action: '제작 취소',
+                },
+                'job',
+              )
+            }}
           />
-          <div className="studio-subtitle-actions">
-            <Button type="button" loading={busy} onClick={request}>
-              한국어 자막 만들기
-            </Button>
-            {remaking ? (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => {
-                  setRemaking(false)
-                }}
-              >
-                돌아가기
-              </Button>
-            ) : null}
-          </div>
-        </section>
-      </>
+        ) : (
+          <SubtitleStart
+            job={job}
+            remaking={remaking}
+            choice={choice}
+            busy={busy}
+            error={error}
+            onChoose={setChoice}
+            onRequest={request}
+            onBack={() => {
+              setRemaking(false)
+            }}
+          />
+        )}
+        {asking}
+      </SubtitleIntro>
     )
 
   return (
-    <>
-      {alert}
-      {job?.status === 'FAILED' ? (
-        <p role="alert" className="studio-registration-error">
-          다시 만들기에 실패해 이전 자막을 그대로 두었습니다.
-        </p>
-      ) : null}
-      <SubtitleEditor
-        episodeId={episodeId}
-        media={media}
-        track={korean}
-        original={original}
-        busy={busy}
-        onRemake={() => {
-          setRemaking(true)
-        }}
-        onDelete={() => {
-          discard('자막을 지울까요? 고친 문장도 함께 사라집니다.', 'all')
-        }}
-      />
-    </>
+    <SubtitleEditor
+      asking={asking}
+      title={title}
+      backHref={backHref}
+      episodeId={episodeId}
+      media={media}
+      track={korean}
+      original={original}
+      busy={busy}
+      warning={
+        error ??
+        (job?.status === 'FAILED'
+          ? '다시 만들지 못해 이전 자막을 그대로 두었습니다.'
+          : null)
+      }
+      onRemake={() => {
+        setRemaking(true)
+      }}
+      onDelete={() => {
+        discard(
+          {
+            title: '자막을 지울까요?',
+            detail: '직접 고친 문장도 함께 사라집니다. 되돌릴 수 없습니다.',
+            action: '지우기',
+          },
+          'all',
+        )
+      }}
+    />
   )
 }

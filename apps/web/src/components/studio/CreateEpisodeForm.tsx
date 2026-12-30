@@ -400,8 +400,8 @@ export function CreateEpisodeForm({
           />
           <p className="studio-subtitle-hint" role="status">
             {subtitleChoice === null
-              ? '일본어·영어 등 외국어 영상이면 언어를 고르세요. ilog가 한국어 자막을 만들어 넣습니다.'
-              : '등록하면 바로 한국어 자막 제작을 시작합니다. 완성되면 알림으로 알려드리고, 문장은 직접 고칠 수 있습니다.'}
+              ? '외국어 영상이면 언어를 고르세요. ilog가 한국어 자막을 만듭니다.'
+              : '등록하면 한국어 자막을 만들고, 완성되면 알림을 보냅니다.'}
           </p>
         </section>
         <details className="studio-episode-extra">
