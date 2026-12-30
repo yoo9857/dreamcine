@@ -32,10 +32,22 @@ describe('CreatorSurveySummaryPanel', () => {
       within(panel).getByText(
         (_, element) =>
           element?.tagName === 'SPAN' &&
-          element.textContent ===
-            '현재 모집 · 전체 5건 / 설문 응답 3건 / 미응답 2건',
+          element.textContent === '현재 모집 · 미응답 2건',
       ),
     ).toBeTruthy()
+    // 위에 전체·응답·응답률 숫자 3개.
+    expect(
+      Array.from(panel.querySelectorAll('.admin-survey-stats > div')).map(
+        (item) => [
+          item.querySelector('dt')?.textContent,
+          item.querySelector('dd')?.textContent,
+        ],
+      ),
+    ).toEqual([
+      ['전체', '5건'],
+      ['응답', '3건'],
+      ['응답률', '60%'],
+    ])
 
     const participation = within(panel).getByRole('region', {
       name: '참여 의향 집계',
@@ -53,6 +65,20 @@ describe('CreatorSurveySummaryPanel', () => {
         .getByRole('meter', { name: '참여 의향 · 공모전 참가 선택 비율' })
         .getAttribute('value'),
     ).toBe('50')
+    // 한 줄 = 선택지 | 막대 | 건수·비율. 선택지는 정의한 순서 그대로이고 0건은 표시해 둔다.
+    const rows = Array.from(participation.querySelectorAll('li'))
+    expect(rows.map((row) => row.querySelector('span')?.textContent)).toEqual([
+      'ilog에 작품 공개',
+      '공모전 참가',
+      '선공개·단독 공개 협의',
+      '유료 회차 판매 참여',
+    ])
+    expect(rows.map((row) => row.getAttribute('data-zero'))).toEqual([
+      'false',
+      'false',
+      'true',
+      'true',
+    ])
     expect(
       within(participation).getByText('유료 회차 판매 참여').parentElement
         ?.textContent,
@@ -80,7 +106,11 @@ describe('CreatorSurveySummaryPanel', () => {
       />,
     )
     const panel = screen.getByRole('region', { name: '창작자 설문 집계' })
-    expect(panel.textContent).toContain('전체 0건 / 설문 응답 0건 / 미응답 0건')
+    expect(panel.textContent).toContain('현재 모집 · 미응답 0건')
+    expect(panel.querySelector('.admin-survey-stats')?.textContent).toBe(
+      '전체0건응답0건응답률0%',
+    )
+    expect(panel.querySelectorAll('li[data-zero="true"]')).toHaveLength(25)
     expect(
       Array.from(panel.querySelectorAll('meter')).every(
         (meter) => meter.getAttribute('value') === '0',
