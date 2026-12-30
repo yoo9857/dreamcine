@@ -3,6 +3,12 @@
 이어받는 사람이 **먼저 읽어야 할 한 장**이다.
 전체 규칙은 `HARNESS.md`, 미해결 항목은 `_ISSUES.md`, 순서는 `INDEX.md`.
 
+## 2026-12-31 지원 정보 처리방침·1년 자동 삭제 배포 완료
+
+- **현재 운영 웹·워커·스케줄러 SHA:** `2ecc03795ac9f97231281b3b794d0cb4d3cb279d`. [이미지 빌드 52773151265](https://github.com/yoo9857/dreamcine/actions/runs/52773151265), [배포 52774282591](https://github.com/yoo9857/dreamcine/actions/runs/52774282591) 성공, `deploy_worker=true`. 마이그레이션 없음. 직전 워커는 `9e2b4eb`였다.
+- 처리방침 1·2·4항, 공지, 지원서 동의 문구에 지원 정보와 설문의 항목·목적·1년 보관을 넣었다. `db.purge`가 마지막 제출 뒤 366일이 지난 지원서를 매일 지운다. 상세: [릴리스 기록](20_OPS/RELEASE_2026-12-31_APPLICATION_RETENTION.md).
+- **예약된 DB 백업이 서버에 없다.** cron과 systemd timer를 확인했고 수동 덤프만 있다. 이 문서 아래쪽과 `10_NFR.md`, `O03_MAINTENANCE.md`의 매일 03:00 백업은 실제로 돌고 있지 않다.
+
 ## 2026-12-30 창작자 지원 화면·설문, 자막 배포 완료
 
 - **현재 운영 웹 SHA:** `6d41b0d7bb068c158dccb0f78d7f4e9e7f0cb137`. [이미지 빌드 52758976826](https://github.com/yoo9857/dreamcine/actions/runs/52758976826), [웹 배포 52760456128](https://github.com/yoo9857/dreamcine/actions/runs/52760456128) 성공. 웹만 배포했다. 같은 날 `d8d0e7a`(지원 화면·설문·약관·메일 주소), `2604234`(자막)를 차례로 배포했고 이 SHA에 모두 들어 있다.
