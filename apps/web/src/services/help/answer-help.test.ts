@@ -154,7 +154,7 @@ describe('answerHelpQuestion', () => {
 
     expect(fetchImpl).not.toHaveBeenCalled()
     expect(answer.answer).toBe(HELP_FALLBACK_ANSWER)
-    expect(answer.href).toBe('mailto:support@ilog.kr')
+    expect(answer.href).toBe('mailto:support@ilog.info')
   })
 
   it('uses the guide when the model request fails', async () => {

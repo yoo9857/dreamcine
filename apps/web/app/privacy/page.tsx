@@ -61,7 +61,7 @@ export default function PrivacyPage(): ReactNode {
           <p>
             계정 관리 화면에서 동의 현황을 확인하고 마케팅 동의를 즉시 철회할 수
             있습니다. 개인정보 열람·정정·삭제·처리정지 또는 계정 탈퇴 요청은{' '}
-            <a href="mailto:privacy@ilog.kr">privacy@ilog.kr</a>로 접수할 수
+            <a href="mailto:privacy@ilog.info">privacy@ilog.info</a>로 접수할 수
             있습니다.
           </p>
         </section>
@@ -69,7 +69,7 @@ export default function PrivacyPage(): ReactNode {
           <h2>5. 보호조치와 문의</h2>
           <p>
             전송구간 암호화, 비밀번호 단방향 해시, 최소 권한, 감사 로그를
-            적용합니다. 개인정보 보호 문의는 privacy@ilog.kr로 보내 주세요.
+            적용합니다. 개인정보 보호 문의는 privacy@ilog.info로 보내 주세요.
           </p>
         </section>
         <aside>

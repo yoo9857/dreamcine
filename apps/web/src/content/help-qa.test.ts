@@ -65,6 +65,6 @@ describe('help qa', () => {
   it('sends an uncovered question to support', () => {
     const match = matchHelpEntry('비트코인 시세 알려줘')
     expect(match.entry).toBeNull()
-    expect(HELP_FALLBACK_ANSWER).toContain('support@ilog.kr')
+    expect(HELP_FALLBACK_ANSWER).toContain('support@ilog.info')
   })
 })

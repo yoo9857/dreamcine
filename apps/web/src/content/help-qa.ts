@@ -3,9 +3,9 @@ import { TIER_PAGE_HREF, tierHelpAnswer } from './member-tier-guide'
 
 /** 준비된 안내에 없을 때 항상 같은 문장으로 고객센터를 안내한다. */
 export const HELP_FALLBACK_ANSWER =
-  '이 질문의 답은 준비된 안내에 없습니다. support@ilog.kr 로 보내 주시면 확인해 드립니다.'
+  '이 질문의 답은 준비된 안내에 없습니다. support@ilog.info 로 보내 주시면 확인해 드립니다.'
 
-export const HELP_SUPPORT_MAILTO = 'mailto:support@ilog.kr'
+export const HELP_SUPPORT_MAILTO = 'mailto:support@ilog.info'
 
 /**
  * 안내 문장과 확실히 맞는 질문이면 모델을 부르지 않는다.
@@ -99,7 +99,7 @@ const entries: readonly HelpEntry[] = [
     ],
     keywords: [],
     answer:
-      '인터넷 연결을 확인하고 페이지를 새로고침해 주세요. 다른 브라우저에서도 문제가 이어지면 작품 이름, 기기와 브라우저, 오류 문구를 support@ilog.kr로 보내 주세요. 비밀번호나 개인정보는 보내지 마세요.',
+      '인터넷 연결을 확인하고 페이지를 새로고침해 주세요. 다른 브라우저에서도 문제가 이어지면 작품 이름, 기기와 브라우저, 오류 문구를 support@ilog.info로 보내 주세요. 비밀번호나 개인정보는 보내지 마세요.',
     href: HELP_SUPPORT_MAILTO,
     linkLabel: '재생 문제 문의',
   },
@@ -117,7 +117,7 @@ const entries: readonly HelpEntry[] = [
     ],
     keywords: [],
     answer:
-      '이 상담창에서는 개인 지원 내역이나 선정 결과를 조회하지 않습니다. 지원 페이지의 접수현황에서 제공하는 안내를 확인하고, 개별 접수 확인은 지원에 사용한 이메일로 support@ilog.kr에 문의해 주세요.',
+      '이 상담창에서는 개인 지원 내역이나 선정 결과를 조회하지 않습니다. 지원 페이지의 접수현황에서 제공하는 안내를 확인하고, 개별 접수 확인은 지원에 사용한 이메일로 support@ilog.info에 문의해 주세요.',
     href: '/creator-apply#status',
     linkLabel: '접수현황 안내',
   },
@@ -127,7 +127,7 @@ const entries: readonly HelpEntry[] = [
     prompts: ['환불', '결제 실패', '결제 오류', '이중 결제', '구독 해지'],
     keywords: [],
     answer:
-      '이 상담창에서는 결제 내역을 조회하거나 환불·구독 해지를 처리할 수 없습니다. 가입 이메일과 발생한 문제를 support@ilog.kr에 문의해 주세요. 카드 번호, 비밀번호, 인증 코드는 보내지 마세요.',
+      '이 상담창에서는 결제 내역을 조회하거나 환불·구독 해지를 처리할 수 없습니다. 가입 이메일과 발생한 문제를 support@ilog.info에 문의해 주세요. 카드 번호, 비밀번호, 인증 코드는 보내지 마세요.',
     href: HELP_SUPPORT_MAILTO,
     linkLabel: '결제 관련 문의',
   },
@@ -322,7 +322,7 @@ const entries: readonly HelpEntry[] = [
     prompts: ['개인정보', '이용약관', '약관'],
     keywords: ['privacy'],
     answer:
-      '개인정보 처리방침은 /privacy 이고, 개인정보 문의는 privacy@ilog.kr 입니다. 이용약관은 /terms 입니다.',
+      '개인정보 처리방침은 /privacy 이고, 개인정보 문의는 privacy@ilog.info 입니다. 이용약관은 /terms 입니다.',
     href: '/privacy',
     linkLabel: '개인정보 처리방침',
   },
@@ -332,7 +332,7 @@ const entries: readonly HelpEntry[] = [
     prompts: ['고객센터', '문의'],
     keywords: ['support'],
     answer:
-      '일반 문의는 support@ilog.kr 입니다. 계정 화면에도 고객센터로 보내는 메일이 있습니다.',
+      '일반 문의는 support@ilog.info 입니다. 계정 화면에도 고객센터로 보내는 메일이 있습니다.',
     href: HELP_SUPPORT_MAILTO,
     linkLabel: '고객센터 메일',
   },
@@ -352,7 +352,7 @@ const entries: readonly HelpEntry[] = [
     prompts: ['안녕하세요', '안녕', '도움말'],
     keywords: ['hello'],
     answer:
-      '작품 감상, 검색, 계정, 크리에이터 지원, Higgsfield 출품작을 안내합니다. 준비된 답에 없는 내용은 support@ilog.kr 로 문의해 주세요.',
+      '작품 감상, 검색, 계정, 크리에이터 지원, Higgsfield 출품작을 안내합니다. 준비된 답에 없는 내용은 support@ilog.info 로 문의해 주세요.',
     href: null,
     linkLabel: null,
   },

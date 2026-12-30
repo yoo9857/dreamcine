@@ -328,7 +328,12 @@ export function PrismaHero({
                 <ArrowRight size={19} />
               </span>
             </a>
-            <small>로그인 없이 지원 · 별도 파일 첨부 없음</small>
+            <small>
+              작품의 권리는 그대로 작가님께 남습니다. 유튜브에 올린 작품도
+              괜찮습니다.
+              <br />
+              로그인 없이 지원 · 별도 파일 첨부 없음
+            </small>
           </div>
         </div>
       </div>

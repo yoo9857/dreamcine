@@ -354,7 +354,7 @@ export function BrowseAccountMenu({ user }: BrowseAccountMenuProps): ReactNode {
               SUPPORT &amp; MANAGEMENT
             </p>
             <a
-              href="mailto:support@ilog.kr?subject=ilog%20고객센터%20문의"
+              href="mailto:support@ilog.info?subject=ilog%20고객센터%20문의"
               role="menuitem"
               onClick={() => {
                 setOpen(false)

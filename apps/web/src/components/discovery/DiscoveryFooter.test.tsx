@@ -33,7 +33,7 @@ describe('DiscoveryFooter', () => {
     ).toBe('/account#profile')
     expect(
       screen.getByRole('link', { name: '고객센터' }).getAttribute('href'),
-    ).toBe('mailto:support@ilog.kr')
+    ).toBe('mailto:support@ilog.info')
     expect(
       screen.getByRole('link', { name: /맨 위로/u }).getAttribute('href'),
     ).toBe('#discovery-top')

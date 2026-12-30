@@ -407,8 +407,8 @@ export default async function AdsPlanPage({
           <Link href={locale === 'en' ? '/login?lang=en' : '/login'}>
             {copy.footer[1]}
           </Link>
-          <a href="mailto:support@ilog.kr">{copy.footer[2]}</a>
-          <a href="mailto:privacy@ilog.kr">{copy.footer[3]}</a>
+          <a href="mailto:support@ilog.info">{copy.footer[2]}</a>
+          <a href="mailto:privacy@ilog.info">{copy.footer[3]}</a>
         </div>
         <p>{copy.copyright}</p>
       </footer>

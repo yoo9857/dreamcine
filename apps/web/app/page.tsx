@@ -266,8 +266,8 @@ function GuestLanding({
               <h3>계정 · 지원</h3>
               <Link href="/signup">무료 회원가입</Link>
               <Link href="/login">로그인</Link>
-              <a href="mailto:support@ilog.kr">고객센터</a>
-              <a href="mailto:privacy@ilog.kr">개인정보 문의</a>
+              <a href="mailto:support@ilog.info">고객센터</a>
+              <a href="mailto:privacy@ilog.info">개인정보 문의</a>
             </section>
           </nav>
         </div>

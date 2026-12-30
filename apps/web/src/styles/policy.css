@@ -43,6 +43,17 @@
   font-size: 14px;
 }
 
+.policy-page article ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  color: #a8b2ba;
+  font-size: 14px;
+  line-height: 1.85;
+  list-style: decimal;
+}
+
 .policy-page a,
 .ilog-signup-policy-links a {
   color: #ff8585;

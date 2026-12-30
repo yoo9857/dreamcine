@@ -59,7 +59,7 @@ export default async function AccountPage(): Promise<ReactNode> {
         {messaging === null ? null : <a href="#messaging">메시지</a>}
         <a href="#consents">동의 관리</a>
         <a href="#delete-account">회원탈퇴</a>
-        <a href="mailto:support@ilog.kr?subject=ilog%20고객센터%20문의">
+        <a href="mailto:support@ilog.info?subject=ilog%20고객센터%20문의">
           고객센터
         </a>
       </nav>
@@ -127,7 +127,7 @@ export default async function AccountPage(): Promise<ReactNode> {
               <h3>도움이 필요하신가요?</h3>
               <p>계정, 로그인, 작품 공개 관련 문의를 도와드립니다.</p>
             </div>
-            <a href="mailto:support@ilog.kr?subject=ilog%20고객센터%20문의">
+            <a href="mailto:support@ilog.info?subject=ilog%20고객센터%20문의">
               고객센터 문의 ↗
             </a>
           </div>
