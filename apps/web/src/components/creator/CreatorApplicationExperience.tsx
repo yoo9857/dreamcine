@@ -1,16 +1,6 @@
 'use client'
 
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Clapperboard,
-  PenTool,
-  Sparkles,
-  TriangleAlert,
-  X,
-} from 'lucide-react'
+import { Check } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -90,17 +80,14 @@ const applicationProcess = [
 ] as const
 const benefits = [
   {
-    icon: Clapperboard,
     title: '프로젝트 매칭',
     description: '선정되면 맞는 제작 트랙을 제안합니다.',
   },
   {
-    icon: PenTool,
     title: '작품에 대한 대화',
     description: '온라인 미팅에서 다음 이야기를 나눕니다.',
   },
   {
-    icon: Sparkles,
     title: '다양한 분야의 협업',
     description: '연출부터 사운드까지 함께 만듭니다.',
   },
@@ -123,7 +110,6 @@ const faqs = [
     '접수 후 작품 검토와 온라인 미팅을 거칩니다. 선정된 크리에이터에게 제작 트랙을 제안하며, 접수만으로 참여가 확정되지는 않습니다.',
   ],
 ] as const
-const afterSubmit = ['접수', '작품 검토', '온라인 미팅'] as const
 const steps = [
   {
     title: '어떻게 불러드릴까요?',
@@ -235,33 +221,27 @@ function ReceiptNumber({ id }: { id: string }) {
     }
   }
   return (
-    <div className={styles.receiptNumber}>
-      <div>
-        <span>접수 번호</span>
+    <div>
+      <dt>접수 번호</dt>
+      <dd className={styles.code}>
         <code>{id}</code>
-      </div>
-      <button
-        type="button"
-        className={classes(styles.ghostButton, styles.smallButton)}
-        onClick={() => {
-          void copy()
-        }}
-      >
-        {copyState === 'copied' ? (
-          <>
-            <Check size={16} aria-hidden="true" /> 복사됨
-          </>
-        ) : (
-          '복사'
-        )}
-      </button>
-      <p aria-live="polite" data-state={copyState}>
-        {copyState === 'copied'
-          ? '접수 번호를 복사했어요.'
-          : copyState === 'failed'
-            ? '복사하지 못했어요. 번호를 직접 선택해 복사해 주세요.'
-            : ''}
-      </p>
+        <button
+          type="button"
+          className={styles.textButton}
+          onClick={() => {
+            void copy()
+          }}
+        >
+          {copyState === 'copied' ? '복사됨' : '복사'}
+        </button>
+        <p aria-live="polite" data-state={copyState}>
+          {copyState === 'copied'
+            ? '접수 번호를 복사했어요.'
+            : copyState === 'failed'
+              ? '복사하지 못했어요. 번호를 직접 선택해 복사해 주세요.'
+              : ''}
+        </p>
+      </dd>
     </div>
   )
 }
@@ -386,7 +366,6 @@ export function CreatorApplicationExperience() {
   function errorFor(name: string) {
     return fieldErrors[name] ? (
       <p className={styles.fieldError} id={`${name}-error`}>
-        <TriangleAlert size={16} aria-hidden="true" />
         {fieldErrors[name]}
       </p>
     ) : null
@@ -513,7 +492,7 @@ export function CreatorApplicationExperience() {
         navigate(event, 'apply')
       }}
     >
-      {label} <ArrowRight size={18} aria-hidden="true" />
+      {label}
     </a>
   )
 
@@ -556,19 +535,13 @@ export function CreatorApplicationExperience() {
         {applying ? (
           <a
             href="#top"
-            className={classes(
-              styles.ghostButton,
-              styles.smallButton,
-              styles.barAction,
-            )}
+            className={styles.textButton}
             onClick={(event) => {
               navigate(event, 'top')
             }}
           >
             <span className={styles.wideOnly}>안내로 돌아가기</span>
-            <span className={styles.compactOnly}>
-              닫기 <X size={16} aria-hidden="true" />
-            </span>
+            <span className={styles.compactOnly}>닫기</span>
           </a>
         ) : (
           <div className={styles.notch}>
@@ -592,16 +565,12 @@ export function CreatorApplicationExperience() {
             </nav>
             <a
               href="#apply"
-              className={classes(
-                styles.primaryButton,
-                styles.smallButton,
-                styles.barAction,
-              )}
+              className={styles.menuApply}
               onClick={(event) => {
                 navigate(event, 'apply')
               }}
             >
-              지원하기 <ArrowRight size={16} aria-hidden="true" />
+              지원하기
             </a>
           </div>
         )}
@@ -640,9 +609,6 @@ export function CreatorApplicationExperience() {
           hidden={!applying}
           aria-label="크리에이터 지원서"
         >
-          <h2 className={styles.applyLead}>
-            새로운 시선이 <span>다음 장면이 됩니다.</span>
-          </h2>
           {submitted ? (
             <div
               className={styles.success}
@@ -651,27 +617,14 @@ export function CreatorApplicationExperience() {
               role="status"
               tabIndex={-1}
             >
-              <div className={styles.successBody}>
-                <span className={styles.successMark} aria-hidden="true">
-                  <Check size={32} strokeWidth={2.5} />
-                </span>
+              <div>
                 <h2>지원서가 접수됐어요.</h2>
                 <p className={styles.lead}>
                   다음 단계 대상자에게 영업일 14일 안에 이메일을 드립니다.
                 </p>
-                <ReceiptNumber id={submitState.id} />
-                <ol className={styles.afterSubmit}>
-                  {afterSubmit.map((label, index) => (
-                    <li key={label} data-done={index === 0}>
-                      <span aria-hidden="true">
-                        {index === 0 ? (
-                          <Check size={14} strokeWidth={3} />
-                        ) : null}
-                      </span>
-                      {label}
-                    </li>
-                  ))}
-                </ol>
+                <dl className={classes(styles.list, styles.records)}>
+                  <ReceiptNumber id={submitState.id} />
+                </dl>
                 <div className={styles.dock}>
                   <a
                     href="#status"
@@ -684,7 +637,7 @@ export function CreatorApplicationExperience() {
                   </a>
                   <a
                     href="#top"
-                    className={styles.ghostButton}
+                    className={styles.textButton}
                     onClick={(event) => {
                       navigate(event, 'top')
                     }}
@@ -706,7 +659,7 @@ export function CreatorApplicationExperience() {
               aria-labelledby="form-step-title"
               aria-busy={submitting}
             >
-              <div className={styles.formBody} data-step={step}>
+              <div data-step={step}>
                 <div className={styles.stepMeta}>
                   <p>
                     <span>{stage.label}</span>
@@ -897,7 +850,6 @@ export function CreatorApplicationExperience() {
                     </div>
                   </div>
                   <div
-                    className={styles.survey}
                     hidden={step !== surveyStep}
                     role="group"
                     aria-label="설문 (선택)"
@@ -920,11 +872,7 @@ export function CreatorApplicationExperience() {
                             {question.title}
                             {question.multiple ? <small>여러 개</small> : null}
                           </p>
-                          <div
-                            className={
-                              question.multiple ? styles.chips : styles.scale
-                            }
-                          >
+                          <div className={styles.chips}>
                             {question.options.map(({ value, label }) => {
                               const checked = selected.includes(value)
                               const toggle = () => {
@@ -996,7 +944,7 @@ export function CreatorApplicationExperience() {
                   </div>
                   <div className={styles.stage} hidden={step !== reviewStep}>
                     {review ? (
-                      <dl className={styles.review}>
+                      <dl className={classes(styles.list, styles.review)}>
                         <div>
                           <dt>지원자</dt>
                           <dd>
@@ -1005,6 +953,7 @@ export function CreatorApplicationExperience() {
                             </span>
                             <button
                               type="button"
+                              className={styles.textButton}
                               onClick={() => {
                                 setStep(0)
                               }}
@@ -1022,6 +971,7 @@ export function CreatorApplicationExperience() {
                             </span>
                             <button
                               type="button"
+                              className={styles.textButton}
                               onClick={() => {
                                 setStep(1)
                               }}
@@ -1040,6 +990,7 @@ export function CreatorApplicationExperience() {
                             </span>
                             <button
                               type="button"
+                              className={styles.textButton}
                               onClick={() => {
                                 setStep(2)
                               }}
@@ -1063,6 +1014,7 @@ export function CreatorApplicationExperience() {
                             </span>
                             <button
                               type="button"
+                              className={styles.textButton}
                               onClick={() => {
                                 setStep(3)
                               }}
@@ -1087,6 +1039,7 @@ export function CreatorApplicationExperience() {
                             </span>
                             <button
                               type="button"
+                              className={styles.textButton}
                               onClick={() => {
                                 setStep(surveyStep)
                               }}
@@ -1098,7 +1051,7 @@ export function CreatorApplicationExperience() {
                         </div>
                       </dl>
                     ) : null}
-                    <div className={styles.agree}>
+                    <div>
                       <label className={styles.consent}>
                         <input
                           name="privacyConsent"
@@ -1119,7 +1072,6 @@ export function CreatorApplicationExperience() {
                       {errorFor('privacyConsent')}
                       {submitState.status === 'error' ? (
                         <p className={styles.fieldError} role="alert">
-                          <TriangleAlert size={16} aria-hidden="true" />
                           {submitState.message}
                         </p>
                       ) : null}
@@ -1128,19 +1080,6 @@ export function CreatorApplicationExperience() {
                 </fieldset>
               </div>
               <div className={classes(styles.formActions, styles.dock)}>
-                {step > 0 ? (
-                  <button
-                    className={classes(styles.ghostButton, styles.backButton)}
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => {
-                      setStep(step - 1)
-                    }}
-                  >
-                    <ArrowLeft size={18} aria-hidden="true" />
-                    <span>이전</span>
-                  </button>
-                ) : null}
                 <button
                   className={styles.primaryButton}
                   type="submit"
@@ -1151,8 +1090,19 @@ export function CreatorApplicationExperience() {
                     : step < steps.length - 1
                       ? '다음 단계'
                       : '지원서 제출하기'}
-                  <ArrowRight size={18} aria-hidden="true" />
                 </button>
+                {step > 0 ? (
+                  <button
+                    className={styles.textButton}
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => {
+                      setStep(step - 1)
+                    }}
+                  >
+                    이전
+                  </button>
+                ) : null}
               </div>
             </form>
           )}
@@ -1180,7 +1130,7 @@ export function CreatorApplicationExperience() {
           </div>
           <div className={styles.guideBody}>
             <section hidden={screen !== 'about'} aria-labelledby="about-title">
-              <dl className={styles.facts}>
+              <dl className={styles.list}>
                 {aboutFacts.map(([term, detail]) => (
                   <div key={term}>
                     <dt>{term}</dt>
@@ -1193,7 +1143,7 @@ export function CreatorApplicationExperience() {
               hidden={screen !== 'process'}
               aria-labelledby="process-title"
             >
-              <ol className={styles.timeline}>
+              <ol className={classes(styles.list, styles.numbered)}>
                 {applicationProcess.map((title, index) => (
                   <li key={title}>
                     <span aria-hidden="true">{`0${String(index + 1)}`}</span>
@@ -1206,20 +1156,17 @@ export function CreatorApplicationExperience() {
               hidden={screen !== 'benefits'}
               aria-labelledby="benefits-title"
             >
-              <ul className={styles.tracks}>
-                {benefits.map(({ icon: Icon, title, description }) => (
-                  <li key={title} className={styles.row}>
-                    <Icon size={28} aria-hidden="true" />
-                    <span>
-                      <strong>{title}</strong>
-                      {description}
-                    </span>
+              <ul className={styles.list}>
+                {benefits.map(({ title, description }) => (
+                  <li key={title}>
+                    <strong>{title}</strong>
+                    <span>{description}</span>
                   </li>
                 ))}
               </ul>
             </section>
             <section hidden={screen !== 'faq'} aria-labelledby="faq-title">
-              <div className={styles.faq}>
+              <div className={classes(styles.list, styles.faq)}>
                 {faqs.map(([question, answer], index) => (
                   <div key={question}>
                     <h3>
@@ -1232,7 +1179,6 @@ export function CreatorApplicationExperience() {
                         }}
                       >
                         {question}
-                        <ChevronDown size={20} aria-hidden="true" />
                       </button>
                     </h3>
                     <p
@@ -1249,40 +1195,29 @@ export function CreatorApplicationExperience() {
               hidden={screen !== 'status'}
               aria-labelledby="status-title"
             >
-              <div className={styles.receipt} data-empty={!receipt}>
-                <h3>
-                  <span className={styles.stepDot} aria-hidden="true">
-                    {receipt ? <Check size={14} strokeWidth={3} /> : null}
-                  </span>
-                  {receipt
-                    ? '지원서 접수가 완료됐어요.'
-                    : '아직 접수한 지원서가 없어요.'}
-                </h3>
-                {receipt ? (
-                  <>
-                    <ReceiptNumber id={receipt.id} />
-                    <dl>
-                      <div>
-                        <dt>접수 상태</dt>
-                        <dd>접수 완료</dd>
-                      </div>
-                      <div>
-                        <dt>접수일</dt>
-                        <dd>
-                          {new Date(receipt.receivedAt).toLocaleDateString(
-                            'ko-KR',
-                          )}
-                        </dd>
-                      </div>
-                    </dl>
-                    <p className={styles.note}>
-                      다음 단계 대상자에게 영업일 14일 안에 이메일을 드립니다.
-                    </p>
-                  </>
-                ) : (
-                  <p>제출하면 접수 번호가 여기에 표시됩니다.</p>
-                )}
-              </div>
+              {receipt ? (
+                <dl className={classes(styles.list, styles.records)}>
+                  <ReceiptNumber id={receipt.id} />
+                  <div>
+                    <dt>접수 상태</dt>
+                    <dd>접수 완료</dd>
+                  </div>
+                  <div>
+                    <dt>접수일</dt>
+                    <dd>
+                      {new Date(receipt.receivedAt).toLocaleDateString('ko-KR')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>다음 안내</dt>
+                    <dd>대상자에게 영업일 14일 안에 이메일</dd>
+                  </div>
+                </dl>
+              ) : (
+                <div className={styles.list}>
+                  <strong>아직 접수한 지원서가 없어요.</strong>
+                </div>
+              )}
             </section>
           </div>
         </section>
