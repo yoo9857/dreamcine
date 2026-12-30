@@ -13,6 +13,7 @@ import {
   listContentForAdmin,
   listCreatorApplicationsForAdmin,
   getCreatorReferralCounts,
+  getCreatorSurveySummary,
   listRecentRoleGrants,
   setUserRoleForAdmin,
   updateAssetStatus,
@@ -61,6 +62,11 @@ export function listAdminCreatorApplications(
 export function getAdminCreatorReferralCounts(session: RouteSession) {
   assertAdmin(session)
   return getCreatorReferralCounts()
+}
+
+export function getAdminCreatorSurveySummary(session: RouteSession) {
+  assertAdmin(session)
+  return getCreatorSurveySummary()
 }
 
 export function changeCreatorApplicationStatus(

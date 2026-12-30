@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { CreateCreatorApplicationSchema } from './creator-application.schema.js'
+import {
+  CREATOR_SURVEY_OPTIONS,
+  CreateCreatorApplicationSchema,
+  CreatorSurveySchema,
+  parseCreatorSurvey,
+} from './creator-application.schema.js'
 
 const validApplication = {
   displayName: '  김로그  ',
@@ -100,5 +105,110 @@ describe('CreateCreatorApplicationSchema', () => {
         companyWebsite: 'https://spam.example.com',
       }).success,
     ).toBe(false)
+  })
+})
+
+describe('지원서 설문(선택)', () => {
+  const fullSurvey = {
+    participation: ['PUBLISH', 'PAID_EPISODES'],
+    episodePrice: 'KRW_300',
+    exclusiveConditions: ['MINIMUM_GUARANTEE', 'MAIN_EXPOSURE'],
+    exclusivePeriod: 'MONTHS_1',
+    revenueShare: 'SHARE_70',
+  } as const
+
+  it('설문 없이 제출한 기존 요청은 그대로 통과하고 survey 를 만들지 않는다', () => {
+    const parsed = CreateCreatorApplicationSchema.parse(validApplication)
+    expect(parsed.survey).toBeUndefined()
+  })
+
+  it('다섯 문항의 답을 그대로 보존한다', () => {
+    expect(
+      CreateCreatorApplicationSchema.parse({
+        ...validApplication,
+        survey: fullSurvey,
+      }).survey,
+    ).toEqual(fullSurvey)
+  })
+
+  it('일부 문항만 답해도 받고, 답한 문항만 남긴다', () => {
+    const survey = CreatorSurveySchema.parse({
+      episodePrice: 'NO_PAID',
+      participation: [],
+    })
+    expect(survey).toEqual({ episodePrice: 'NO_PAID' })
+    expect(Object.keys(survey ?? {})).toEqual(['episodePrice'])
+  })
+
+  it('복수 선택의 중복을 없애고 정의된 순서로 정렬한다', () => {
+    expect(
+      CreatorSurveySchema.parse({
+        participation: ['PAID_EPISODES', 'PUBLISH', 'PAID_EPISODES'],
+        exclusiveConditions: ['NOT_POSSIBLE', 'MINIMUM_GUARANTEE'],
+      }),
+    ).toEqual({
+      participation: ['PUBLISH', 'PAID_EPISODES'],
+      exclusiveConditions: ['MINIMUM_GUARANTEE', 'NOT_POSSIBLE'],
+    })
+  })
+
+  it.each([
+    [{ participation: ['PUBLISH', 'FREE_MONEY'] }],
+    [{ episodePrice: 'KRW_900' }],
+    [{ exclusiveConditions: ['ANYTHING'] }],
+    [{ exclusivePeriod: 'YEARS_10' }],
+    [{ revenueShare: 'SHARE_100' }],
+    [{ episodePrice: ['KRW_100', 'KRW_300'] }],
+    [{ participation: 'PUBLISH' }],
+  ])('정의되지 않은 값과 어긋난 형식을 거부한다: %j', (survey) => {
+    expect(CreatorSurveySchema.safeParse(survey).success).toBe(false)
+    expect(
+      CreateCreatorApplicationSchema.safeParse({
+        ...validApplication,
+        survey,
+      }).success,
+    ).toBe(false)
+  })
+
+  it('복수 선택은 선택지 수를 넘는 입력을 거부한다', () => {
+    const participation = CREATOR_SURVEY_OPTIONS.participation
+    expect(
+      CreatorSurveySchema.safeParse({ participation: [...participation] })
+        .success,
+    ).toBe(true)
+    expect(
+      CreatorSurveySchema.safeParse({
+        participation: [...participation, 'PUBLISH'],
+      }).success,
+    ).toBe(false)
+    expect(
+      CreatorSurveySchema.safeParse({
+        exclusiveConditions: Array.from({ length: 7 }, () => 'MAIN_EXPOSURE'),
+      }).success,
+    ).toBe(false)
+  })
+
+  it('아무것도 고르지 않은 설문은 저장할 값이 없다', () => {
+    expect(CreatorSurveySchema.parse({})).toBeUndefined()
+    expect(
+      CreateCreatorApplicationSchema.parse({
+        ...validApplication,
+        survey: { participation: [], exclusiveConditions: [] },
+      }).survey,
+    ).toBeUndefined()
+  })
+
+  it('정의되지 않은 문항 키는 저장 대상에서 뺀다', () => {
+    expect(
+      CreatorSurveySchema.parse({ revenueShare: 'SHARE_80', note: '<b>x</b>' }),
+    ).toEqual({ revenueShare: 'SHARE_80' })
+  })
+
+  it('저장된 JSON 을 다시 읽을 때 빈 값과 어긋난 값은 null 로 본다', () => {
+    expect(parseCreatorSurvey(fullSurvey)).toEqual(fullSurvey)
+    expect(parseCreatorSurvey(null)).toBeNull()
+    expect(parseCreatorSurvey({})).toBeNull()
+    expect(parseCreatorSurvey({ episodePrice: 'KRW_900' })).toBeNull()
+    expect(parseCreatorSurvey('KRW_100')).toBeNull()
   })
 })

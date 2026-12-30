@@ -28,6 +28,8 @@ export function saveCreatorApplication(
     pitch: input.pitch,
     privacyConsentAt: now,
   }
+  // 설문은 선택 사항이다. 답 없이 다시 제출해도 이전 답을 지우지 않는다.
+  const survey = input.survey === undefined ? {} : { survey: input.survey }
 
   return executeDb(async () =>
     db.creatorApplication.upsert({
@@ -41,6 +43,7 @@ export function saveCreatorApplication(
         ...data,
         track: input.track ?? null,
         referralSource: input.referralSource ?? null,
+        ...survey,
         round: CREATOR_APPLICATION_ROUND,
       },
       update: {
@@ -49,6 +52,7 @@ export function saveCreatorApplication(
         ...(input.referralSource === undefined
           ? {}
           : { referralSource: input.referralSource }),
+        ...survey,
         status: 'SUBMITTED',
       },
       select: {

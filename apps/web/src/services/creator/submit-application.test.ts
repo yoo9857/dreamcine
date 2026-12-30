@@ -16,6 +16,11 @@ const input = {
     '기억을 사고파는 도시에서 자신의 마지막 기억을 지키려는 인물의 이야기를 만들고 싶습니다.',
   privacyConsent: true,
   experience: '시나리오 집필 / Premiere Pro',
+  survey: {
+    participation: ['PUBLISH', 'CONTEST'],
+    episodePrice: 'KRW_300',
+    revenueShare: 'SHARE_70',
+  },
 } satisfies CreateCreatorApplicationInput
 
 describe('submitCreatorApplication', () => {

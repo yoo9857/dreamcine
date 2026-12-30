@@ -1,8 +1,15 @@
-import type {
-  AssetStatus,
-  CreatorApplicationStatus,
-  EpisodeStatus,
-  UserRole,
+import {
+  parseCreatorSurvey,
+  summarizeCreatorSurveys,
+  type CreatorSurvey,
+  type CreatorSurveySummary,
+} from '@aidream/core'
+import {
+  Prisma,
+  type AssetStatus,
+  type CreatorApplicationStatus,
+  type EpisodeStatus,
+  type UserRole,
 } from '@prisma/client'
 
 import { db } from '../client.js'
@@ -61,10 +68,17 @@ export interface AdminCreatorApplication {
   readonly socialUrl: string | null
   readonly experience: string | null
   readonly pitch: string
+  readonly survey: CreatorSurvey | null
   readonly round: string
   readonly status: string
   readonly createdAt: Date
   readonly updatedAt: Date
+}
+
+function withParsedSurvey<T extends { survey: unknown }>(
+  row: T,
+): Omit<T, 'survey'> & { survey: CreatorSurvey | null } {
+  return { ...row, survey: parseCreatorSurvey(row.survey) }
 }
 
 export function listCreatorApplicationsForAdmin(options: {
@@ -102,7 +116,7 @@ export function listCreatorApplicationsForAdmin(options: {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: options.limit + 1,
     })
-    return pageResult(rows, options.limit)
+    return pageResult(rows.map(withParsedSurvey), options.limit)
   })
 }
 
@@ -122,12 +136,33 @@ export function getCreatorReferralCounts(): Promise<
   })
 }
 
+/** 현재 모집의 설문 응답을 문항별로 센다. 검색·상태 필터와 무관하다. */
+export function getCreatorSurveySummary(): Promise<CreatorSurveySummary> {
+  return executeDb(async () => {
+    const rows = await db.creatorApplication.findMany({
+      where: {
+        round: CREATOR_APPLICATION_ROUND,
+        survey: { not: Prisma.DbNull },
+      },
+      select: { survey: true },
+    })
+    return summarizeCreatorSurveys(
+      rows.flatMap((row) => {
+        const survey = parseCreatorSurvey(row.survey)
+        return survey === null ? [] : [survey]
+      }),
+    )
+  })
+}
+
 export function updateCreatorApplicationStatus(
   id: string,
   status: CreatorApplicationStatus,
 ): Promise<AdminCreatorApplication> {
-  return executeDb(() =>
-    db.creatorApplication.update({ where: { id }, data: { status } }),
+  return executeDb(async () =>
+    withParsedSurvey(
+      await db.creatorApplication.update({ where: { id }, data: { status } }),
+    ),
   )
 }
 

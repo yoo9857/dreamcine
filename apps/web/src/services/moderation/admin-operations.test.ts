@@ -11,6 +11,7 @@ const repositories = vi.hoisted(() => ({
   listContentForAdmin: vi.fn(),
   listCreatorApplicationsForAdmin: vi.fn(),
   getCreatorReferralCounts: vi.fn(),
+  getCreatorSurveySummary: vi.fn(),
   listRecentRoleGrants: vi.fn(),
   setUserRoleForAdmin: vi.fn().mockResolvedValue(undefined),
   updateAssetStatus: vi.fn(),
@@ -27,6 +28,7 @@ import {
   changeUserRole,
   getAdminUserDetail,
   getAdminCreatorReferralCounts,
+  getAdminCreatorSurveySummary,
 } from './admin-operations'
 
 function session(role: 'MODERATOR' | 'ADMIN' = 'ADMIN'): RouteSession {
@@ -96,6 +98,21 @@ describe('creator referral KPI', () => {
       getAdminCreatorReferralCounts(session('MODERATOR')),
     ).toThrowError(AppError)
     expect(repositories.getCreatorReferralCounts).not.toHaveBeenCalled()
+  })
+})
+
+describe('creator survey summary', () => {
+  it('관리자에게 설문 집계를 반환하고 비관리자 조회를 차단한다', async () => {
+    const summary = { respondents: 2, questions: {} }
+    repositories.getCreatorSurveySummary.mockResolvedValue(summary)
+    await expect(getAdminCreatorSurveySummary(session())).resolves.toEqual(
+      summary,
+    )
+    repositories.getCreatorSurveySummary.mockClear()
+    expect(() =>
+      getAdminCreatorSurveySummary(session('MODERATOR')),
+    ).toThrowError(AppError)
+    expect(repositories.getCreatorSurveySummary).not.toHaveBeenCalled()
   })
 })
 
