@@ -32,6 +32,15 @@ import {
   CREATOR_REFERRALS,
   referralSourceLabel,
 } from '@/src/content/creator-referrals'
+import {
+  CREATOR_SURVEY_NOTICE,
+  CREATOR_SURVEY_QUESTIONS,
+  EMPTY_CREATOR_SURVEY_ANSWERS,
+  creatorSurveyAnswerLabels,
+  creatorSurveyPayload,
+  toggleCreatorSurveyAnswer,
+  type CreatorSurveyAnswers,
+} from '@/src/content/creator-survey'
 
 const tracks = [
   {
@@ -87,11 +96,18 @@ const steps = [
     description: '추구하는 분위기와 스타일, 만들고 싶은 작품을 알려주세요.',
   },
   {
+    title: '가격·공개 방식 설문',
+    label: '설문(선택)',
+    description: CREATOR_SURVEY_NOTICE,
+  },
+  {
     title: '마지막으로 확인해 주세요.',
     label: '확인·제출',
     description: '연락처와 작품 링크를 확인한 뒤 제출해 주세요.',
   },
 ] as const
+const surveyStep = 4
+const reviewStep = 5
 const applicationProcess = [
   ['01', '지원서 접수', '작품 링크와 만들고 싶은 이야기를 보내주세요.'],
   ['02', '작품 검토', '작품에 담긴 관점과 성장 가능성을 살펴봅니다.'],
@@ -161,6 +177,7 @@ interface Application {
   additionalPortfolioUrls: string[]
   experience: string
   pitch: string
+  survey?: NonNullable<ReturnType<typeof creatorSurveyPayload>>
   privacyConsent: boolean
   companyWebsite: string
 }
@@ -171,6 +188,9 @@ export function CreatorApplicationExperience() {
   const [step, setStep] = useState(0)
   const [selectedReferral, setSelectedReferral] = useState('')
   const [pitchLength, setPitchLength] = useState(0)
+  const [survey, setSurvey] = useState<CreatorSurveyAnswers>(
+    EMPTY_CREATOR_SURVEY_ANSWERS,
+  )
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [submitState, setSubmitState] = useState<SubmitState>({
     status: 'idle',
@@ -264,6 +284,7 @@ export function CreatorApplicationExperience() {
       const value = data.get(name)
       return typeof value === 'string' ? value.trim() : ''
     }
+    const surveyPayload = creatorSurveyPayload(survey)
     return {
       displayName: field('displayName'),
       email: field('email'),
@@ -275,6 +296,7 @@ export function CreatorApplicationExperience() {
       ].filter(Boolean),
       experience: field('experience'),
       pitch: field('pitch'),
+      ...(surveyPayload === undefined ? {} : { survey: surveyPayload }),
       privacyConsent: data.get('privacyConsent') === 'on',
       companyWebsite: field('companyWebsite'),
     }
@@ -330,7 +352,7 @@ export function CreatorApplicationExperience() {
     }
     if ((all || step === 3) && body.pitch.length < 40)
       errors.pitch = `앞뒤 공백을 제외하고 40자 이상 적어주세요. 현재 ${String(body.pitch.length)}자예요.`
-    if ((all || step === 4) && !body.privacyConsent)
+    if ((all || step === reviewStep) && !body.privacyConsent)
       errors.privacyConsent = '개인정보 수집·이용에 동의해 주세요.'
     setFieldErrors(errors)
     const first = Object.keys(errors)[0]
@@ -343,7 +365,7 @@ export function CreatorApplicationExperience() {
           ? 2
           : first === 'pitch'
             ? 3
-            : 4
+            : reviewStep
     if (errorStep === step) focusField(first)
     else {
       pendingFocus.current = first
@@ -394,11 +416,13 @@ export function CreatorApplicationExperience() {
     setStep(0)
     setSelectedReferral('')
     setPitchLength(0)
+    setSurvey(EMPTY_CREATOR_SURVEY_ANSWERS)
     setReview(null)
     setFieldErrors({})
     setSubmitState({ status: 'idle' })
   }
   const stage = steps[step] ?? steps[0]
+  const surveyAnswers = creatorSurveyAnswerLabels(survey)
   const navigation: readonly PrismaNavItem[] = (
     [
       ['about', '우리들은?'],
@@ -536,7 +560,7 @@ export function CreatorApplicationExperience() {
                 <h3 id="form-step-title" tabIndex={-1} ref={titleRef}>
                   {stage.title}
                 </h3>
-                <p>{stage.description}</p>
+                <p id="form-step-description">{stage.description}</p>
               </div>
               <fieldset
                 className={styles.formFields}
@@ -698,7 +722,73 @@ export function CreatorApplicationExperience() {
                     />
                   </label>
                 </div>
-                <div className={styles.stage} hidden={step !== 4}>
+                <div
+                  className={styles.surveyStage}
+                  hidden={step !== surveyStep}
+                  role="group"
+                  aria-label="설문 (선택)"
+                  aria-describedby="form-step-description"
+                >
+                  {CREATOR_SURVEY_QUESTIONS.map((question) => {
+                    const selected = survey[question.key]
+                    return (
+                      <fieldset
+                        key={question.key}
+                        className={styles.surveyQuestion}
+                        data-wide={question.options.length > 5}
+                        data-clearable={!question.multiple}
+                      >
+                        <legend>
+                          {question.title}
+                          <em>
+                            {question.multiple ? '여러 개 선택' : '하나 선택'}
+                          </em>
+                        </legend>
+                        <div className={styles.surveyOptions}>
+                          {question.options.map(({ value, label }) => (
+                            <label key={value}>
+                              <input
+                                type={question.multiple ? 'checkbox' : 'radio'}
+                                name={`survey-${question.key}`}
+                                value={value}
+                                checked={selected.includes(value)}
+                                onChange={() => {
+                                  setSurvey(
+                                    toggleCreatorSurveyAnswer(
+                                      survey,
+                                      question,
+                                      value,
+                                    ),
+                                  )
+                                }}
+                              />
+                              <span>
+                                <i aria-hidden="true">
+                                  <Check size={11} strokeWidth={3} />
+                                </i>
+                                {label}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                        {question.multiple ? null : (
+                          <button
+                            className={styles.surveyClear}
+                            type="button"
+                            hidden={selected.length === 0}
+                            onClick={() => {
+                              setSurvey({ ...survey, [question.key]: [] })
+                            }}
+                            aria-label={`${question.title} 선택 해제`}
+                          >
+                            선택 해제
+                          </button>
+                        )}
+                      </fieldset>
+                    )
+                  })}
+                </div>
+                <div className={styles.stage} hidden={step !== reviewStep}>
                   {review ? (
                     <dl className={styles.review}>
                       <div>
@@ -778,6 +868,32 @@ export function CreatorApplicationExperience() {
                           <span title={review.experience}>
                             {review.experience || '작성하지 않음'}
                           </span>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>설문</dt>
+                        <dd>
+                          <span
+                            title={surveyAnswers
+                              .map(
+                                ({ title, labels }) =>
+                                  `${title}: ${labels.join(', ')}`,
+                              )
+                              .join(' / ')}
+                          >
+                            {surveyAnswers.length === 0
+                              ? '답하지 않음 (선택 사항)'
+                              : `${String(CREATOR_SURVEY_QUESTIONS.length)}문항 중 ${String(surveyAnswers.length)}문항 답함`}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStep(surveyStep)
+                            }}
+                            aria-label="설문 답변 수정"
+                          >
+                            수정
+                          </button>
                         </dd>
                       </div>
                     </dl>

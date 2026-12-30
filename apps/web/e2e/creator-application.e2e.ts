@@ -35,6 +35,11 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
       referralSource: 'INSTAGRAM',
       portfolioUrl: 'https://example.com/film',
       pitch,
+      survey: {
+        participation: ['PUBLISH', 'PAID_EPISODES'],
+        episodePrice: 'KRW_300',
+        exclusiveConditions: ['NOT_POSSIBLE'],
+      },
       privacyConsent: true,
     })
     await route.fulfill({
@@ -74,9 +79,42 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
     page.getByRole('textbox', { name: '추구하는 창작 방향' }),
   ).toHaveValue(pitch)
   await page.getByRole('button', { name: /^다음 단계/ }).click()
+  const survey = page.getByRole('group', { name: '설문 (선택)' })
+  await expect(survey).toBeVisible()
+  await expect(
+    page.getByText(
+      '선택 사항입니다. 답변은 서비스 설계와 통계에만 쓰며 지원 결과에 영향을 주지 않습니다.',
+    ),
+  ).toBeVisible()
+  await expect(survey.getByRole('group')).toHaveCount(5)
+  await expect(survey.getByRole('checkbox')).toHaveCount(10)
+  await expect(survey.getByRole('radio')).toHaveCount(15)
+  await survey.getByRole('checkbox', { name: 'ilog에 작품 공개' }).check()
+  await survey.getByRole('checkbox', { name: '유료 회차 판매 참여' }).check()
+  await survey.getByRole('radio', { name: '500원' }).check()
+  await survey.getByRole('radio', { name: '300원' }).check()
+  await survey.getByRole('checkbox', { name: '최소 보장 금액' }).check()
+  await survey.getByRole('checkbox', { name: '어떤 조건이어도 어렵다' }).check()
+  await expect(
+    survey.getByRole('checkbox', { name: '최소 보장 금액' }),
+  ).not.toBeChecked()
+  await survey.getByRole('radio', { name: '1개월' }).check()
+  await survey
+    .getByRole('button', { name: '받아들일 수 있는 독점 기간 선택 해제' })
+    .click()
+  await expect(survey.getByRole('radio', { name: '1개월' })).not.toBeChecked()
+  await page.getByRole('button', { name: /^다음 단계/ }).click()
+  await expect(page.getByText('6 / 6', { exact: true })).toBeVisible()
+  await expect(page.getByText('5문항 중 3문항 답함')).toBeVisible()
+  await page.getByRole('button', { name: '설문 답변 수정' }).click()
+  await expect(survey.getByRole('radio', { name: '300원' })).toBeChecked()
+  await expect(
+    survey.getByRole('checkbox', { name: '유료 회차 판매 참여' }),
+  ).toBeChecked()
+  await page.getByRole('button', { name: /^다음 단계/ }).click()
   await page.getByRole('button', { name: '지원서 제출하기' }).click()
   expect(attempts).toBe(0)
-  await page.getByRole('checkbox').check()
+  await page.getByRole('checkbox', { name: /개인정보 수집·이용/ }).check()
   await page.getByRole('button', { name: '지원서 제출하기' }).click()
   await expect(page.locator('#apply').getByRole('alert')).toBeVisible()
   await page.getByRole('button', { name: '지원서 제출하기' }).click()
@@ -154,15 +192,22 @@ test('작품 링크 3개와 창작 방향·경험을 같은 지원서로 제출�
     .getByRole('textbox', { name: '주요 경험과 사용 도구' })
     .fill('단편 시나리오 집필 / Premiere Pro')
   await advance(page, 3)
-  await expect(page.getByText('5 / 5', { exact: true })).toBeVisible()
+  await expect(page.getByText('5 / 6', { exact: true })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: '가격·공개 방식 설문' }),
+  ).toBeVisible()
+  await advance(page, 4)
+  await expect(page.getByText('6 / 6', { exact: true })).toBeVisible()
   await expect(
     page.getByText('단편 시나리오 집필 / Premiere Pro', { exact: true }),
   ).toBeVisible()
+  await expect(page.getByText('답하지 않음 (선택 사항)')).toBeVisible()
   await page.getByRole('button', { name: '작품 링크 수정' }).click()
   await expect(second).toHaveValue('https://vimeo.com/123')
   await page.getByRole('button', { name: /^다음 단계/ }).click()
   await page.getByRole('button', { name: /^다음 단계/ }).click()
-  await page.getByRole('checkbox').check()
+  await page.getByRole('button', { name: /^다음 단계/ }).click()
+  await page.getByRole('checkbox', { name: /개인정보 수집·이용/ }).check()
   await page.getByRole('button', { name: '지원서 제출하기' }).click()
   await expect(page.getByRole('status')).toBeVisible()
   expect(submitted).toMatchObject({
@@ -176,6 +221,7 @@ test('작품 링크 3개와 창작 방향·경험을 같은 지원서로 제출�
   })
   expect(submitted).not.toHaveProperty('socialUrl')
   expect(submitted).not.toHaveProperty('track')
+  expect(submitted).not.toHaveProperty('survey')
   expect(submitted).toHaveProperty('referralSource', 'INSTAGRAM')
 })
 
@@ -191,7 +237,8 @@ const sizes = [
   [844, 390],
 ] as const
 for (const [width, height] of sizes) {
-  test(`${String(width)}×${String(height)}에서 모든 화면과 5단계 지원서가 스크롤 없이 보인다`, async ({
+  // 설문 단계만 선택지가 많아 단계 안쪽에서 세로로 스크롤한다. 페이지와 지원서 틀은 그대로다.
+  test(`${String(width)}×${String(height)}에서 모든 화면과 6단계 지원서가 페이지 스크롤 없이 보인다`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
@@ -234,7 +281,7 @@ for (const [width, height] of sizes) {
       expect(layout.actionsBottom).toBeLessThanOrEqual(layout.height)
     }
     await nav.getByRole('link', { name: '지원서 신청' }).click()
-    for (let step = 0; step < 5; step++) {
+    for (let step = 0; step < 6; step++) {
       const layout = await page.locator('#apply').evaluate((form) => {
         const fields = form.querySelector('fieldset')
         const button = form
@@ -256,7 +303,26 @@ for (const [width, height] of sizes) {
       ).toBeLessThanOrEqual(layout.fieldsHeight + 2)
       expect(layout.buttonBottom).toBeLessThanOrEqual(layout.viewport)
       expect(layout.documentOverflow).toBe(false)
-      if (step < 4) await advance(page, step)
+      if (step === 4) {
+        const survey = page.getByRole('group', { name: '설문 (선택)' })
+        const box = await survey.evaluate((el) => ({
+          width: el.clientWidth,
+          contentWidth: el.scrollWidth,
+          optionsOutside: Array.from(el.querySelectorAll('label')).filter(
+            (label) => {
+              const option = label.getBoundingClientRect()
+              const stage = el.getBoundingClientRect()
+              return option.left < stage.left || option.right > stage.right
+            },
+          ).length,
+        }))
+        expect(box.contentWidth, 'survey: no sideways overflow').toBe(box.width)
+        expect(box.optionsOutside).toBe(0)
+        const lastOption = survey.getByRole('radio', { name: '90% 이상' })
+        await lastOption.focus()
+        await expect(survey.getByText('90% 이상')).toBeInViewport({ ratio: 1 })
+      }
+      if (step < 5) await advance(page, step)
     }
   })
 }

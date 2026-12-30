@@ -510,6 +510,7 @@
   word-break: keep-all;
 }
 .formFields {
+  position: relative;
   border: 0;
   padding: 0;
   margin: 0;
@@ -700,6 +701,127 @@
 .optionGrid input:focus-visible + span {
   outline: 2px solid #ff7171;
   outline-offset: 3px;
+}
+/* 선택지가 많아 이 단계만 지원서 틀 안에서 세로로 스크롤한다. fieldset 은 자식을
+   제 높이로 줄이지 못하므로 틀에 맞춰 직접 고정한다. */
+.surveyStage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #3b4d5a transparent;
+}
+.surveyQuestion {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.surveyQuestion[data-wide='true'] {
+  grid-column: 1 / -1;
+}
+/* float 로 일반 블록처럼 놓아야 '선택 해제'를 같은 줄 오른쪽에 맞출 수 있다. */
+.surveyQuestion legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.surveyQuestion[data-clearable='true'] legend {
+  padding-right: 60px;
+}
+.surveyQuestion legend em {
+  color: var(--creator-muted);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.surveyOptions {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.surveyOptions label {
+  position: relative;
+  cursor: pointer;
+}
+.surveyOptions input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.surveyOptions label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid #344550;
+  border-radius: 10px;
+  background: rgb(7 19 26 / 40%);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.surveyOptions i {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #6b7d8a;
+  border-radius: 4px;
+  color: transparent;
+}
+.surveyOptions input[type='radio'] + span > i {
+  border-radius: 50%;
+}
+.surveyOptions input:checked + span {
+  border-color: #ff5d5d;
+  background: linear-gradient(
+    100deg,
+    rgb(255 69 69 / 13%),
+    rgb(255 69 69 / 4%)
+  );
+}
+.surveyOptions input:checked + span > i {
+  border-color: #ff5d5d;
+  background: #ff5d5d;
+  color: #fff;
+}
+.surveyOptions input:focus-visible + span {
+  outline: 2px solid #ff7171;
+  outline-offset: -2px;
+}
+.surveyQuestion .surveyClear {
+  position: absolute;
+  top: -2px;
+  right: 0;
+  min-height: 24px;
+  padding: 0 0 0 10px;
+  border: 0;
+  background: transparent;
+  color: #ff9a9a;
+  font-size: 12px;
+  cursor: pointer;
 }
 .linkGuide {
   display: flex;
@@ -1888,14 +2010,16 @@
   .application:not([hidden]) {
     animation: creator-content-enter 240ms ease-out both;
   }
-  .stage:not([hidden]) {
+  .stage:not([hidden]),
+  .surveyStage:not([hidden]) {
     animation: creator-stage-enter 240ms ease-out both;
   }
   .primaryButton,
   .headerCta,
   .submitButton,
   .trackCard,
-  .optionGrid label > span {
+  .optionGrid label > span,
+  .surveyOptions label > span {
     transition:
       background 180ms ease,
       border-color 180ms ease,
@@ -1985,5 +2109,58 @@
   }
   to {
     opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .surveyStage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .surveyOptions label > span {
+    min-height: 40px;
+  }
+}
+@media (max-height: 600px) {
+  .form:has(.surveyStage:not([hidden])) .progress {
+    display: none;
+  }
+}
+/* 단계가 여섯으로, 확인 단계의 줄이 일곱으로 늘어난 만큼 낮은 화면에서 간격을 줄여 한 화면에 담는다. */
+@media (min-width: 761px) and (min-height: 601px) and (max-height: 740px) {
+  .sideSteps {
+    gap: 4px;
+    margin-top: 20px;
+  }
+  .review > div {
+    min-height: 24px;
+  }
+  .review button {
+    padding-block: 3px;
+  }
+}
+@media (max-width: 380px) and (max-height: 650px) {
+  .review {
+    padding-block: 6px;
+  }
+  .review > div {
+    min-height: 20px;
+  }
+  .review button {
+    padding-block: 1px;
+  }
+}
+@media (max-height: 450px) and (min-width: 761px) {
+  .form:has(.stage:not([hidden]) .review) .formHeading {
+    margin-bottom: 10px;
+  }
+  .stage:has(.review) .review {
+    padding-block: 2px;
+  }
+  .review > div {
+    min-height: 18px;
+    line-height: 17px;
+  }
+  .review button {
+    line-height: 17px;
   }
 }
