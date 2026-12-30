@@ -88,6 +88,10 @@ export const STATUS_MAP: Record<ServerErrorCode, number> = {
   E_DM_CONVERSATION_NOT_FOUND: 404,
   E_DM_TOO_LONG: 422,
 
+  // 자막
+  E_SUBTITLE_NOT_FOUND: 404,
+  E_SUBTITLE_IN_PROGRESS: 409,
+
   // 신고 · 심사
   E_REPORT_DUPLICATE: 409,
   E_REPORT_NOT_FOUND: 404,

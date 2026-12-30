@@ -29,6 +29,7 @@
 | `/studio/upload` | 미디어 보관함 (원본 업로드·변환 상태) | CREATOR | 클라이언트 |
 | `/studio/series/new` | → `/studio/new` 리다이렉트 (구 경로) | CREATOR | — |
 | `/studio/series/[id]` | 회차 관리 | CREATOR + 소유자 | SSR |
+| `/studio/series/[id]/episodes/[episodeId]/subtitles` | 자막 만들기·고치기 (T19) | CREATOR + 소유자 | SSR + 클라이언트 |
 | `/studio/stats` | 통계 | CREATOR | SSR |
 | `/admin/reports` | 심사큐 | MODERATOR | SSR |
 | `/admin/users` | 사용자 관리 | ADMIN | SSR |
@@ -136,7 +137,7 @@
 | 이어보기 | ○ | 진입 시 "n분부터 이어보기" 토스트 + 처음부터 버튼 |
 | 다음화 | ○ | 종료 10초 전 카드 노출 |
 | 키보드 | ○ | `←/→` 10초, `↑/↓` 볼륨, `M` 음소거, `F` 전체화면 |
-| 자막 | ✗ | Phase 3 |
+| 자막 | ○ | 켜기/끄기·언어·크기. `C` 키. 선택은 `localStorage` 저장 (T19) |
 | PiP | ○ | 브라우저 기본 API |
 
 **접근성 필수**: 모든 컨트롤에 `aria-label`, 포커스 링 유지,

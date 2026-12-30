@@ -35,7 +35,7 @@ export default async function StudioEpisodeAnalyticsPage({
 }): Promise<ReactNode> {
   const { seriesId, episodeId } = await params
   const session = await requireCapability(
-    'series.update',
+    'series.create',
     `/studio/series/${seriesId}/episodes/${episodeId}`,
   )
   const analytics = await getStudioSeriesAnalytics(session, seriesId)

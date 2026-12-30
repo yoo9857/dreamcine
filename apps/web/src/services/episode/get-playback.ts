@@ -4,7 +4,7 @@ import {
   findWatchProgress,
   hasBlockBetween,
 } from '@aidream/db'
-import { masterUrl, thumbUrl } from '@aidream/storage/cdn'
+import { cdnUrl, masterUrl, thumbUrl } from '@aidream/storage/cdn'
 import type { RouteSession } from '@/src/auth/types'
 import { verifyAgeVerification } from '@/src/lib/age-verification'
 
@@ -90,5 +90,9 @@ export async function getPlayback(
     durationSec: asset.durationSec,
     startAtSec,
     renditions: [...asset.renditions],
+    subtitles: episode.subtitles.map(({ objectKey, ...track }) => ({
+      ...track,
+      url: cdnUrl(objectKey),
+    })),
   }
 }

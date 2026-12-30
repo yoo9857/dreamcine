@@ -75,6 +75,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  window.sessionStorage.clear()
 })
 
 describe('StudioShell', () => {
@@ -166,11 +167,69 @@ describe('AiDisclosureField', () => {
   })
 })
 
+const READY_ASSET = {
+  id: 'asset_ready',
+  fileName: 'opening-scene.mp4',
+  durationSec: 125,
+  posterUrl: null,
+  thumbnailUrl: 'https://cdn.example/thumb.jpg',
+  spriteUrl: 'https://cdn.example/sprite.jpg',
+  readyAt: '2026-08-25T00:00:00.000Z',
+}
+
+function renderReadyForm(): void {
+  render(
+    <CreateEpisodeForm
+      seriesId="series_1"
+      preferredAssetId={READY_ASSET.id}
+      availableAssets={[READY_ASSET]}
+    />,
+  )
+}
+
 describe('CreateEpisodeForm', () => {
+  it.each([
+    [null, undefined],
+    ['일본어', { sourceLanguage: 'ja' }],
+  ])('sends the subtitle request for %s', async (language, expected) => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError('offline'))
+    vi.stubGlobal('fetch', fetchMock)
+    renderReadyForm()
+    const title = screen.getByRole('textbox', { name: '회차 제목' })
+    fireEvent.change(title, { target: { value: '밤' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'AI 제작 표기' }), {
+      target: { value: 'AI 배경 사용' },
+    })
+    if (language !== null)
+      fireEvent.click(screen.getByRole('radio', { name: language }))
+    const form = title.closest('form')
+    if (form === null) throw new Error('missing episode form')
+    fireEvent.submit(form)
+    await screen.findByRole('alert')
+    const init = fetchMock.mock.calls[0]?.[1] as { body: string }
+    expect((JSON.parse(init.body) as { subtitle?: unknown }).subtitle).toEqual(
+      expected,
+    )
+  })
+
+  it('keeps the chosen subtitle language after a reload', () => {
+    renderReadyForm()
+    fireEvent.change(screen.getByRole('textbox', { name: '회차 제목' }), {
+      target: { value: '밤' },
+    })
+    fireEvent.click(screen.getByRole('radio', { name: '영어' }))
+    cleanup()
+    renderReadyForm()
+    expect(screen.getByRole('radio', { name: '영어' })).toHaveProperty(
+      'checked',
+      true,
+    )
+  })
+
   it('preserves the draft and unlocks submission after a network failure', async () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError('offline'))
     vi.stubGlobal('fetch', fetchMock)
-    render(<CreateEpisodeForm seriesId="series_1" />)
+    renderReadyForm()
     const title = screen.getByRole('textbox', { name: '회차 제목' })
     fireEvent.change(title, { target: { value: '저장할 이야기' } })
     fireEvent.change(screen.getByRole('textbox', { name: 'AI 제작 표기' }), {
@@ -193,7 +252,7 @@ describe('CreateEpisodeForm', () => {
   it('blocks submission before the API when AI disclosure is empty', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    render(<CreateEpisodeForm seriesId="series_1" />)
+    renderReadyForm()
     const form = screen
       .getByRole('button', { name: '회차 추가' })
       .closest('form')

@@ -49,6 +49,8 @@ const LABELS: Readonly<Record<NotifType, string>> = {
     '영상 변환에 실패했습니다. 스튜디오에서 다시 시도해 주세요.',
   PUBLISH_FAILED: '에피소드 공개에 실패했습니다. 스튜디오에서 확인해 주세요.',
   MODERATION: '콘텐츠 심사 결과가 도착했습니다.',
+  SUBTITLE_DONE: '한국어 자막이 완성되었습니다. 문장을 확인해 보세요.',
+  SUBTITLE_FAILED: '자막을 만들지 못했습니다. 스튜디오에서 다시 시도해 주세요.',
 }
 
 function labelFor(type: string): string {
@@ -74,6 +76,13 @@ function hrefFor(item: NotificationItem): string | null {
       return '/studio/upload'
     case 'PUBLISH_FAILED':
       return '/studio/content'
+    case 'SUBTITLE_DONE':
+    case 'SUBTITLE_FAILED': {
+      const seriesId = stringField(item.payload, 'seriesId')
+      return seriesId === null || episodeId === null
+        ? '/studio/content'
+        : `/studio/series/${seriesId}/episodes/${episodeId}/subtitles`
+    }
     default:
       return null
   }

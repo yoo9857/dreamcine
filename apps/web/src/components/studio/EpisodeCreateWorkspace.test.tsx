@@ -61,7 +61,9 @@ describe('EpisodeCreateWorkspace', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: '회차 추가' }))
-    fireEvent.click(screen.getByRole('button', { name: '테스트 등록 완료' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: '테스트 등록 완료' }),
+    )
     expect(screen.getByText('영상 등록이 완료되었습니다')).toBeDefined()
 
     fireEvent.click(screen.getByRole('button', { name: '지금 공개' }))

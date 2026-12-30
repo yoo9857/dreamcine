@@ -11,9 +11,11 @@ import React, {
   type ReactNode,
 } from 'react'
 import { usePlayer } from '@/src/hooks/use-player'
+import { useSubtitles, type PlayerSubtitle } from '@/src/hooks/use-subtitles'
 import { useWatchProgress } from '@/src/hooks/use-watch-progress'
 import { NextEpisodeCard } from './NextEpisodeCard'
 import { PlayerControls } from './PlayerControls'
+import { SubtitleOverlay } from './SubtitleOverlay'
 
 export interface HlsPlayerProps {
   readonly masterUrl: string
@@ -22,6 +24,9 @@ export interface HlsPlayerProps {
   readonly durationSec: number
   readonly spriteVttUrl?: string
   readonly spriteUrl?: string
+  readonly subtitles?: readonly PlayerSubtitle[]
+  /** 자막 편집기가 한 문장씩 들려주려고 영상을 직접 다룬다. */
+  readonly onVideo?: (video: HTMLVideoElement | null) => void
   readonly autoPlay?: boolean
   readonly onProgress: (positionSec: number) => void
   readonly onWatchedSeconds: (total: number) => void
@@ -33,6 +38,8 @@ export interface HlsPlayerProps {
     readonly title: string
   }
 }
+
+const NO_SUBTITLES: readonly PlayerSubtitle[] = []
 
 interface SeekFrame {
   readonly startSec: number
@@ -68,9 +75,17 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
   const [controlsVisible, setControlsVisible] = useState(true)
   const [seekFrames, setSeekFrames] = useState<readonly SeekFrame[]>([])
   const controller = usePlayer(video)
+  const subtitles = useSubtitles(video, props.subtitles ?? NO_SUBTITLES)
   const callbacks = useRef(props)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** 마지막으로 누르기 시작한 순간의 사정. */
+  const press = useRef({ byTouch: false, controlsVisible: true })
   callbacks.current = props
+
+  const onVideo = props.onVideo
+  useEffect(() => {
+    onVideo?.(video)
+  }, [onVideo, video])
 
   const clearHideTimer = useCallback((): void => {
     if (hideTimer.current !== null) clearTimeout(hideTimer.current)
@@ -260,10 +275,25 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
     <div
       className={`ilog-player${controlsVisible ? ' is-controls-visible' : ''}${playing ? ' is-playing' : ''}`}
       data-sprite-vtt={props.spriteVttUrl}
+      onPointerDownCapture={(event) => {
+        press.current = {
+          byTouch: event.pointerType === 'touch',
+          controlsVisible,
+        }
+      }}
+      onClickCapture={(event) => {
+        // 손가락에는 '올려놓기' 가 없다. 재생 중의 첫 손길은 컨트롤을 부르는
+        // 것이지, 방금 나타난 버튼을 누르거나 영상을 멈추라는 뜻이 아니다.
+        const { byTouch, controlsVisible: wasVisible } = press.current
+        if (!byTouch || wasVisible || !playing) return
+        event.preventDefault()
+        event.stopPropagation()
+      }}
       onPointerMove={revealControls}
       onPointerDown={revealControls}
-      onPointerLeave={() => {
-        if (playing) setControlsVisible(false)
+      onPointerLeave={(event) => {
+        // 손가락은 떼는 순간 '나갔다' 고 알린다. 그때 숨기면 누를 틈이 없다.
+        if (playing && event.pointerType !== 'touch') setControlsVisible(false)
       }}
       onFocusCapture={revealControls}
     >
@@ -275,13 +305,19 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
         preload="metadata"
         aria-label="에피소드 동영상"
         onClick={() => {
-          void controller.togglePlayback()
+          if (press.current.byTouch && playing) setControlsVisible(false)
+          else void controller.togglePlayback()
         }}
         onDoubleClick={() => {
           void controller.toggleFullscreen()
         }}
       />
       <div className="ilog-player-vignette" aria-hidden="true" />
+      <SubtitleOverlay
+        language={subtitles.language}
+        size={subtitles.size}
+        text={subtitles.text}
+      />
       {busy ? (
         <div
           className="ilog-player-buffering"
@@ -313,6 +349,7 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
           ? {}
           : { spriteUrl: props.spriteUrl })}
         seekFrames={seekFrames}
+        subtitles={subtitles}
         onTogglePlayback={() => {
           void controller.togglePlayback()
         }}
@@ -379,6 +416,7 @@ export interface WatchPlayerProps {
   readonly posterUrl?: string
   readonly spriteUrl?: string
   readonly spriteVttUrl?: string
+  readonly subtitles?: readonly PlayerSubtitle[]
   readonly startAtSec: number
   readonly durationSec: number
   readonly nextEpisode?: {
@@ -400,6 +438,7 @@ export function WatchPlayer(props: WatchPlayerProps): ReactNode {
       {...(props.spriteVttUrl === undefined
         ? {}
         : { spriteVttUrl: props.spriteVttUrl })}
+      {...(props.subtitles === undefined ? {} : { subtitles: props.subtitles })}
       startAtSec={props.startAtSec}
       durationSec={props.durationSec}
       {...(props.nextEpisode === undefined

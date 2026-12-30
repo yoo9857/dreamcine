@@ -148,6 +148,71 @@ describe('HlsPlayer', () => {
     })
   })
 
+  const playing = async (): Promise<{
+    readonly video: HTMLVideoElement
+    readonly shell: HTMLElement
+  }> => {
+    render(
+      <HlsPlayer
+        masterUrl="https://cdn.example.com/master.m3u8"
+        startAtSec={0}
+        durationSec={60}
+        onProgress={vi.fn()}
+        onWatchedSeconds={vi.fn()}
+        onEnded={vi.fn()}
+        onError={vi.fn()}
+      />,
+    )
+    const video =
+      await screen.findByLabelText<HTMLVideoElement>('에피소드 동영상')
+    const shell = video.parentElement
+    if (shell === null) throw new Error()
+    act(() => {
+      fireEvent(video, new Event('playing'))
+    })
+    return { video, shell }
+  }
+
+  it('재생 중의 첫 손길은 컨트롤만 부르고 아무것도 누르지 않는다', async () => {
+    const { video, shell } = await playing()
+    const paused = vi.spyOn(video, 'paused', 'get').mockReturnValue(false)
+    const pause = vi.spyOn(video, 'pause').mockReturnValue()
+    const visible = (): boolean =>
+      shell.className.includes('is-controls-visible')
+    const tap = (target: Element): void => {
+      fireEvent.pointerDown(target, { pointerType: 'touch' })
+      fireEvent.pointerLeave(shell, { pointerType: 'touch' })
+      fireEvent.click(target)
+    }
+    const center = screen.getAllByRole('button', { name: '일시정지' })[0]
+    if (center === undefined) throw new Error()
+    fireEvent.pointerLeave(shell, { pointerType: 'mouse' })
+    expect(visible()).toBe(false)
+    tap(center)
+    expect(visible()).toBe(true)
+    expect(pause).not.toHaveBeenCalled()
+    tap(center)
+    expect(pause).toHaveBeenCalledOnce()
+    tap(video)
+    expect(visible()).toBe(false)
+    paused.mockRestore()
+  })
+
+  it('브라우저 단축키와 재생기 밖의 버튼을 가로채지 않는다', async () => {
+    const { video } = await playing()
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    // fireEvent 는 누군가 기본 동작을 막았으면 false 를 준다.
+    expect(fireEvent.keyDown(document.body, { key: 'f', ctrlKey: true })).toBe(
+      true,
+    )
+    expect(fireEvent.keyDown(outside, { key: ' ' })).toBe(true)
+    const play = vi.spyOn(video, 'play').mockResolvedValue()
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false)
+    expect(play).toHaveBeenCalled()
+    outside.remove()
+  })
+
   it('uses native HLS on Safari without creating hls.js', async () => {
     MockHls.supported = false
     vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue('maybe')

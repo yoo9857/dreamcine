@@ -16,6 +16,8 @@ import {
 import { cdnUrl } from '@aidream/storage/cdn'
 
 import type { RouteSession } from '@/src/auth/types'
+import { getLogger } from '@/src/lib/logger'
+import { requestSubtitle } from '@/src/services/subtitle/request-subtitle'
 
 export function createEpisode(
   session: RouteSession,
@@ -73,6 +75,18 @@ async function runCreateEpisode(
     aiDisclosure: input.aiDisclosure,
     tags,
   })
+  if (input.subtitle !== undefined) {
+    // 회차는 이미 저장됐다. 자막 요청이 실패했다고 등록을 실패로 돌려주면 같은
+    // 회차를 또 만들게 된다. 자막은 스튜디오에서 다시 맡길 수 있다.
+    await requestSubtitle(session, episode.id, input.subtitle).catch(
+      (error: unknown) => {
+        getLogger().warn(
+          { err: error, episodeId: episode.id },
+          'subtitle request after episode creation failed',
+        )
+      },
+    )
+  }
   return toEpisodeResponse(episode)
 }
 

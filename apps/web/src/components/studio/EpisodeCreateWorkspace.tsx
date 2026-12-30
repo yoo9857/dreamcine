@@ -4,14 +4,26 @@ import type { EpisodeResponse, WorkType } from '@aidream/core'
 import { Button } from '@aidream/ui'
 import { ArrowRight, CheckCircle2, Plus, UploadCloud, X } from 'lucide-react'
 import Link from 'next/link'
-import React, { useCallback, useEffect, useState, type ReactNode } from 'react'
+import React, {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import { Uploader } from '@/src/components/upload/Uploader'
 import { readApiError } from '@/src/lib/error-messages'
 import type { StudioAssetOption } from '@/src/services/studio/get-studio-dashboard'
 
-import { CreateEpisodeForm } from './CreateEpisodeForm'
 import { OPEN_EPISODE_CREATOR } from './episode-create-events'
+
+// 등록 창을 열어야 보이는 양식이다. 회차 목록만 보는 사람은 내려받지 않는다.
+const CreateEpisodeForm = lazy(async () => {
+  const { CreateEpisodeForm: Form } = await import('./CreateEpisodeForm')
+  return { default: Form }
+})
 
 type CreatorStep = 'UPLOAD' | 'DETAILS' | 'COMPLETE'
 
@@ -216,20 +228,24 @@ export function EpisodeCreateWorkspace({
               {tab === 'UPLOAD' ? (
                 <Uploader context="episode" onReady={openUploadedAsset} />
               ) : tab === 'DETAILS' ? (
-                <CreateEpisodeForm
-                  availableAssets={assets}
-                  onCreated={(episode) => {
-                    setCreatedEpisode(episode)
-                    setPublished(false)
-                    setPublishError(undefined)
-                    setTab('COMPLETE')
-                  }}
-                  {...(preferredAssetId === undefined
-                    ? {}
-                    : { preferredAssetId })}
-                  seriesId={seriesId}
-                  workType={workType}
-                />
+                <Suspense
+                  fallback={<p role="status">등록 화면을 여는 중입니다.</p>}
+                >
+                  <CreateEpisodeForm
+                    availableAssets={assets}
+                    onCreated={(episode) => {
+                      setCreatedEpisode(episode)
+                      setPublished(false)
+                      setPublishError(undefined)
+                      setTab('COMPLETE')
+                    }}
+                    {...(preferredAssetId === undefined
+                      ? {}
+                      : { preferredAssetId })}
+                    seriesId={seriesId}
+                    workType={workType}
+                  />
+                </Suspense>
               ) : (
                 <section className="studio-registration-complete" role="status">
                   <CheckCircle2 aria-hidden="true" />

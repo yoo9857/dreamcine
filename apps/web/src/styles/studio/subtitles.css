@@ -1,0 +1,708 @@
+/*
+ * 스튜디오 자막 — 언어 고르기, 제작 상태, 문장 고치기 (T19)
+ */
+.studio-subtitle-languages {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.studio-subtitle-languages legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: var(--aidream-fg);
+  font-size: 14px;
+  font-weight: 700;
+}
+.studio-subtitle-languages > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio-subtitle-languages label {
+  position: relative;
+  cursor: pointer;
+}
+.studio-subtitle-languages input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.studio-subtitle-languages span {
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--aidream-border);
+  border-radius: 6px;
+  color: var(--aidream-fg-secondary);
+  background: var(--aidream-bg);
+  font-size: 12px;
+}
+.studio-subtitle-languages label:hover span {
+  border-color: var(--aidream-fg-muted);
+}
+.studio-subtitle-languages input:checked + span {
+  border-color: var(--aidream-accent);
+  color: var(--aidream-fg);
+  background: var(--aidream-accent-subtle);
+}
+.studio-subtitle-languages input:focus-visible + span {
+  outline: 2px solid var(--aidream-accent);
+  outline-offset: 2px;
+}
+.studio-subtitle-hint,
+.studio-episode-form-section .studio-subtitle-hint {
+  margin: 10px 0 0;
+  color: var(--aidream-fg-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.studio-subtitle-page {
+  display: grid;
+  gap: 16px;
+}
+.studio-subtitle-page .studio-page-header > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.studio-subtitle-page .studio-page-header h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.studio-subtitle-panel {
+  max-width: 720px;
+  display: grid;
+  gap: 16px;
+  padding: 30px;
+  border: 1px solid var(--aidream-border-subtle);
+  border-radius: 14px;
+  background: var(--aidream-bg-elevated);
+}
+.studio-subtitle-panel > svg {
+  width: 28px;
+  height: 28px;
+  color: var(--aidream-accent);
+}
+.studio-subtitle-panel h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.studio-subtitle-panel > p {
+  margin: -6px 0 0;
+  color: var(--aidream-fg-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.studio-subtitle-panel > button {
+  justify-self: start;
+}
+/* 막대의 바탕이 패널과 같은 색이면 0% 일 때 막대가 사라진다. */
+.studio-subtitle-panel [role='progressbar'] {
+  background: rgb(255 255 255 / 12%);
+}
+.studio-subtitle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/*
+ * 문장 고치기. 기본은 좁은 화면이다 — 영상이 위에 붙고 목록은 페이지와 함께
+ * 넘어간다. 넓거나 가로로 누운 화면에서만 영상과 목록이 나란히 선다.
+ *
+ * --subtitle-top    위에 붙은 스튜디오 막대
+ * --subtitle-bottom 아래에 붙은 메뉴
+ */
+.studio-subtitle-editor {
+  --subtitle-top: 70px;
+  --subtitle-bottom: 0px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.studio-subtitle-stage {
+  position: sticky;
+  top: var(--subtitle-top);
+  z-index: 3;
+  background: var(--aidream-bg);
+}
+.studio-subtitle-stage .ilog-player {
+  border-radius: 12px;
+}
+.studio-subtitle-keys {
+  display: none;
+}
+.studio-subtitle-list {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border: 1px solid var(--aidream-border-subtle);
+  border-radius: 12px;
+  background: var(--aidream-bg-elevated);
+}
+.studio-subtitle-list > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid var(--aidream-border-subtle);
+}
+.studio-subtitle-list > header strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.studio-subtitle-list > header > div {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.studio-subtitle-list button {
+  flex: none;
+  white-space: nowrap;
+}
+.studio-subtitle-list > header svg,
+.studio-subtitle-list > footer svg {
+  width: 16px;
+  height: 16px;
+}
+.studio-subtitle-list > header button {
+  color: var(--aidream-fg-secondary);
+}
+.studio-subtitle-list > header button:hover {
+  color: var(--aidream-fg);
+  background: rgb(255 255 255 / 8%);
+}
+
+/* 메뉴는 스튜디오 틀 밖에 그려져 어두운 색을 물려받지 못한다. */
+.studio-subtitle-menu {
+  --aidream-fg: #f5f7f8;
+  --aidream-bg-elevated: #0c1820;
+  --aidream-border: rgb(255 255 255 / 16%);
+  --aidream-danger: #ff7a7a;
+  --aidream-accent-subtle: #2a1419;
+  color-scheme: dark;
+}
+.studio-subtitle-replace {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding: 4px 8px 8px 0;
+}
+.studio-subtitle-replace label {
+  min-width: 110px;
+  flex: 1;
+}
+.studio-subtitle-replace label span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--aidream-fg-muted);
+  font-size: 12px;
+}
+.studio-subtitle-replace input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--aidream-border);
+  border-radius: 6px;
+  color: var(--aidream-fg);
+  background: var(--aidream-bg);
+  font: inherit;
+  font-size: 14px;
+}
+.studio-subtitle-replace input:focus {
+  border-color: var(--aidream-accent);
+  outline: none;
+}
+.studio-subtitle-list .studio-subtitle-replace button {
+  height: 36px;
+}
+
+.studio-subtitle-skeleton {
+  flex: 1;
+  min-height: 320px;
+  display: grid;
+  align-content: start;
+  gap: 30px;
+  padding: 24px 16px 24px 90px;
+}
+.studio-subtitle-skeleton span {
+  height: 16px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 7%);
+}
+.studio-subtitle-skeleton span:nth-child(odd) {
+  width: 62%;
+}
+.studio-subtitle-skeleton span:nth-child(3n) {
+  width: 44%;
+}
+
+.studio-subtitle-rows > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /*
+   * 보이는 묶음만 배치한다. 줄마다 걸면 1,500줄에서 넘기는 한 장면이 6ms 에서
+   * 60ms 로 늘었다. 높이는 40줄의 어림이며, 한 번 그린 묶음은 제 높이를 기억한다.
+   */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 2960px;
+}
+.studio-subtitle-rows > ol:last-child {
+  contain-intrinsic-size: auto 1480px;
+}
+.studio-subtitle-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: start;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--aidream-border-subtle);
+  scroll-margin-block: calc(var(--subtitle-top) + 56.25vw)
+    calc(var(--subtitle-bottom) + 90px);
+}
+.studio-subtitle-rows > ol:last-child > li:last-child {
+  border-bottom: 0;
+}
+.studio-subtitle-row[data-playing='true'],
+.studio-subtitle-row[data-open='true'] {
+  background: rgb(255 255 255 / 5%);
+}
+.studio-subtitle-row[data-problem='true'] {
+  background: var(--aidream-danger-subtle);
+}
+.studio-subtitle-seek {
+  min-height: 44px;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 0 0 14px;
+  border: 0;
+  color: var(--aidream-fg-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.studio-subtitle-seek svg {
+  width: 11px;
+  height: 20px;
+  flex: none;
+  fill: currentcolor;
+}
+.studio-subtitle-seek:hover,
+.studio-subtitle-row[data-playing='true'] .studio-subtitle-seek,
+.studio-subtitle-row[data-open='true'] .studio-subtitle-seek {
+  color: var(--aidream-fg);
+}
+.studio-subtitle-list .studio-subtitle-text {
+  width: 100%;
+  min-height: 44px;
+  display: block;
+  padding: 12px 8px;
+  border: 0;
+  color: var(--aidream-fg);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+.studio-subtitle-row small,
+.studio-subtitle-text em {
+  display: block;
+  margin-top: 2px;
+  color: var(--aidream-fg-muted);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.5;
+}
+/* 한국어 글꼴에 없는 글자가 엉뚱한 손글씨체로 바뀌지 않게 한다. */
+.studio-subtitle-row small:lang(ja) {
+  font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+}
+.studio-subtitle-row small:lang(zh) {
+  font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif;
+}
+.studio-subtitle-text em,
+.studio-subtitle-check {
+  color: var(--aidream-warning);
+  font-size: 12px;
+}
+.studio-subtitle-text:hover {
+  background: rgb(255 255 255 / 4%);
+}
+.studio-subtitle-row > [role='alert'] {
+  grid-column: 2;
+  margin: 0;
+  padding: 0 8px 12px;
+  color: var(--aidream-danger);
+  font-size: 13px;
+}
+
+.studio-subtitle-open {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 8px 0 12px;
+}
+.studio-subtitle-open textarea {
+  width: 100%;
+  display: block;
+  padding: 7px 10px;
+  border: 1px solid var(--aidream-border);
+  border-radius: 8px;
+  color: var(--aidream-fg);
+  background: var(--aidream-bg);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+}
+.studio-subtitle-open textarea:focus {
+  border-color: var(--aidream-fg-muted);
+  outline: none;
+}
+.studio-subtitle-open small {
+  margin: 0;
+  padding: 0 2px;
+}
+.studio-subtitle-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 2px;
+}
+.studio-subtitle-check button {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 12px;
+  border: 1px solid var(--aidream-border);
+  border-radius: 6px;
+  color: var(--aidream-fg);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.studio-subtitle-check svg {
+  width: 14px;
+  height: 14px;
+}
+.studio-subtitle-timing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.studio-subtitle-nudge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--aidream-border);
+  border-radius: 6px;
+  color: var(--aidream-fg-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.studio-subtitle-nudge button,
+.studio-subtitle-remove {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--aidream-fg-muted);
+  background: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.studio-subtitle-remove {
+  margin-left: auto;
+}
+.studio-subtitle-nudge button:hover,
+.studio-subtitle-check button:hover,
+.studio-subtitle-remove:hover {
+  color: var(--aidream-fg);
+  background: rgb(255 255 255 / 8%);
+}
+.studio-subtitle-nudge svg,
+.studio-subtitle-remove svg {
+  width: 15px;
+  height: 15px;
+}
+.studio-subtitle-list button:focus-visible {
+  outline: 2px solid var(--aidream-accent);
+  outline-offset: -2px;
+}
+
+.studio-subtitle-list > footer {
+  position: sticky;
+  bottom: var(--subtitle-bottom);
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--aidream-border);
+  background: var(--aidream-bg-elevated);
+}
+.studio-subtitle-list > footer p {
+  margin: 0;
+  color: var(--aidream-fg-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.studio-subtitle-list > footer p[data-tone='dirty'] {
+  color: var(--aidream-fg-secondary);
+}
+.studio-subtitle-list > footer p[data-tone='ok'] {
+  color: var(--aidream-success);
+}
+.studio-subtitle-list > footer p[data-tone='error'] {
+  color: var(--aidream-danger);
+}
+.studio-subtitle-list > footer > div {
+  display: flex;
+  gap: 8px;
+}
+.studio-subtitle-list > footer > div > button:not(:first-child) {
+  flex: 1;
+}
+.studio-subtitle-list > footer > div > button:first-child {
+  margin-right: auto;
+}
+
+/* 화면 아래가 저장 막대의 자리인 동안에는 상담 단추가 저장을 가린다. */
+body:has(.studio-subtitle-editor) .help-chat:not([data-open='true']) {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .studio-subtitle-editor {
+    --subtitle-top: 58px;
+    --subtitle-bottom: calc(68px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .studio-subtitle-page {
+    gap: 12px;
+  }
+  .studio-subtitle-panel {
+    padding: 22px 18px;
+  }
+  /* 화면 끝까지 넓혀 글자 자리를 늘린다. */
+  .studio-subtitle-stage,
+  .studio-subtitle-list {
+    margin-inline: -16px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+  .studio-subtitle-stage .ilog-player {
+    border-radius: 0;
+  }
+  .studio-subtitle-row {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .studio-subtitle-open {
+    padding-right: 8px;
+  }
+  .studio-subtitle-open .studio-subtitle-timing {
+    margin-left: -60px;
+  }
+  .studio-subtitle-list > footer p[data-tone='hint'] {
+    display: none;
+  }
+  /* 넘어가는 문장이 아래 메뉴에 비치지 않게 한다. */
+  .studio-shell:has(.studio-subtitle-editor) .studio-sidebar {
+    background: var(--aidream-bg);
+  }
+}
+
+/* 손가락은 마우스보다 굵다. */
+@media (pointer: coarse) {
+  .studio-subtitle-menu > [role='menuitem'] {
+    min-height: 44px;
+  }
+  .studio-subtitle-list > header button {
+    min-width: 44px;
+    height: 44px;
+  }
+  .studio-subtitle-list > footer button,
+  .studio-subtitle-list .studio-subtitle-replace button,
+  .studio-subtitle-check button {
+    height: 44px;
+  }
+  .studio-subtitle-list > footer > div > button:first-child {
+    width: 44px;
+  }
+  .studio-subtitle-nudge button,
+  .studio-subtitle-remove {
+    width: 44px;
+    height: 44px;
+  }
+  .studio-subtitle-text {
+    font-size: 16px;
+  }
+  /* 16px 보다 작으면 아이폰이 칸을 누를 때마다 화면을 확대한다. */
+  .studio-subtitle-replace input {
+    height: 44px;
+    font-size: 16px;
+  }
+  .studio-subtitle-languages span {
+    min-height: 46px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 380px) and (pointer: coarse) {
+  .studio-subtitle-nudge button {
+    width: 38px;
+  }
+}
+
+@media (min-width: 900px),
+  (min-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  .studio-subtitle-editor {
+    --subtitle-space: 276px;
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 40%, 500px);
+    align-items: start;
+    gap: 20px;
+  }
+  .studio-subtitle-stage {
+    top: calc(var(--subtitle-top) + 16px);
+  }
+  .studio-subtitle-list {
+    height: max(420px, calc(100dvh - var(--subtitle-space)));
+  }
+  .studio-subtitle-rows {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--aidream-border) transparent;
+  }
+  .studio-subtitle-list > footer {
+    position: static;
+  }
+}
+@media (min-width: 900px) and (min-height: 561px) {
+  body:has(.studio-subtitle-editor) .help-chat:not([data-open='true']) {
+    right: 8px;
+    bottom: 6px;
+    display: flex;
+  }
+  body:has(.studio-subtitle-editor)
+    .help-chat:not([data-open='true'])
+    .help-chat-launcher {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .studio-subtitle-keys {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 2px 0;
+    color: var(--aidream-fg-muted);
+    font-size: 12px;
+  }
+  .studio-subtitle-keys kbd {
+    padding: 1px 6px;
+    border: 1px solid var(--aidream-border);
+    border-radius: 4px;
+    color: var(--aidream-fg-secondary);
+    font: inherit;
+    font-size: 11px;
+  }
+  .studio-subtitle-keys kbd:not(:first-child) {
+    margin-left: 10px;
+  }
+}
+
+/* 가로로 누운 휴대폰은 높이가 전부다. 위 막대를 함께 넘겨 자리를 비운다. */
+@media (min-width: 640px) and (max-height: 560px) and (orientation: landscape) {
+  .studio-workspace:has(.studio-subtitle-editor) .studio-topbar {
+    position: static;
+  }
+  .studio-page:has(.studio-subtitle-editor) {
+    padding-inline: 16px;
+  }
+  .studio-subtitle-stage,
+  .studio-subtitle-list {
+    margin-inline: 0;
+  }
+  .studio-subtitle-stage .ilog-player,
+  .studio-subtitle-list {
+    border-radius: 10px;
+  }
+  .studio-subtitle-list {
+    border-inline: 1px solid var(--aidream-border-subtle);
+  }
+  .studio-subtitle-editor {
+    --subtitle-top: 0px;
+    --subtitle-bottom: 0px;
+    grid-template-columns: minmax(0, 1fr) minmax(330px, 50%);
+    gap: 14px;
+  }
+  /* 펼친 한 줄이 목록 높이 안에 모두 들어와야 한다. */
+  .studio-subtitle-list > header > div > button:first-child svg {
+    display: none;
+  }
+  .studio-subtitle-open .studio-subtitle-timing {
+    margin-left: -66px;
+  }
+  .studio-subtitle-nudge button {
+    width: 38px;
+  }
+  .studio-subtitle-stage {
+    top: 10px;
+  }
+  .studio-subtitle-list {
+    position: sticky;
+    top: 10px;
+    height: calc(100dvh - 20px);
+  }
+  .studio-subtitle-list > footer {
+    padding: 8px 10px;
+  }
+  .studio-subtitle-list > footer p[data-tone='hint'] {
+    display: none;
+  }
+}
+/* 더 작은 휴대폰을 눕히면 아래 메뉴가 높이의 5분의 1이다. 고치는 동안 비운다. */
+@media (min-width: 640px) and (max-width: 720px) and (max-height: 560px) and (orientation: landscape) {
+  .studio-shell:has(.studio-subtitle-editor) .studio-sidebar {
+    display: none;
+  }
+  .studio-workspace:has(.studio-subtitle-editor) {
+    padding-bottom: 0;
+  }
+}

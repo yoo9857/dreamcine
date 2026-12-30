@@ -24,6 +24,7 @@ hls/{assetId}/1080p/seg_00001.ts
 hls/{assetId}/720p/index.m3u8
 hls/{assetId}/720p/seg_00001.ts
 ...
+hls/{assetId}/subs/{language}-{revision}.vtt   자막 (T19). 고칠 때마다 새 revision
 
 thumbs/{assetId}/thumb.jpg          에피소드 카드용 (16:9, 1280x720)
 thumbs/{assetId}/thumb.webp

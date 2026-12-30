@@ -23,6 +23,7 @@ import '@/src/styles/studio/series.css'
 import '@/src/styles/studio/media.css'
 import '@/src/styles/studio/create-flow.css'
 import '@/src/styles/studio/create-wizard.css'
+import '@/src/styles/studio/subtitles.css'
 
 export default async function StudioPreviewPage({
   searchParams,

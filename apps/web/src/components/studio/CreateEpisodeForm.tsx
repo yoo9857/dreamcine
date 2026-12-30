@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  SUBTITLE_SOURCE_LANGUAGES,
   EpisodeResponseSchema,
   type EpisodeResponse,
   type WorkType,
@@ -19,6 +20,10 @@ import React, {
   type SyntheticEvent,
 } from 'react'
 
+import {
+  SubtitleLanguageField,
+  type SubtitleChoice,
+} from '@/src/components/subtitle/SubtitleLanguageField'
 import type { StudioAssetOption } from '@/src/services/studio/get-studio-dashboard'
 
 import { AiDisclosureField } from './AiDisclosureField'
@@ -94,6 +99,13 @@ export function CreateEpisodeForm({
 }): ReactNode {
   const router = useRouter()
   const [aiDisclosure, setAiDisclosure] = useState('')
+  const [subtitleChoice, setSubtitleChoice] = useState<SubtitleChoice>(null)
+  // 임시 저장은 화면이 다시 그려지기 전에 일어난다. 고른 값을 바로 읽을 자리가 필요하다.
+  const subtitleDraft = useRef<SubtitleChoice>(null)
+  const chooseSubtitle = (value: SubtitleChoice): void => {
+    subtitleDraft.current = value
+    setSubtitleChoice(value)
+  }
   const [selectedAssetId, setSelectedAssetId] = useState(preferredAssetId ?? '')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -132,6 +144,7 @@ export function CreateEpisodeForm({
               ageRating: read('ageRating', 'ALL'),
               assetId: assetId ?? read('assetId'),
               aiDisclosure: disclosure ?? read('aiDisclosure'),
+              subtitle: subtitleDraft.current,
             }),
           )
         } catch {
@@ -185,6 +198,13 @@ export function CreateEpisodeForm({
         availableAssets.some((asset) => asset.id === saved.assetId)
           ? saved.assetId
           : ''
+      const savedSubtitle: unknown = Reflect.get(saved, 'subtitle')
+      const subtitle =
+        SUBTITLE_SOURCE_LANGUAGES.find(
+          (language) => language === savedSubtitle,
+        ) ?? null
+      subtitleDraft.current = subtitle
+      setSubtitleChoice(subtitle)
       setAiDisclosure(disclosure)
       setSelectedAssetId(assetId)
       reportDraft(assetId, disclosure)
@@ -260,6 +280,9 @@ export function CreateEpisodeForm({
           assetId: data.get('assetId'),
           ageRating: data.get('ageRating'),
           aiDisclosure,
+          ...(subtitleChoice === null
+            ? {}
+            : { subtitle: { sourceLanguage: subtitleChoice } }),
           tags: (typeof tagsValue === 'string' ? tagsValue : '')
             .split(',')
             .map((tag) => tag.trim())
@@ -279,6 +302,7 @@ export function CreateEpisodeForm({
       form.reset()
       setSelectedAssetId('')
       setAiDisclosure('')
+      chooseSubtitle(null)
       router.refresh()
       onCreated?.(episode)
       onDraftChange?.({
@@ -363,6 +387,22 @@ export function CreateEpisodeForm({
               reportDraft(undefined, value)
             }}
           />
+        </section>
+        <section className="studio-episode-form-section">
+          <SubtitleLanguageField
+            value={subtitleChoice}
+            onChange={(value) => {
+              chooseSubtitle(value)
+              reportDraft()
+            }}
+            allowNone
+            disabled={busy}
+          />
+          <p className="studio-subtitle-hint" role="status">
+            {subtitleChoice === null
+              ? '일본어·영어 등 외국어 영상이면 언어를 고르세요. ilog가 한국어 자막을 만들어 넣습니다.'
+              : '등록하면 바로 한국어 자막 제작을 시작합니다. 완성되면 알림으로 알려드리고, 문장은 직접 고칠 수 있습니다.'}
+          </p>
         </section>
         <details className="studio-episode-extra">
           <summary>

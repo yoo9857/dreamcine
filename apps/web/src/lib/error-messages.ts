@@ -104,6 +104,10 @@ export const MESSAGES: Record<ErrorCode, MessageEntry> = {
   E_DM_CONVERSATION_NOT_FOUND: '대화를 찾을 수 없습니다.',
   E_DM_TOO_LONG: '메시지는 2000자까지 보낼 수 있습니다.',
 
+  // 자막
+  E_SUBTITLE_NOT_FOUND: '자막을 찾을 수 없습니다.',
+  E_SUBTITLE_IN_PROGRESS: '이미 자막을 만들고 있습니다. 완성되면 알려드릴게요.',
+
   // 신고 · 심사
   E_REPORT_DUPLICATE: '이미 신고한 대상입니다.',
   E_REPORT_NOT_FOUND: '신고를 찾을 수 없습니다.',

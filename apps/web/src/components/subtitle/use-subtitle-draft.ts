@@ -1,0 +1,148 @@
+'use client'
+
+import type { SubtitleCue } from '@aidream/core'
+import { useEffect, useReducer, useRef, type Dispatch } from 'react'
+
+import { dropKept, writeKept } from './subtitle-keep'
+import type { DraftCue } from './subtitle-draft'
+
+type Cues = readonly DraftCue[]
+
+interface DraftStep {
+  readonly cues: Cues
+  /** 같은 문장에 이어서 친 글자는 한 번에 되돌린다. */
+  readonly key: string | null
+}
+
+export interface DraftState {
+  readonly cues: Cues | null
+  /** 시청자가 보고 있는 문장들. `cues` 와 같은 배열이면 저장할 것이 없다. */
+  readonly saved: Cues | null
+  readonly past: readonly DraftStep[]
+}
+
+export type DraftAction =
+  | {
+      readonly type: 'open'
+      readonly saved: Cues
+      /** 저장하지 않고 나갔던 문장들. */
+      readonly kept: Cues | null
+    }
+  | {
+      readonly type: 'edit'
+      readonly id: string
+      readonly patch: Partial<Omit<DraftCue, 'id' | 'original'>>
+    }
+  | { readonly type: 'remove'; readonly id: string }
+  | { readonly type: 'replace'; readonly cues: Cues }
+  | { readonly type: 'undo' }
+  | { readonly type: 'saved'; readonly from: Cues; readonly sent: Cues }
+
+const HISTORY_MAX = 100
+const KEEP_DELAY_MS = 400
+
+export const EMPTY_DRAFT: DraftState = { cues: null, saved: null, past: [] }
+
+function step(state: DraftState, cues: Cues, key: string | null): DraftState {
+  if (state.cues === null) return state
+  const last = state.past[state.past.length - 1]
+  if (key !== null && last?.key === key) return { ...state, cues }
+  return {
+    ...state,
+    cues,
+    past: [...state.past, { cues: state.cues, key }].slice(-HISTORY_MAX),
+  }
+}
+
+export function draftReducer(
+  state: DraftState,
+  action: DraftAction,
+): DraftState {
+  switch (action.type) {
+    case 'open':
+      return {
+        cues: action.kept ?? action.saved,
+        saved: action.saved,
+        past: action.kept === null ? [] : [{ cues: action.saved, key: null }],
+      }
+    case 'edit':
+      return step(
+        state,
+        (state.cues ?? []).map((cue) =>
+          cue.id === action.id ? { ...cue, ...action.patch } : cue,
+        ),
+        `${action.id}:${Object.keys(action.patch).join()}`,
+      )
+    case 'remove':
+      return step(
+        state,
+        (state.cues ?? []).filter((cue) => cue.id !== action.id),
+        null,
+      )
+    case 'replace':
+      return step(state, action.cues, null)
+    case 'undo': {
+      const last = state.past[state.past.length - 1]
+      if (last === undefined) return state
+      return { ...state, cues: last.cues, past: state.past.slice(0, -1) }
+    }
+    case 'saved':
+      // 저장하는 사이에 더 고쳤으면 그 문장은 아직 저장되지 않은 것이다.
+      return state.cues === action.from
+        ? { ...state, cues: action.sent, saved: action.sent }
+        : { ...state, saved: action.from }
+  }
+}
+
+export function toCues(cues: Cues): readonly SubtitleCue[] {
+  return cues.map(({ startMs, endMs, text, check }) => ({
+    startMs,
+    endMs,
+    text,
+    ...(check === undefined ? {} : { check }),
+  }))
+}
+
+/**
+ * 고치는 중인 문장과 되돌리기. 저장하지 않은 문장은 이 기기에 남겨 둔다 —
+ * 휴대폰은 다른 앱에 다녀오기만 해도 페이지를 버린다.
+ */
+export function useSubtitleDraft(
+  keepKey: string,
+  version: number,
+): readonly [DraftState, Dispatch<DraftAction>] {
+  const [state, dispatch] = useReducer(draftReducer, EMPTY_DRAFT)
+  const { cues, saved } = state
+  const unwritten = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    if (cues === null) return
+    if (cues === saved) {
+      unwritten.current = null
+      dropKept(keepKey)
+      return
+    }
+    const write = (): void => {
+      unwritten.current = null
+      writeKept(keepKey, { version, cues: toCues(cues) })
+    }
+    unwritten.current = write
+    const timer = setTimeout(write, KEEP_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [cues, keepKey, saved, version])
+
+  useEffect(() => {
+    const flush = (): void => {
+      unwritten.current?.()
+    }
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [])
+
+  return [state, dispatch]
+}

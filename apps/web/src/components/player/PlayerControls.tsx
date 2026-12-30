@@ -14,10 +14,18 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
-import React, { useState, type CSSProperties, type ReactNode } from 'react'
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import type { PlayerState } from '@/src/hooks/use-player'
+import type { SubtitleController } from '@/src/hooks/use-subtitles'
 import { QualityMenu } from './QualityMenu'
 import { SeekPreview } from './SeekPreview'
+import { SubtitleSettings, SubtitleToggle } from './SubtitleMenu'
 
 export interface PlayerControlsProps {
   readonly state: PlayerState
@@ -31,6 +39,7 @@ export interface PlayerControlsProps {
   readonly onToggleFullscreen: () => void
   readonly onTogglePictureInPicture?: () => void
   readonly onLevelChange: (level: number) => void
+  readonly subtitles?: SubtitleController
   readonly spriteUrl?: string
   readonly seekFrames?: readonly {
     readonly startSec: number
@@ -69,6 +78,19 @@ export function PlayerControls(props: PlayerControlsProps): ReactNode {
     readonly percent: number
     readonly positionSec: number
   } | null>(null)
+  const settings = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    // 설정은 바깥을 누르면 닫힌다. 작은 화면에서는 자막을 가리기 때문이다.
+    const close = (event: PointerEvent): void => {
+      const menu = settings.current
+      if (menu !== null && !menu.contains(event.target as Node))
+        menu.open = false
+    }
+    document.addEventListener('pointerdown', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+    }
+  }, [])
   const playing = props.state.status === 'playing'
   const safeDuration = Math.max(props.durationSec, 1)
   const progress = Math.min(100, (props.state.positionSec / safeDuration) * 100)
@@ -214,7 +236,10 @@ export function PlayerControls(props: PlayerControlsProps): ReactNode {
         </div>
 
         <div className="ilog-player-control-group ilog-player-control-end">
-          <details className="ilog-player-settings">
+          {props.subtitles === undefined ? null : (
+            <SubtitleToggle subtitles={props.subtitles} />
+          )}
+          <details ref={settings} className="ilog-player-settings">
             <summary className="ilog-player-icon-button" aria-label="재생 설정">
               <Settings2 />
             </summary>
@@ -242,6 +267,9 @@ export function PlayerControls(props: PlayerControlsProps): ReactNode {
                 currentLevel={props.state.currentLevel}
                 onChange={props.onLevelChange}
               />
+              {props.subtitles === undefined ? null : (
+                <SubtitleSettings subtitles={props.subtitles} />
+              )}
             </div>
           </details>
           {props.onTogglePictureInPicture === undefined ? null : (

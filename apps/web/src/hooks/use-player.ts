@@ -59,7 +59,20 @@ function bufferedEnd(video: HTMLVideoElement): number {
     : video.buffered.end(video.buffered.length - 1)
 }
 
-function isEditable(target: EventTarget | null): boolean {
+/** 세워 든 휴대폰에서 가로 영상을 전체 화면으로 열면 화면도 눕힌다. */
+async function lockLandscape(): Promise<void> {
+  const orientation = screen.orientation as ScreenOrientation & {
+    lock?: (to: 'landscape') => Promise<void>
+  }
+  try {
+    await orientation.lock?.('landscape')
+  } catch {
+    // 컴퓨터와 아이폰은 눕힐 수 없다. 전체 화면은 그대로 쓴다.
+    return
+  }
+}
+
+export function isEditable(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLInputElement ||
     target instanceof HTMLTextAreaElement ||
@@ -141,6 +154,7 @@ export function usePlayer(video: HTMLVideoElement | null): PlayerController {
       typeof container.requestFullscreen === 'function'
     ) {
       await container.requestFullscreen()
+      if (video.videoWidth > video.videoHeight) await lockLandscape()
       return
     }
     if (typeof video.requestFullscreen === 'function') {
@@ -330,7 +344,18 @@ export function usePlayer(video: HTMLVideoElement | null): PlayerController {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (video === null || isEditable(event.target)) return
+      // Ctrl+F 는 찾기, Ctrl+0 은 확대 초기화다. 브라우저의 것을 빼앗지 않는다.
+      if (event.ctrlKey || event.metaKey || event.altKey) return
       const key = event.key.toLowerCase()
+      // 재생기 밖의 버튼에서 스페이스는 그 버튼을 누르는 키다.
+      if (
+        key === ' ' &&
+        event.target instanceof Element &&
+        event.target.closest('button, a, summary, [role="menuitem"]') !==
+          null &&
+        video.parentElement?.contains(event.target) !== true
+      )
+        return
       let handled = true
       if (key === ' ' || key === 'k') void togglePlayback()
       else if (key === 'arrowleft' || key === 'j') seekBy(-10)

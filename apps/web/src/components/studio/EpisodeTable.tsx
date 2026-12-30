@@ -9,6 +9,7 @@ import { Button, EmptyState } from '@aidream/ui'
 import {
   BarChart3,
   CalendarClock,
+  Captions,
   ChevronDown,
   Clapperboard,
   Edit3,
@@ -426,6 +427,18 @@ export function EpisodeTable({
                                 href={`/studio/series/${episode.seriesId}/episodes/${episode.id}`}
                               >
                                 <BarChart3 aria-hidden="true" /> 데이터
+                              </Link>
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              asChild
+                              className="studio-episode-action"
+                            >
+                              <Link
+                                href={`/studio/series/${episode.seriesId}/episodes/${episode.id}/subtitles`}
+                              >
+                                <Captions aria-hidden="true" /> 자막
                               </Link>
                             </Button>
                             <Button

@@ -288,6 +288,7 @@ export default async function WatchPage(
               {...(playback.spriteVttUrl === undefined
                 ? {}
                 : { spriteVttUrl: playback.spriteVttUrl })}
+              subtitles={playback.subtitles}
               startAtSec={playback.startAtSec}
               durationSec={playback.durationSec}
               {...(nextEpisode === undefined

@@ -28,6 +28,17 @@
 .watch-player-shell > div {
   border-radius: 0;
 }
+/* 가로로 누운 휴대폰에서는 영상 전체와 아래쪽 자막이 한 화면에 들어와야 한다. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .watch-player-shell .ilog-player {
+    height: calc(100dvh - 24px);
+    aspect-ratio: auto;
+  }
+  /* 상담 단추가 전체 화면 버튼 위에 앉는다. */
+  body:has(.watch-player-shell) .help-chat:not([data-open='true']) {
+    display: none;
+  }
+}
 .watch-now-playing {
   min-width: 0;
   padding: 4px 0 18px;
