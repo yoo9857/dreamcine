@@ -10,6 +10,7 @@ import {
   type SyntheticEvent,
 } from 'react'
 
+import { SUPPORT_MAILTO } from '@/src/content/contact'
 import { PrismaHero, WordsPullUp } from '@/components/ui/prisma-hero'
 
 import './creator-fonts.css'
@@ -1314,7 +1315,7 @@ export function CreatorApplicationExperience() {
         </section>
       </div>
       <footer className={styles.footer}>
-        <a href="mailto:support@ilog.info">문의 메일</a>
+        <a href={SUPPORT_MAILTO}>문의 메일</a>
       </footer>
     </main>
   )

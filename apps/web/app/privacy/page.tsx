@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { CONTACT_EMAIL, PRIVACY_MAILTO } from '@/src/content/contact'
 import { PRIVACY_VERSION } from '@/src/lib/policies'
 import { publicPageMetadata } from '@/src/lib/seo/site'
 
@@ -109,8 +110,8 @@ export default function PrivacyPage(): ReactNode {
             <p>
               계정 관리 화면에서 동의 현황을 확인하고 마케팅 동의를 즉시 철회할
               수 있습니다. 개인정보 열람·정정·삭제·처리정지 또는 계정 탈퇴
-              요청은 <a href="mailto:privacy@ilog.info">privacy@ilog.info</a>로
-              접수할 수 있습니다.
+              요청은 <a href={PRIVACY_MAILTO}>{CONTACT_EMAIL}</a>으로 접수할 수
+              있습니다.
             </p>
             <p>
               로그인 없이 낸 크리에이터 지원 정보와 설문 답변도 같은 주소로
@@ -124,7 +125,7 @@ export default function PrivacyPage(): ReactNode {
           <div className="policy-body">
             <p>
               전송구간 암호화, 비밀번호 단방향 해시, 최소 권한, 감사 로그를
-              적용합니다. 개인정보 보호 문의는 privacy@ilog.info로 보내 주세요.
+              적용합니다. 개인정보 보호 문의는 {CONTACT_EMAIL}으로 보내 주세요.
             </p>
           </div>
         </section>

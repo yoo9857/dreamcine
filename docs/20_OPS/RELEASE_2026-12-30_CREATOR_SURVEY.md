@@ -58,6 +58,6 @@ NULL을 허용하는 컬럼 하나를 더할 뿐 기존 행과 기존 컬럼은 
 - 개인정보 처리방침의 크리에이터 지원 정보 항목은 [2026-12-31 배포](RELEASE_2026-12-31_APPLICATION_RETENTION.md)에서 넣었다.
 - 답 없이 재제출하면 이전 답을 남기는 동작이 맞는지 확인한다.
 - 로그인한 관리자 화면에서 설문 집계를 운영에서 확인한다.
-- `support@ilog.info`와 `privacy@ilog.info`로 시험 메일을 보내 실제로 받는지 확인한다. MX가 있다는 것만 확인했다.
+- 문의 주소는 2026-12-31에 `ilogworld@gmail.com`으로 바꿨다(`apps/web/src/content/contact.ts`). `support@ilog.info`와 `privacy@ilog.info`는 메일 서버가 수신을 거부했다.
 - 화면에 "AI 학습에 쓰지 않는다", "ilog 밖에서 홍보할 때는 먼저 허락받는다"고 적었다. 운영에서 지킬 수 있는지 확인한다.
 - `C:\cinedream` 작업 폴더에 같은 약관·메일 주소 변경이 커밋되지 않은 채 남아 있다. main에는 이미 들어갔으므로 pull 하기 전에 정리한다.

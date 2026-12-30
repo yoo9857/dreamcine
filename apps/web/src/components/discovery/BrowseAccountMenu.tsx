@@ -28,6 +28,7 @@ import React, {
   type ReactNode,
 } from 'react'
 
+import { SUPPORT_MAILTO } from '@/src/content/contact'
 import {
   TIER_LADDER_ROWS,
   TIER_PAGE_HREF,
@@ -354,7 +355,7 @@ export function BrowseAccountMenu({ user }: BrowseAccountMenuProps): ReactNode {
               SUPPORT &amp; MANAGEMENT
             </p>
             <a
-              href="mailto:support@ilog.info?subject=ilog%20고객센터%20문의"
+              href={SUPPORT_MAILTO}
               role="menuitem"
               onClick={() => {
                 setOpen(false)

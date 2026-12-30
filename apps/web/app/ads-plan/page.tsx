@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { CONTACT_MAILTO } from '@/src/content/contact'
 import { LeftBrandLogo } from '@/src/components/brand/LeftBrandLogo'
 import { CinematicHeroMotion } from '@/src/components/motion/CinematicHeroMotion'
 import { getPlanVariant, PLAN_VARIANTS } from '@/src/config/plan-markets'
@@ -407,8 +408,8 @@ export default async function AdsPlanPage({
           <Link href={locale === 'en' ? '/login?lang=en' : '/login'}>
             {copy.footer[1]}
           </Link>
-          <a href="mailto:support@ilog.info">{copy.footer[2]}</a>
-          <a href="mailto:privacy@ilog.info">{copy.footer[3]}</a>
+          <a href={CONTACT_MAILTO}>{copy.footer[2]}</a>
+          <a href={CONTACT_MAILTO}>{copy.footer[3]}</a>
         </div>
         <p>{copy.copyright}</p>
       </footer>

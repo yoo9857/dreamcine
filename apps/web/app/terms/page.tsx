@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { CONTACT_EMAIL, SUPPORT_MAILTO } from '@/src/content/contact'
 import { TERMS_VERSION } from '@/src/lib/policies'
 import { publicPageMetadata } from '@/src/lib/seo/site'
 
@@ -74,8 +75,7 @@ export default function TermsPage(): ReactNode {
             <p>
               중요한 약관 변경은 시행 전에 알립니다. 회원은 언제든 계정 관리에서
               동의 현황을 확인하고 탈퇴를 요청할 수 있습니다. 문의는{' '}
-              <a href="mailto:support@ilog.info">support@ilog.info</a>로 보내
-              주세요.
+              <a href={SUPPORT_MAILTO}>{CONTACT_EMAIL}</a>으로 보내 주세요.
             </p>
           </div>
         </section>

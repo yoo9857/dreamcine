@@ -10,6 +10,7 @@ import React, {
   type SyntheticEvent,
 } from 'react'
 
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/src/content/contact'
 import { HELP_ENTRIES, HELP_SUGGESTIONS } from '@/src/content/help-qa'
 
 import '@/src/styles/help-chat.css'
@@ -32,8 +33,7 @@ interface ChatResponse {
 }
 
 const STORAGE_KEY = 'ilog-help-chat'
-const FAILURE =
-  '지금 답변을 받지 못했습니다. 다시 보내거나 support@ilog.info 로 문의해 주세요.'
+const FAILURE = `지금 답변을 받지 못했습니다. 다시 보내거나 ${CONTACT_EMAIL}으로 문의해 주세요.`
 const GREETING =
   '안녕하세요. ilog 고객 상담입니다. 준비된 서비스 안내로 작품, 계정, 크리에이터 지원을 도와드려요. 개인 계정·접수 내역은 조회하지 않습니다.'
 
@@ -143,10 +143,7 @@ function HelpLink({
   ) {
     return <Link href={href}>{label}</Link>
   }
-  if (
-    href === 'mailto:support@ilog.info' ||
-    href === 'mailto:privacy@ilog.info'
-  ) {
+  if (href === CONTACT_MAILTO) {
     return <a href={href}>{label}</a>
   }
   return null
@@ -322,7 +319,7 @@ export function HelpChat({
             (response.status === 429
               ? '질문이 잠시 몰렸어요. 잠시 후 다시 시도해 주세요.'
               : FAILURE),
-          href: answer === null ? 'mailto:support@ilog.info' : answer.href,
+          href: answer === null ? CONTACT_MAILTO : answer.href,
           linkLabel: answer === null ? '고객센터 메일' : answer.linkLabel,
           links: answer?.links ?? [],
           at: clock(new Date()),
@@ -338,7 +335,7 @@ export function HelpChat({
           id: `assistant-${userId}`,
           role: 'assistant',
           text: FAILURE,
-          href: 'mailto:support@ilog.info',
+          href: CONTACT_MAILTO,
           linkLabel: '고객센터 메일',
           at: clock(new Date()),
         },
