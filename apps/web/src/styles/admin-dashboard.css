@@ -485,6 +485,66 @@
   width: 100%;
   accent-color: #ff4545;
 }
+.admin-survey-note {
+  margin: 0;
+  padding: 16px 24px 0;
+  color: #6f737b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.admin-survey-question {
+  border-top: 1px solid #eceef0;
+  margin-top: 16px;
+}
+.admin-survey-question h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 16px 24px 0;
+  font-size: 14px;
+}
+.admin-survey-question h2 small {
+  color: #8e929a;
+  font-size: 12px;
+  font-weight: 400;
+}
+.admin-survey-question .admin-referral-grid {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  padding: 12px 24px 4px;
+}
+.admin-survey-question:last-child .admin-referral-grid {
+  padding-bottom: 24px;
+}
+.admin-application-survey {
+  display: grid;
+  gap: 4px;
+  max-width: 900px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #eceef0;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.admin-application-survey > div {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 12px;
+}
+.admin-application-survey dt {
+  color: #8e929a;
+}
+.admin-application-survey dd {
+  margin: 0;
+  color: #3e4249;
+  overflow-wrap: anywhere;
+}
+.admin-application-list > li > .admin-application-survey-empty {
+  display: block;
+  margin-top: 8px;
+}
 .admin-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

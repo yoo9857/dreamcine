@@ -4,8 +4,13 @@ import { requireCapability } from '@/src/auth/server-session'
 import { ApplicationStatusAction } from '@/src/components/admin/AdminMutationActions'
 import { AdminPagination } from '@/src/components/admin/AdminPagination'
 import {
+  CreatorSurveyAnswerList,
+  CreatorSurveySummaryPanel,
+} from '@/src/components/admin/CreatorSurveyReport'
+import {
   listAdminCreatorApplications,
   getAdminCreatorReferralCounts,
+  getAdminCreatorSurveySummary,
 } from '@/src/services/moderation/admin-operations'
 import {
   CREATOR_REFERRALS,
@@ -36,6 +41,7 @@ export default async function ApplicationsPage({
     ...(params.cursor === undefined ? {} : { cursor: params.cursor }),
   })
   const referralCounts = await getAdminCreatorReferralCounts(session)
+  const surveySummary = await getAdminCreatorSurveySummary(session)
   const total = referralCounts.reduce((sum, item) => sum + item.count, 0)
   const collected = referralCounts
     .filter((item) =>
@@ -103,6 +109,7 @@ export default async function ApplicationsPage({
           })}
         </div>
       </section>
+      <CreatorSurveySummaryPanel summary={surveySummary} total={total} />
       <nav className="admin-filter-tabs" aria-label="지원 상태 필터">
         <a
           className={status === undefined ? 'is-active' : undefined}
@@ -156,6 +163,7 @@ export default async function ApplicationsPage({
                 {item.experience === null ? null : (
                   <small>{item.experience}</small>
                 )}
+                <CreatorSurveyAnswerList survey={item.survey} />
                 <div className="admin-application-foot">
                   {[item.portfolioUrl, ...item.additionalPortfolioUrls].map(
                     (url, index) => (
