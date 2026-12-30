@@ -924,8 +924,10 @@
     top: calc(var(--h-bar) + var(--h-tap) - 4px);
     right: 0;
   }
-  .page[data-screen='apply'] .pageBackground button {
-    inset: auto auto 0 0;
+  /* 지원서는 화면을 다 쓰고 배경도 거의 가려진다. 움직이는 영상과 멈춤 버튼을 빼고
+     정지 장면만 남겨, 버튼이 선택지나 동의 칸에 겹치지 않게 한다. */
+  .page[data-screen='apply'] .pageBackground :is(video, button) {
+    display: none;
   }
   .dock {
     position: fixed;
@@ -1016,6 +1018,22 @@
       background-color 200ms ease,
       box-shadow 200ms ease,
       color 200ms ease;
+  }
+}
+/* 한 단 화면에서 글을 내려 읽는 동안에는 멈춤 버튼이 글 위에 떠 있지 않게 한다. */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 1199px), (max-height: 639px) {
+    .pageBackground button {
+      animation: creator-scroll-away linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 64px;
+    }
+  }
+}
+@keyframes creator-scroll-away {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 @keyframes creator-enter {

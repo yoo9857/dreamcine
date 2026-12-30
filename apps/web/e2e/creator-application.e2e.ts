@@ -485,6 +485,21 @@ test('동작 줄이기에서는 같은 장면의 정지 배경을 보여준다',
   ).toBeVisible()
 })
 
+test('모바일 지원서에서는 영상 멈춤 버튼이 입력칸에 겹치지 않는다', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/creator-apply', { waitUntil: 'domcontentloaded' })
+  const pause = page.getByRole('button', { name: /^배경 영상/ })
+  await expect(pause).toBeVisible()
+  await page.getByRole('link', { name: '지원서 작성하기' }).click()
+  await expect(
+    page.getByRole('textbox', { name: '이름 또는 활동명' }),
+  ).toBeVisible()
+  await expect(pause).toBeHidden()
+})
+
 test('모바일에서는 가벼운 배경 영상만 요청한다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const videoRequests: string[] = []
