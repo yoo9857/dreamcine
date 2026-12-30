@@ -8,9 +8,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import engine
-from cues import Cue, Word, build_cues, drop_hallucinations, give_reading_time, room_for, settle, wrap_korean
+from cues import Cue, Word, build_cues, drop_hallucinations, give_reading_time, is_farewell, room_for, settle, wrap_korean
 from hearing import Reading as Heard
-from hearing import bare, uncovered
+from hearing import bare, settle_language, stretches, take, uncovered
 from translate import Line, TranslateError, Translator, usable
 from voices import group, height, pitch
 
@@ -59,6 +59,16 @@ class Cues(unittest.TestCase):
 
     def test_music_loop_is_cut(self):
         self.assertEqual(len(drop_hallucinations([Cue(i, i + 1, "ご視聴") for i in range(9)])), 2)
+
+    def test_credits_of_other_subtitles_are_cut(self):
+        heard = ["你好。", "请不吝点赞 订阅 转发 打赏支持明镜与点点栏目", "Subtitles by the Amara.org community", "I subscribe to that."]
+        self.assertEqual([c.text for c in drop_hallucinations([Cue(i, i + 1, t) for i, t in enumerate(heard)])], [heard[0], heard[3]])
+
+    def test_farewell_is_suspicious_but_a_plain_line_is_not(self):
+        for text in ("ご視聴ありがとうございました", "Thanks for watching!", "We'll be right back."):
+            self.assertTrue(is_farewell(text), text)
+        for text in ("Thank you.", "ありがとうございました。", "I'll be back.", "谢谢你。", "Are you watching?"):
+            self.assertFalse(is_farewell(text), text)
 
     def test_wrap(self):
         self.assertEqual(wrap_korean("짧은 문장"), "짧은 문장")
@@ -286,8 +296,46 @@ class Whole(unittest.TestCase):
         self.assertTrue(engine.spills(["Now?", "The vault opens."], 1, "Now? The vault opens."))
         self.assertFalse(engine.spills(["No.", "No, he knew."], 1, "No, he knew it."))
 
+    def test_farewell_is_marked(self):
+        FakeHearing.again = [[], [], []]
+        kept, FakeHearing.transcribe = FakeHearing.transcribe, lambda *_: ("ja", [Word(0, 900, "ご視聴ありがとうございました。"), Word(4000, 4900, "雨だ。"), Word(7000, 7900, "行くぞ。")], 9000)
+        try:
+            self.assertEqual([r.get("check") for r in self.run_it()], ["SOUND", None, None])
+        finally:
+            FakeHearing.transcribe = kept
+
     def test_same_language_is_only_mended(self):
         self.assertEqual(self.run_it("ja")[0]["text"], "いつものをくれ。")
+
+
+class Language(unittest.TestCase):
+    def test_wrong_choice_is_overruled(self):
+        self.assertEqual(settle_language("zh", {"en": 0.95, "zh": 0.01}), "en")
+
+    def test_unsure_or_mixed_film_keeps_the_choice(self):
+        self.assertEqual(settle_language("ja", {"en": 0.6, "ja": 0.1}), "ja")
+        self.assertEqual(settle_language("ja", {"en": 0.75, "ja": 0.25}), "ja")
+        self.assertEqual(settle_language("ja", {}), "ja")
+
+    def test_cantonese_marked_as_chinese_stays(self):
+        self.assertEqual(settle_language("zh", {"yue": 0.9, "zh": 0.05}), "zh")
+
+    def test_auto_takes_what_is_heard(self):
+        self.assertEqual(settle_language("auto", {"fr": 0.5, "en": 0.3}), "fr")
+
+    def test_samples_count_voice_only(self):
+        spoken = [(1000, 3000), (60000, 61000), (90000, 99000)]
+        self.assertEqual(take(spoken, 0, 2500), [(1000, 3000), (60000, 60500)])
+        self.assertEqual(take(spoken, 2500, 1500), [(60500, 61000), (90000, 91000)])
+        self.assertEqual(take(spoken, 11000, 5000), [(98000, 99000)])
+
+
+class Stretches(unittest.TestCase):
+    def test_a_long_silence_cuts_and_a_breath_does_not(self):
+        self.assertEqual(stretches([(0, 1000), (2000, 3000), (9000, 9500)]), [(0, 3000), (9000, 9500)])
+
+    def test_never_longer_than_the_recogniser_hears(self):
+        self.assertEqual(stretches([(0, 20000), (20500, 27000), (27500, 40000)]), [(0, 27000), (27500, 40000)])
 
 
 class Skipped(unittest.TestCase):

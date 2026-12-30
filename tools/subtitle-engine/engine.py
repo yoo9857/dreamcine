@@ -24,7 +24,7 @@ from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from cues import Cue, build_cues, drop_hallucinations, give_reading_time, room_for, wrap_korean
+from cues import Cue, build_cues, drop_hallucinations, give_reading_time, is_farewell, room_for, wrap_korean
 from hearing import Hearing, Reading, bare
 from translate import SLOTS, Line, TranslateError, Translator
 
@@ -265,7 +265,7 @@ def make_subtitles(source: str, language: str, target: str, title: str, about: s
             translator.read(lines())
             on_progress(40)
             cues, unclear = pick_readings(translator, cues, heard, lambda part: on_progress(40 + 10 * part))
-            checks = {i: "SOUND" for i in unclear}
+            checks = {i: "SOUND" for i in [*unclear, *(i for i, cue in enumerate(cues) if is_farewell(cue.text))]}
             if detected == target:
                 return Subtitles(detected, cues, [cue.text for cue in cues], checks)
             script = lines()
