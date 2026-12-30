@@ -83,6 +83,18 @@ describe('창작자 설문 문항', () => {
     ).toEqual(['KRW_500'])
   })
 
+  it('하나 선택에서 고른 값을 다시 누르면 답이 비워진다', () => {
+    const period = question('exclusivePeriod')
+    const picked = toggleCreatorSurveyAnswer(
+      EMPTY_CREATOR_SURVEY_ANSWERS,
+      period,
+      'MONTHS_1',
+    )
+    const cleared = toggleCreatorSurveyAnswer(picked, period, 'MONTHS_1')
+    expect(cleared.exclusivePeriod).toEqual([])
+    expect(creatorSurveyPayload(cleared)).toBeUndefined()
+  })
+
   it('고른 답만 제출 본문으로 만들고 스키마 검증을 통과한다', () => {
     expect(creatorSurveyPayload(EMPTY_CREATOR_SURVEY_ANSWERS)).toBeUndefined()
     const payload = creatorSurveyPayload({

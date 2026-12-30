@@ -94,14 +94,18 @@ export const EMPTY_CREATOR_SURVEY_ANSWERS: CreatorSurveyAnswers = {
   revenueShare: [],
 }
 
-/** 선택지를 눌렀을 때의 다음 상태. */
+/** 선택지를 눌렀을 때의 다음 상태. 고른 것을 다시 누르면 하나 선택 문항도 답이 비워진다. */
 export function toggleCreatorSurveyAnswer(
   answers: CreatorSurveyAnswers,
   question: CreatorSurveyQuestion,
   value: string,
 ): CreatorSurveyAnswers {
   const current = answers[question.key]
-  if (!question.multiple) return { ...answers, [question.key]: [value] }
+  if (!question.multiple)
+    return {
+      ...answers,
+      [question.key]: current.includes(value) ? [] : [value],
+    }
   if (current.includes(value))
     return {
       ...answers,
