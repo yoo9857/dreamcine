@@ -246,6 +246,7 @@ export {
   type AgeGateInput,
   type AgeGateResult,
 } from './rules/age-gate.js'
+export { HANDLE_MAX_LEN, suggestHandle } from './rules/handle-suggestion.js'
 export {
   BioSchema,
   DisplayNameSchema,

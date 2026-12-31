@@ -45,6 +45,7 @@ GET /api/feed?limit=20&cursor=eyJzIjo...
 | 메서드 | 경로 | 인증 | 설명 |
 |---|---|---|---|
 | POST | `/api/auth/signup` | — | 이메일 회원가입 → 인증메일 발송 |
+| GET | `/api/auth/handle?wanted=` | — | 가입 화면이 미리 보여 줄 아이디. 이미 쓰였거나 예약어면 숫자를 붙인 빈 아이디를 준다 |
 | POST | `/api/auth/verify` | — | 이메일 인증 토큰 확인 |
 | * | `/api/auth/[...nextauth]` | — | Auth.js 위임 (로그인/로그아웃/OAuth) |
 | POST | `/api/auth/password/forgot` | — | 재설정 메일 |
@@ -54,9 +55,14 @@ GET /api/feed?limit=20&cursor=eyJzIjo...
 
 ```ts
 // POST /api/auth/signup
-Request:  { email: string(email), password: string(min 10), handle: string(3-20, /^[a-z0-9_]+$/), displayName: string(1-40) }
-Response: 201 { id, handle, email, emailVerified: null }
+Request:  { email: string(email), password: string(min 10), handle: string(3-20, /^[a-z0-9_]+$/), displayName: string(1-40),
+            birthDate: 'YYYY-MM-DD', acceptTerms: true, marketingConsent: boolean,
+            gender?, signupPurpose?, country? }      // 가입 화면은 묻지 않는다. 없으면 null 로 저장
+Response: 201 { id, handle, email, emailVerified: null, verificationEmailSent: boolean }
 Errors:   E_USER_EMAIL_TAKEN, E_USER_HANDLE_TAKEN, E_VALIDATION, E_RATE_LIMITED
+
+// GET /api/auth/handle?wanted=ohhanbin        (60회 / 10분, IP)
+Response: 200 { handle: string, available: boolean }   // available=false 면 handle 은 대신 쓸 수 있는 값
 ```
 
 ## 3. 업로드 (T05)

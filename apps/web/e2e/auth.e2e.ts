@@ -16,7 +16,8 @@ interface Account {
 function account(): Account {
   const id = randomUUID().replaceAll('-', '').slice(0, 10)
   return {
-    email: `e2e_${id}@example.com`,
+    // 문서 예시용 도메인(example.com)은 가입에서 거부한다.
+    email: `e2e_${id}@mail.ilog.test`,
     handle: `e2e_${id}`,
     displayName: 'E2E 제작자',
     password: 'correct horse battery',
@@ -28,9 +29,12 @@ async function fillSignup(
   user: Account,
 ): Promise<void> {
   await page.fill('input[name="email"]', user.email)
-  await page.fill('input[name="handle"]', user.handle)
-  await page.fill('input[name="displayName"]', user.displayName)
   await page.fill('input[name="password"]', user.password)
+  await page.fill('input[name="displayName"]', user.displayName)
+  await page.getByRole('button', { name: '바꾸기', exact: true }).click()
+  await page.fill('input[name="handle"]', user.handle)
+  await page.fill('input[name="birthDate"]', '19950615')
+  await page.getByRole('checkbox', { name: /이용약관/u }).check()
 }
 
 test.afterAll(async () => {
@@ -77,6 +81,28 @@ test('US-01 가입한 사용자가 이메일을 인증하고 로그인한다', a
   expect(me.handle).toBe(user.handle)
   expect(me.email).toBe(user.email)
   expect(me.emailVerified).not.toBeNull()
+})
+
+test('메일을 확인하면 가입하던 탭이 다시 로그인하지 않고 이어진다', async ({
+  page,
+  context,
+}) => {
+  const user = account()
+
+  await page.goto('/signup?next=/upload')
+  await fillSignup(page, user)
+  await page.click('button[type="submit"]')
+  await expect(page.getByTestId('signup-sent')).toBeVisible()
+
+  const tokens = await findVerificationTokensFor(
+    `${VERIFY_TOKEN_PREFIX}${user.email}`,
+  )
+  const mail = await context.newPage()
+  await mail.goto(`/verify?token=${encodeURIComponent(tokens[0]?.token ?? '')}`)
+  await expect(mail.getByTestId('verify-success')).toBeVisible()
+
+  await expect(page).toHaveURL(/\/upload$/u, { timeout: 15_000 })
+  await expect(mail).toHaveURL(/\/browse$/u, { timeout: 15_000 })
 })
 
 test('비밀번호가 틀리면 같은 문구로 거부한다', async ({ page }) => {
@@ -246,7 +272,6 @@ test('키보드만으로 로그인을 완주한다', async ({ page }) => {
 test('입력 오류가 해당 입력에 연결되어 읽힌다', async ({ page }) => {
   await page.goto('/signup')
   await page.fill('input[name="email"]', 'not-an-email')
-  await page.fill('input[name="handle"]', 'ab')
   await page.fill('input[name="displayName"]', '이름')
   await page.fill('input[name="password"]', 'short')
   await page.click('button[type="submit"]')
@@ -370,7 +395,7 @@ test('홈이 열리고 로그인·가입으로 들어갈 수 있다', async ({ p
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: /이야기가 시작되고,.*취향이 연결되는 곳/u,
+      name: /창작은 자유롭게\.\s*감상은 즐겁게\./u,
     }),
   ).toBeVisible()
   const guestHeader = page.locator('.guest-header')
@@ -424,7 +449,7 @@ test('로그인 성공 후 browse 홈으로 이동한다', async ({ page }) => {
   await page.getByRole('menuitem', { name: /^계정/u }).click()
   await expect(page).toHaveURL(/\/account#account$/u)
   await expect(
-    page.getByRole('heading', { level: 1, name: '내 계정, 한눈에.' }),
+    page.getByRole('heading', { level: 1, name: '내 계정' }),
   ).toBeVisible()
 
   await page.goto('/')

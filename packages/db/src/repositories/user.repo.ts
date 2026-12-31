@@ -210,6 +210,22 @@ export function findUserByHandle(handle: string): Promise<User | null> {
   })
 }
 
+/**
+ * 후보 가운데 이미 쓰인 아이디. 탈퇴한 계정의 아이디도 유니크 제약에 남아
+ * 있으므로 `deletedAt` 으로 거르지 않는다.
+ */
+export function findTakenHandles(
+  handles: readonly string[],
+): Promise<readonly string[]> {
+  return executeDb(async () => {
+    const rows = await db.user.findMany({
+      where: { handle: { in: [...handles] } },
+      select: { handle: true },
+    })
+    return rows.map((row) => row.handle)
+  })
+}
+
 export function listRelatedCreators(
   userId: string,
   limit: number,

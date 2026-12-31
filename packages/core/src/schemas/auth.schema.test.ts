@@ -37,6 +37,16 @@ describe('SignupSchema', () => {
     expect(SignupSchema.safeParse(validSignup).success).toBe(true)
   })
 
+  it('does not require gender, purpose, or country', () => {
+    const {
+      gender: _gender,
+      signupPurpose: _signupPurpose,
+      country: _country,
+      ...account
+    } = validSignup
+    expect(SignupSchema.safeParse(account).success).toBe(true)
+  })
+
   it('rejects documentation-only email domains that cannot receive mail', () => {
     expect(
       SignupSchema.safeParse({ ...validSignup, email: 'you@example.com' })

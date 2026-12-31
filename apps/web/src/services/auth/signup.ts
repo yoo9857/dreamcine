@@ -75,9 +75,9 @@ async function createAccount(
       passwordHash,
       locale: intent.lang === 'en' ? 'en-US' : 'ko-KR',
       birthDate: new Date(`${input.birthDate}T00:00:00.000Z`),
-      gender: input.gender,
-      signupPurpose: input.signupPurpose,
-      country: input.country,
+      gender: input.gender ?? null,
+      signupPurpose: input.signupPurpose ?? null,
+      country: input.country ?? null,
       consents: [
         {
           kind: 'TOS',

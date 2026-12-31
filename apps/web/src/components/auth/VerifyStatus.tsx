@@ -70,6 +70,16 @@ function verifyOnce(token: string): Promise<Outcome> {
   return request
 }
 
+async function isSignedIn(): Promise<boolean> {
+  try {
+    const response = await fetch('/api/auth/session')
+    const session = (await response.json()) as { user?: unknown } | null
+    return session?.user !== undefined
+  } catch {
+    return false
+  }
+}
+
 export function VerifyStatus(): ReactNode {
   const text = messages()
   const router = useRouter()
@@ -86,6 +96,7 @@ export function VerifyStatus(): ReactNode {
         ? '/login?lang=en'
         : '/login'
       : `/login?lang=${locale}&next=${encodeURIComponent(planReturnPath)}`
+  const homeHref = plan === null ? '/browse' : planReturnPath
   const [outcome, setOutcome] = useState<Outcome>({
     state: 'checking',
     message: null,
@@ -145,14 +156,20 @@ export function VerifyStatus(): ReactNode {
         channel.close()
       }
     }
+    let left = false
     const timer = window.setTimeout(() => {
-      router.replace(loginHref)
-      router.refresh()
+      // 가입하던 탭이 살아 있으면 그쪽에서 이미 로그인을 마쳤다.
+      void isSignedIn().then((signedIn) => {
+        if (left) return
+        router.replace(signedIn ? homeHref : loginHref)
+        router.refresh()
+      })
     }, 1_200)
     return () => {
+      left = true
       window.clearTimeout(timer)
     }
-  }, [loginHref, outcome.state, outcome.userId, router])
+  }, [homeHref, loginHref, outcome.state, outcome.userId, router])
 
   if (outcome.state === 'checking') {
     return (
@@ -178,8 +195,8 @@ export function VerifyStatus(): ReactNode {
           title={text.auth.verifySuccessTitle}
           description={
             locale === 'en'
-              ? 'Verification is complete. Taking you to sign in…'
-              : '이메일 인증이 완료되었습니다. 로그인 화면으로 이동합니다…'
+              ? 'Verification is complete. Taking you there…'
+              : '이메일 인증이 완료되었습니다. 잠시 후 이동합니다…'
           }
           action={
             <Button asChild>

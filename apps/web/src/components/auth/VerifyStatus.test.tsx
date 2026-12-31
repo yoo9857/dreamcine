@@ -45,17 +45,43 @@ describe('VerifyStatus', () => {
       </StrictMode>,
     )
 
-    await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledOnce()
-    })
     expect(await screen.findByTestId('verify-success')).toBeTruthy()
-    expect(screen.getByText(/로그인 화면으로 이동합니다/u)).toBeTruthy()
+    expect(
+      fetchMock.mock.calls.filter(([url]) => url === '/api/auth/verify'),
+    ).toHaveLength(1)
+    expect(screen.getByText(/잠시 후 이동합니다/u)).toBeTruthy()
     await waitFor(
       () => {
         expect(navigation.replace).toHaveBeenCalledWith('/login')
         expect(navigation.refresh).toHaveBeenCalledOnce()
       },
       { timeout: 2_000 },
+    )
+  })
+
+  it('goes home when the signup tab has already signed in', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve(
+              url === '/api/auth/session'
+                ? { user: { id: 'user_1' } }
+                : { userId: 'user_1' },
+            ),
+        }),
+      ),
+    )
+
+    render(<VerifyStatus />)
+
+    await waitFor(
+      () => {
+        expect(navigation.replace).toHaveBeenCalledWith('/browse')
+      },
+      { timeout: 3_000 },
     )
   })
 

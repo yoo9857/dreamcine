@@ -171,6 +171,12 @@
   transform: translateY(-2px);
 }
 
+/* 화면이 준비되기 전 잠깐 꺼져 있는 동안 흐려졌다 돌아오는 깜빡임을 막는다. */
+:is(#login-form, #signup-form)
+  .ilog-login-submit:disabled:not([aria-busy='true']) {
+  opacity: 1;
+}
+
 .ilog-login-forgot-link {
   width: fit-content;
   margin-left: auto;
@@ -182,21 +188,6 @@
 
 .ilog-login-forgot-link:hover {
   color: #ff7474;
-}
-
-.ilog-auth-actions {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-}
-
-.ilog-auth-actions p {
-  max-width: 340px;
-  margin: 0;
-  color: #8f9aa2;
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: center;
 }
 
 .ilog-login-divider {
@@ -305,100 +296,232 @@
   width: min(100%, 480px);
 }
 
-.ilog-signup-form .ilog-login-form-heading h1 {
-  font-size: clamp(36px, 3.4vw, 52px);
+.ilog-signup-page {
+  font-family: 'Creator Sans', var(--aidream-font-sans, system-ui), sans-serif;
 }
 
-.ilog-signup-form > div {
-  gap: 1.15rem;
+.ilog-signup-form {
+  display: grid;
+  gap: 22px;
+  word-break: keep-all;
+}
+
+.ilog-signup-form .ilog-login-form-heading h1 {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
 }
 
 .ilog-signup-form .ilog-login-form-heading p {
-  margin-top: 12px;
+  margin-top: 8px;
+  color: #9aa5ad;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.ilog-signup-form .ilog-login-form-heading strong {
+  color: #f2f5f7;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ilog-signup-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.ilog-signup-field {
+  position: relative;
+  min-width: 0;
+}
+
+.ilog-signup-form label {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
 }
 
 .ilog-signup-form .ilog-login-input {
-  height: 50px;
+  height: 48px;
+  border-radius: 12px;
+  /* 16px 보다 작으면 iOS 가 입력할 때 화면을 확대한다. */
+  font-size: 16px;
 }
 
-.ilog-signup-form .ilog-login-submit {
-  min-height: 50px;
+/* 빨간 테두리는 오류에만 쓴다. 고른 칸은 흰 테두리로 알린다. */
+.ilog-signup-form .ilog-login-input:focus {
+  border-color: transparent;
+  outline: 2px solid #f2f5f7;
+  outline-offset: -1px;
+  box-shadow: none;
 }
 
-.ilog-signup-progress {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+.ilog-signup-form .ilog-login-input[aria-invalid='true']:not(:focus) {
+  border-color: #ff5c5c;
 }
 
-.ilog-signup-progress::before {
+/* 자동 완성한 칸만 밝은 바탕으로 바뀌는 브라우저 기본 모양을 막는다. */
+.ilog-signup-form .ilog-login-input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  box-shadow: inset 0 0 0 60px #12171b;
+}
+
+.ilog-signup-form .ilog-login-input::placeholder {
+  color: #77838c;
+  font-size: 14px;
+}
+
+/* 라벨 오른쪽 끝. 입력 칸 안에 단추를 겹치지 않는다. */
+.ilog-signup-aside {
   position: absolute;
-  top: 15px;
-  right: 16.66%;
-  left: 16.66%;
-  height: 1px;
-  background: rgb(255 255 255 / 12%);
-  content: '';
+  top: 0;
+  right: 0;
+  color: #9aa5ad;
+  font-size: 12px;
+  line-height: 20px;
 }
 
-.ilog-signup-progress > div {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  color: var(--color-fg-muted);
+.ilog-signup-page
+  :is(
+    button.ilog-signup-aside,
+    .ilog-signup-handle button,
+    .ilog-signup-taken :is(a, button),
+    .ilog-signup-login :is(a, button)
+  ) {
+  border: 0;
+  color: #f2f5f7;
+  background: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 34%);
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 
-.ilog-signup-progress span {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  place-items: center;
-  border: 1px solid rgb(255 255 255 / 16%);
-  border-radius: 999px;
-  background: #101113;
-  font-size: 11px;
-  font-weight: 800;
+button.ilog-signup-aside {
+  /* 글자는 작아도 누르는 자리는 넓게. */
+  margin: -10px -10px 0 0;
+  padding: 10px;
 }
 
-.ilog-signup-progress small {
-  font-size: 10px;
+.ilog-signup-handle,
+.ilog-signup-taken {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  align-items: center;
+  min-height: 20px;
+  margin: 6px 0 0;
+  color: #9aa5ad;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ilog-signup-handle b {
+  color: #f2f5f7;
   font-weight: 700;
 }
 
-.ilog-signup-progress .is-current,
-.ilog-signup-progress .is-complete {
-  color: var(--color-fg);
+.ilog-signup-handle button {
+  margin: -10px 0;
+  padding: 10px 6px;
 }
 
-.ilog-signup-progress .is-current span {
-  border-color: #ff3434;
-  background: #ff1e1e;
-  box-shadow: 0 0 0 4px rgb(255 30 30 / 12%);
-  color: white;
+.ilog-signup-taken {
+  gap: 0 16px;
 }
 
-.ilog-signup-progress .is-complete span {
-  border-color: rgb(255 30 30 / 48%);
-  color: #ff7474;
-}
-
-.ilog-signup-step-status {
-  margin: -5px 0 0;
-  color: var(--color-fg-muted);
-  font-size: 10px;
-  text-align: center;
-}
-
-.ilog-signup-navigation {
-  display: flex;
+.ilog-signup-consents {
+  display: grid;
   gap: 10px;
 }
 
-.ilog-signup-navigation > :first-child:not(:only-child) {
-  flex: 0 0 32%;
+.ilog-signup-consents input:checked {
+  border-color: #f2f5f7;
+  background: #f2f5f7;
+}
+
+.ilog-signup-consents input:focus-visible {
+  outline-color: #f2f5f7;
+}
+
+.ilog-signup-consents label {
+  color: #d5dce1;
+  font-weight: 500;
+}
+
+.ilog-signup-consents label a {
+  color: #f2f5f7;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 34%);
+  text-underline-offset: 4px;
+}
+
+.ilog-signup-consents p {
+  margin: 0;
+  padding-left: 28px;
+  font-size: 12px;
+}
+
+.ilog-signup-consents p[role='alert'],
+.ilog-signup-field p[role='alert'] {
+  color: #ff8b8b;
+  font-size: 13px;
+}
+
+.ilog-signup-failure {
+  margin: 0;
+  color: #ff8b8b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ilog-signup-form .ilog-login-submit,
+.ilog-signup-form .ilog-signup-second {
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ilog-signup-form .ilog-login-submit {
+  box-shadow: none;
+}
+
+.ilog-signup-login {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 0;
+  color: #9aa5ad;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.ilog-signup-login :is(a, button) {
+  margin: -10px 0;
+  padding: 10px 6px;
+}
+
+.ilog-signup-wait-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.ilog-signup-wait-note {
+  min-height: 20px;
+  margin: 0;
+  color: #9aa5ad;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.ilog-signup-wait-note[data-note] {
+  color: #f2f5f7;
 }
 
 .ilog-signup-selected-plan {
@@ -428,40 +551,6 @@
   align-self: center;
   color: rgb(255 255 255 / 55%);
   font-size: 11px;
-}
-
-.ilog-signup-section-heading {
-  display: grid;
-  gap: 5px;
-  padding: 13px 14px;
-  border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 3%);
-}
-
-.ilog-signup-section-heading strong {
-  color: var(--color-fg);
-  font-size: 13px;
-}
-
-.ilog-signup-section-heading span {
-  color: var(--color-fg-muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-.ilog-signup-survey-heading {
-  margin-top: 8px;
-}
-
-.ilog-signup-consents {
-  display: grid;
-  gap: 12px;
-  margin-top: 6px;
-  padding: 15px;
-  border: 1px solid rgb(255 255 255 / 9%);
-  border-radius: 12px;
-  background: rgb(0 0 0 / 12%);
 }
 
 .ilog-signup-visual {
@@ -555,15 +644,7 @@
   pointer-events: none;
 }
 
-.ilog-signup-sent {
-  width: 100%;
-  padding: 34px;
-  border: 1px solid rgb(255 255 255 / 10%);
-  border-radius: 22px;
-  background: rgb(14 18 21 / 78%);
-}
-
-/* Keep every signup step visible on common 768px-tall laptops. */
+/* 흔한 768px 높이 노트북에서도 가입 버튼까지 한 화면에 들어오게 한다. */
 @media (min-width: 981px) and (max-height: 820px) {
   .ilog-signup-page .ilog-login-header {
     min-height: calc(70px + env(safe-area-inset-top));
@@ -577,110 +658,16 @@
     padding: 72px clamp(34px, 5vw, 72px) 14px;
   }
 
-  .ilog-signup-form-shell {
-    width: min(100%, 450px);
-  }
-
-  .ilog-signup-form > div {
-    gap: 0.62rem;
-  }
-
-  .ilog-signup-form .ilog-login-form-heading > span {
-    margin-bottom: 6px;
+  .ilog-signup-form {
+    gap: 16px;
   }
 
   .ilog-signup-form .ilog-login-form-heading h1 {
-    font-size: 36px;
+    font-size: 30px;
   }
 
-  .ilog-signup-form .ilog-login-form-heading p {
-    margin-top: 7px;
-    font-size: 12px;
-  }
-
-  .ilog-signup-progress {
-    gap: 6px;
-  }
-
-  .ilog-signup-progress::before {
-    top: 13px;
-  }
-
-  .ilog-signup-progress > div {
-    gap: 3px;
-  }
-
-  .ilog-signup-progress span {
-    width: 26px;
-    height: 26px;
-    font-size: 10px;
-  }
-
-  .ilog-signup-progress small {
-    font-size: 9px;
-  }
-
-  .ilog-signup-step-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .ilog-signup-step-status + div {
-    gap: 0.58rem;
-  }
-
-  .ilog-signup-section-heading {
-    gap: 3px;
-    padding: 8px 11px;
-  }
-
-  .ilog-signup-section-heading strong {
-    font-size: 12px;
-  }
-
-  .ilog-signup-section-heading span {
-    font-size: 10px;
-    line-height: 1.35;
-  }
-
-  .ilog-signup-form .ilog-login-input {
-    height: 43px;
-    border-radius: 12px;
-    font-size: 14px;
-  }
-
-  .ilog-signup-form .ilog-login-input + p {
-    font-size: 10px;
-    line-height: 1.3;
-  }
-
-  .ilog-signup-form .ilog-login-input ~ p {
-    margin-top: 0;
-  }
-
-  .ilog-signup-navigation {
-    gap: 8px;
-  }
-
-  .ilog-signup-form .ilog-login-submit,
-  .ilog-signup-navigation button {
-    min-height: 43px;
-    height: 43px;
-    font-size: 13px;
-  }
-
-  .ilog-signup-form .ilog-login-divider {
-    font-size: 10px;
-  }
-
-  .ilog-signup-form .ilog-login-signup-link {
-    min-height: 41px;
-    border-radius: 12px;
-    font-size: 12px;
+  .ilog-signup-fields {
+    gap: 10px;
   }
 
   .ilog-signup-visual {
@@ -704,34 +691,6 @@
   .ilog-signup-poster-stack {
     bottom: 28px;
     height: min(43vh, 330px);
-  }
-}
-
-.ilog-verification-waiting {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  color: rgb(220 255 247 / 88%);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-}
-
-.ilog-verification-waiting > span {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--color-accent, #aaffef);
-  box-shadow: 0 0 0 0 rgb(170 255 239 / 45%);
-  animation: ilog-verification-pulse 1.5s ease-out infinite;
-}
-
-@keyframes ilog-verification-pulse {
-  70% {
-    box-shadow: 0 0 0 9px rgb(170 255 239 / 0%);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgb(170 255 239 / 0%);
   }
 }
 
@@ -799,8 +758,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ilog-verify-loader,
-  .ilog-verification-waiting > span {
+  .ilog-verify-loader {
     animation-duration: 1.8s;
   }
 }
@@ -853,11 +811,33 @@
   }
 
   .ilog-signup-page .ilog-login-form-panel {
-    padding-top: 108px;
+    padding-top: 88px;
+  }
+
+  .ilog-signup-form {
+    gap: 20px;
+  }
+
+  /* 이 화면은 늘 어둡다. 쓸모없는 테마 단추가 가입 단추에 겹치지 않게 뺀다. */
+  body:has(.ilog-signup-page) .aidream-theme-control {
+    display: none;
+  }
+
+  /* 도움말 단추가 가입 단추를 가리지 않게 작게, 아래로 내린다. */
+  body:has(.ilog-signup-page) .help-chat:not([data-open='true']) {
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  body:has(.ilog-signup-page)
+    .help-chat:not([data-open='true'])
+    .help-chat-launcher {
+    width: 44px;
+    height: 44px;
   }
 
   .ilog-signup-form .ilog-login-form-heading h1 {
-    font-size: 39px;
+    font-size: 30px;
   }
 }
 

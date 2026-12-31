@@ -157,6 +157,33 @@ afterAll(async () => {
   }
 })
 
+describe('한 화면 가입', () => {
+  it('묻지 않은 성별·이용 목적·국가는 비워 두고, 쓰인 아이디는 다시 권하지 않는다', async () => {
+    const { findFreeHandle } = await import('./free-handle')
+    const {
+      gender: _gender,
+      signupPurpose: _signupPurpose,
+      country: _country,
+      ...account
+    } = credentials()
+    const { handle } = account
+    expect(await findFreeHandle(handle)).toEqual({ handle, available: true })
+
+    await signup(account)
+
+    const user = await db.findUserByHandle(handle)
+    expect(user).toMatchObject({
+      gender: null,
+      signupPurpose: null,
+      country: null,
+    })
+    expect(await findFreeHandle(handle)).toEqual({
+      handle: `${handle}2`,
+      available: false,
+    })
+  })
+})
+
 describe('signup', () => {
   it('가입하면 인증 대기 상태의 계정과 토큰이 생긴다', async () => {
     const input = credentials()

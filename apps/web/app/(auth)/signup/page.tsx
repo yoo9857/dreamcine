@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import '@/src/components/creator/creator-fonts.css'
 import { SignupForm } from '@/src/components/auth/SignupForm'
 import { LeftBrandLogo } from '@/src/components/brand/LeftBrandLogo'
 import { CinematicHeroMotion } from '@/src/components/motion/CinematicHeroMotion'
@@ -21,6 +22,7 @@ export default async function SignupPage({
     email?: string
     lang?: string
     market?: string
+    next?: string
     plan?: string
   }>
 }): Promise<ReactNode> {
@@ -28,6 +30,7 @@ export default async function SignupPage({
     email,
     lang,
     market: marketParam,
+    next,
     plan: planParam,
   } = await searchParams
   const english = lang === 'en'
@@ -36,7 +39,7 @@ export default async function SignupPage({
   const plan = planParam === 'ads-standard' ? 'ads-standard' : undefined
 
   return (
-    <main className="ilog-login-page ilog-signup-page">
+    <main className="ilog-login-page ilog-signup-page" data-theme="dark">
       <header className="ilog-login-header">
         <Link
           href="/"
@@ -60,6 +63,7 @@ export default async function SignupPage({
               initialEmail={email ?? ''}
               locale={locale}
               market={market}
+              {...(next === undefined ? {} : { nextPath: next })}
               {...(plan === undefined ? {} : { plan })}
             />
           </div>

@@ -114,9 +114,10 @@ export const SignupSchema = z.object({
       },
       { message: 'Invalid birth date' },
     ),
-  gender: z.enum(Gender),
-  signupPurpose: z.enum(SignupPurpose),
-  country: z.enum(['KR', 'US', 'CN', 'JP']),
+  // 가입 화면은 묻지 않는다. 비어 있으면 저장하지 않고 '미설정' 으로 둔다.
+  gender: z.enum(Gender).optional(),
+  signupPurpose: z.enum(SignupPurpose).optional(),
+  country: z.enum(['KR', 'US', 'CN', 'JP']).optional(),
   acceptTerms: z.boolean().refine((value) => value, {
     message: 'Terms and privacy consent is required',
   }),

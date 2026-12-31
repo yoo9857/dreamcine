@@ -11,7 +11,9 @@ import {
   type FieldProps,
 } from './Input.js'
 
-export interface CheckboxProps extends Omit<FieldProps, 'hideLabel'> {
+export interface CheckboxProps extends Omit<FieldProps, 'hideLabel' | 'label'> {
+  /** 약관처럼 라벨 안에 링크가 들어가는 경우가 있어 노드를 받는다. */
+  label: ReactNode
   checked?: boolean
   defaultChecked?: boolean
   disabled?: boolean
