@@ -4,11 +4,13 @@ import { ResetPasswordSchema, type ResetPasswordInput } from '@aidream/core'
 import { Button, EmptyState, Input, Stack } from '@aidream/ui'
 import { ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
-import { useState, type ReactNode } from 'react'
+import React, { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { readApiError, staticMessageFor } from '@/src/lib/error-messages'
 import { zodResolver } from '@/src/lib/zod-resolver'
+
+import { useFormReady } from './early-input'
 
 export function ResetPasswordForm({
   locale = 'ko',
@@ -18,6 +20,7 @@ export function ResetPasswordForm({
   readonly token: string
 }): ReactNode {
   const english = locale === 'en'
+  const ready = useFormReady()
   const [complete, setComplete] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const {
@@ -115,7 +118,7 @@ export function ResetPasswordForm({
           loading={isSubmitting}
           fullWidth
           className="ilog-login-submit"
-          disabled={token === ''}
+          disabled={!ready || token === ''}
         >
           {english ? 'Update password' : '비밀번호 변경하기'}
         </Button>

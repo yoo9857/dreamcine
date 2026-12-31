@@ -10,7 +10,12 @@ import { useForm } from 'react-hook-form'
 
 import { staticMessageFor } from '@/src/lib/error-messages'
 import { messages } from '@/src/lib/messages'
+import { safeNextPath as toSafeNextPath } from '@/src/lib/next-path'
 import { zodResolver } from '@/src/lib/zod-resolver'
+
+import { useEarlyInput, useFormReady } from './early-input'
+
+const FORM_ID = 'login-form'
 
 export function LoginForm({
   locale = 'ko',
@@ -51,10 +56,7 @@ export function LoginForm({
           limited: staticMessageFor('E_RATE_LIMITED'),
         }
   const router = useRouter()
-  const safeNextPath =
-    nextPath?.startsWith('/') === true && !nextPath.startsWith('//')
-      ? nextPath
-      : undefined
+  const safeNextPath = toSafeNextPath(nextPath)
   const signupHref = `${locale === 'en' ? '/signup?lang=en' : '/signup'}${
     safeNextPath === undefined
       ? ''
@@ -64,10 +66,17 @@ export function LoginForm({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginInput>({
     resolver: zodResolver(LoginSchema),
     defaultValues: { email: '', password: '' },
+  })
+
+  const ready = useFormReady()
+  useEarlyInput(FORM_ID, (name, value) => {
+    if ((name === 'email' || name === 'password') && typeof value === 'string')
+      setValue(name, value)
   })
 
   async function submit(values: LoginInput): Promise<void> {
@@ -87,11 +96,7 @@ export function LoginForm({
       }
 
       const next = new URL(window.location.href).searchParams.get('next')
-      const destination =
-        next?.startsWith('/') === true && !next.startsWith('//')
-          ? next
-          : '/browse'
-      router.push(destination)
+      router.push(toSafeNextPath(next) ?? '/browse')
       router.refresh()
     } catch {
       // 네트워크·인증 서버 장애도 계정 존재 여부를 드러내지 않는 같은 문구로 처리한다.
@@ -109,6 +114,7 @@ export function LoginForm({
         하는지 알 수 있어야 한다" 를 브라우저 말풍선이 대신할 수 없다 —
         스타일도 문구도 우리가 통제하지 못하고 스크린리더 지원도 제각각이다.
       */
+      id={FORM_ID}
       noValidate
       onSubmit={(event) => {
         void handleSubmit(submit)(event)
@@ -172,6 +178,7 @@ export function LoginForm({
         <Button
           type="submit"
           size="lg"
+          disabled={!ready}
           loading={isSubmitting}
           fullWidth
           className="ilog-login-submit"
