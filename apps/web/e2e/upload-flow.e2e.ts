@@ -11,7 +11,7 @@ import {
 import { objectStorageOrigin } from '@aidream/storage/cdn'
 import type { BrowserContext, Page, Route } from '@playwright/test'
 
-import { expect, test } from './fixtures'
+import { expect, test, untilReady } from './fixtures'
 
 const appUrl = process.env.APP_URL ?? 'http://127.0.0.1:3000'
 const storageOrigin = objectStorageOrigin() ?? 'http://127.0.0.1:9000'
@@ -152,7 +152,9 @@ test('US-02 크리에이터가 영상을 직접 업로드한다', async ({ page,
     const completed = await mockUpload(page, { totalParts: 3 })
     await page.goto('/studio/upload')
 
-    await page.getByLabel('업로드할 영상 선택').setInputFiles({
+    const picker = page.getByLabel('업로드할 영상 선택')
+    await untilReady(picker)
+    await picker.setInputFiles({
       name: 'episode.mp4',
       mimeType: 'video/mp4',
       buffer: Buffer.from('abcdefghijkl'),
@@ -178,7 +180,9 @@ test('US-09 업로드를 멈췄다가 누락 파트만 이어서 올린다', asy
     })
     const completed = await mockUpload(page, { totalParts: 4, hold })
     await page.goto('/studio/upload')
-    await page.getByLabel('업로드할 영상 선택').setInputFiles({
+    const picker = page.getByLabel('업로드할 영상 선택')
+    await untilReady(picker)
+    await picker.setInputFiles({
       name: 'episode.mp4',
       mimeType: 'video/mp4',
       buffer: Buffer.from('abcdefghijklmnop'),

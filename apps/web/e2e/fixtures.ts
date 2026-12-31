@@ -1,5 +1,5 @@
 import { createUser, setUserEmailVerified } from '@aidream/db'
-import { test as base } from '@playwright/test'
+import { expect, test as base, type Locator } from '@playwright/test'
 
 /**
  * 앱은 레이트리밋 신원으로 `X-Forwarded-For` 의 첫 값을 쓴다.
@@ -51,3 +51,17 @@ export async function createMember(
 }
 
 export { expect } from '@playwright/test'
+
+/**
+ * 화면이 이 요소를 이어받을 때까지 기다린다. 그전에 넣은 파일이나 누른 클릭은
+ * 받을 처리기가 없어 사라진다 — 느린 기계에서만 가끔 실패하는 검사가 된다.
+ */
+export async function untilReady(target: Locator): Promise<void> {
+  await expect
+    .poll(() =>
+      target.evaluate((element) =>
+        Object.keys(element).some((key) => key.startsWith('__reactProps$')),
+      ),
+    )
+    .toBe(true)
+}

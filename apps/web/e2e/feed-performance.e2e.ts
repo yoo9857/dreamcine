@@ -45,7 +45,9 @@ test('1000개 에피소드에서 피드 API p95가 300ms 이하이다', async ({
     }),
   )
 
-  const first = await request.get('/api/feed?type=popular&limit=20')
+  // 인기 피드의 첫 쪽은 개수별로 Redis 에 잠시 남는다. 다른 검사가 20개짜리를 먼저
+  // 부르면 작품이 거의 없던 때의 목록을 받으므로, 아무도 쓰지 않는 개수로 부른다.
+  const first = await request.get('/api/feed?type=popular&limit=19')
   expect(first.status()).toBe(200)
   const firstBody = (await first.json()) as { nextCursor: string | null }
   expect(firstBody.nextCursor).not.toBeNull()
