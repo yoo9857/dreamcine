@@ -28,6 +28,7 @@ function dependencies(): DeleteAccountDependencies {
     sendRecoveryMail: vi.fn().mockResolvedValue(undefined),
     schedulePurge: vi.fn().mockResolvedValue(undefined),
     reportScheduleFailure: vi.fn(),
+    disconnectSocial: vi.fn().mockResolvedValue(undefined),
   }
 }
 
@@ -64,6 +65,7 @@ describe('deleteAccount', () => {
       USER.id,
       30 * 24 * 60 * 60 * 1000,
     )
+    expect(deps.disconnectSocial).toHaveBeenCalledWith(USER.id)
   })
 
   it('rejects a mismatched handle without mutating data', async () => {

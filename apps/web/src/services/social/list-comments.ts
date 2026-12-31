@@ -1,4 +1,5 @@
 import {
+  vipBadge,
   type CommentListQuery,
   type CommentThreadItem,
   type Page,
@@ -58,6 +59,7 @@ function toResponse(
       avatarUrl: avatarUrl(row.user.avatarKey),
       tier: row.user.tier,
       isVerified: row.user.verifiedAt !== null,
+      ...vipBadge(row.user.vipUntil),
     },
   }
 }

@@ -11,6 +11,7 @@ import {
   createVerificationToken,
   findUserByEmail,
   findUserByHandle,
+  type CreateUserData,
 } from '@aidream/db'
 
 import { hashPassword } from '@/src/auth/password'
@@ -47,7 +48,7 @@ export function createOneTimeToken(): string {
 }
 
 /** O02_EXCEPTION_POLICY.md §4-2 — 문맥을 아는 곳에서 구체화한다. */
-function specifyConflict(error: unknown): unknown {
+export function specifyConflict(error: unknown): unknown {
   if (!(error instanceof AppError) || error.code !== 'E_DB_CONFLICT') {
     return error
   }
@@ -60,6 +61,21 @@ function specifyConflict(error: unknown): unknown {
     return new AppError('E_USER_HANDLE_TAKEN', undefined, error)
   }
   return error
+}
+
+/** 가입 방법이 무엇이든 같은 문서 버전에 대한 동의를 남긴다. */
+export function signupConsents(
+  input: Pick<SignupInput, 'acceptTerms' | 'marketingConsent'>,
+): NonNullable<CreateUserData['consents']> {
+  return [
+    { kind: 'TOS', version: TERMS_VERSION, granted: input.acceptTerms },
+    { kind: 'PRIVACY', version: PRIVACY_VERSION, granted: input.acceptTerms },
+    {
+      kind: 'MARKETING',
+      version: MARKETING_CONSENT_VERSION,
+      granted: input.marketingConsent,
+    },
+  ]
 }
 
 async function createAccount(
@@ -78,23 +94,7 @@ async function createAccount(
       gender: input.gender ?? null,
       signupPurpose: input.signupPurpose ?? null,
       country: input.country ?? null,
-      consents: [
-        {
-          kind: 'TOS',
-          version: TERMS_VERSION,
-          granted: input.acceptTerms,
-        },
-        {
-          kind: 'PRIVACY',
-          version: PRIVACY_VERSION,
-          granted: input.acceptTerms,
-        },
-        {
-          kind: 'MARKETING',
-          version: MARKETING_CONSENT_VERSION,
-          granted: input.marketingConsent,
-        },
-      ],
+      consents: signupConsents(input),
     })
   } catch (error: unknown) {
     throw specifyConflict(error)

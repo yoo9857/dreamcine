@@ -13,5 +13,6 @@ describe('series search creator metadata', () => {
     const sql = query.mock.calls[0]?.[0].sql
     expect(sql).toContain('creator.tier AS "creatorTier"')
     expect(sql).toContain('creator.verified_at AS "creatorVerifiedAt"')
+    expect(sql).toContain('creator.vip_until AS "creatorVipUntil"')
   })
 })

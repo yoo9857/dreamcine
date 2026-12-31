@@ -1,10 +1,11 @@
-import type {
-  Category,
-  Chapter,
-  Credit,
-  EpisodeMetaView,
-  EpisodeTranslation,
-  SubtitleTrack,
+import {
+  vipBadge,
+  type Category,
+  type Chapter,
+  type Credit,
+  type EpisodeMetaView,
+  type EpisodeTranslation,
+  type SubtitleTrack,
 } from '@aidream/core'
 import { db } from '../client.js'
 import { executeDb } from '../errors.js'
@@ -78,6 +79,7 @@ export function findEpisodeMetaView(
                 avatarKey: true,
                 tier: true,
                 verifiedAt: true,
+                vipUntil: true,
               },
             },
           },
@@ -188,6 +190,7 @@ export function findEpisodeMetaView(
         avatarUrl: row.series.owner.avatarKey,
         tier: row.series.owner.tier,
         isVerified: row.series.owner.verifiedAt !== null,
+        ...vipBadge(row.series.owner.vipUntil),
       },
       publishedAt: row.publishedAt,
       viewCount: row.viewCount.toString(),

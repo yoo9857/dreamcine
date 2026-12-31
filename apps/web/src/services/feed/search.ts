@@ -6,7 +6,7 @@ import type {
   TagFeedQuery,
   TrendingTag,
 } from '@aidream/core'
-import { AppError } from '@aidream/core'
+import { AppError, vipBadge } from '@aidream/core'
 import {
   decodeCursor,
   encodeCursor,
@@ -72,6 +72,7 @@ function mapSearchRow(
         avatarUrl: avatarUrl(row.creatorAvatarKey),
         tier: row.creatorTier,
         isVerified: row.creatorVerifiedAt !== null,
+        ...vipBadge(row.creatorVipUntil),
       },
     }
   }

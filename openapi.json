@@ -13,6 +13,7 @@
   "tags": [
     { "name": "help", "description": "Public guide and catalog" },
     { "name": "messages", "description": "1:1 메시지 (T18)" },
+    { "name": "rewards", "description": "포인트 · VIP (T21)" },
     {
       "name": "auth",
       "description": "인증 · 계정 라이프사이클"
@@ -95,7 +96,8 @@
           "displayName": { "type": "string" },
           "avatarUrl": { "type": ["string", "null"], "format": "uri" },
           "tier": { "type": "string" },
-          "isVerified": { "type": "boolean" }
+          "isVerified": { "type": "boolean" },
+          "isVip": { "type": "boolean" }
         }
       },
       "DirectMessage": {
@@ -205,6 +207,104 @@
             }
           }
         }
+      },
+      "SocialProfile": {
+        "type": "object",
+        "required": [
+          "handle",
+          "displayName",
+          "birthDate",
+          "acceptTerms",
+          "marketingConsent"
+        ],
+        "properties": {
+          "handle": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,20}$"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "FEMALE",
+              "MALE",
+              "NON_BINARY",
+              "OTHER",
+              "PREFER_NOT_TO_SAY"
+            ]
+          },
+          "signupPurpose": {
+            "type": "string",
+            "enum": ["VIEWER", "CREATOR", "BOTH"]
+          },
+          "country": {
+            "type": "string",
+            "enum": ["KR", "US", "CN", "JP"]
+          },
+          "acceptTerms": {
+            "type": "boolean",
+            "enum": [true]
+          },
+          "marketingConsent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AppleSignInRequest": {
+        "type": "object",
+        "required": ["identityToken", "nonce"],
+        "properties": {
+          "identityToken": {
+            "type": "string"
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16,
+            "description": "원문. Apple 에는 SHA-256 만 보낸다"
+          },
+          "authorizationCode": {
+            "type": "string"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/SocialProfile"
+          }
+        }
+      },
+      "AppleSignInResponse": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["SIGNED_IN"]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": ["status", "email"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["PROFILE_REQUIRED"]
+              },
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          }
+        ]
       },
       "SignupRequest": {
         "type": "object",
@@ -582,6 +682,193 @@
                 "height": { "type": "integer", "minimum": 1 }
               }
             }
+          },
+          "access": { "$ref": "#/components/schemas/PlaybackAccess" }
+        }
+      },
+      "PlaybackAccess": {
+        "type": "object",
+        "required": ["isOpen", "previewSec", "maxQuality", "canDownload"],
+        "properties": {
+          "isOpen": {
+            "type": "boolean"
+          },
+          "previewSec": {
+            "type": ["integer", "null"]
+          },
+          "maxQuality": {
+            "type": ["integer", "null"]
+          },
+          "canDownload": {
+            "type": "boolean"
+          }
+        },
+        "description": "포인트 제도가 켜져 있을 때만 온다 (T21)"
+      },
+      "Rewards": {
+        "type": "object",
+        "required": [
+          "balance",
+          "freeEpisodesLeft",
+          "episodeCost",
+          "attendance",
+          "roulette",
+          "ads",
+          "vip",
+          "storeAccountToken"
+        ],
+        "properties": {
+          "balance": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "freeEpisodesLeft": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "episodeCost": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attendance": {
+            "type": "object",
+            "required": ["points", "streakDay", "claimedToday"],
+            "properties": {
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "streakDay": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "claimedToday": {
+                "type": "boolean"
+              }
+            }
+          },
+          "roulette": {
+            "type": "object",
+            "required": ["slots", "spunToday"],
+            "properties": {
+              "slots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["points", "percent"],
+                  "properties": {
+                    "points": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "percent": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "spunToday": {
+                "type": "boolean"
+              }
+            }
+          },
+          "ads": {
+            "type": "object",
+            "required": ["isAvailable", "points", "watchedToday", "dailyMax"],
+            "properties": {
+              "isAvailable": {
+                "type": "boolean"
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "watchedToday": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dailyMax": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "vip": {
+            "type": "object",
+            "required": ["isActive", "expiresAt", "willRenew"],
+            "properties": {
+              "isActive": {
+                "type": "boolean"
+              },
+              "expiresAt": {
+                "type": ["string", "null"],
+                "format": "date-time"
+              },
+              "willRenew": {
+                "type": "boolean"
+              }
+            }
+          },
+          "storeAccountToken": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          }
+        }
+      },
+      "RewardClaim": {
+        "type": "object",
+        "required": ["points", "slotIndex", "rewards"],
+        "properties": {
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "slotIndex": {
+            "type": ["integer", "null"]
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/Rewards"
+          }
+        }
+      },
+      "PointHistoryEntry": {
+        "type": "object",
+        "required": ["id", "kind", "amount", "createdAt", "episode"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": {
+            "type": "string",
+            "enum": ["ATTENDANCE", "ROULETTE", "AD_REWARD", "EPISODE_UNLOCK"]
+          },
+          "amount": { "type": "integer" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "episode": {
+            "type": ["object", "null"],
+            "required": ["id", "title"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" }
+            }
+          }
+        }
+      },
+      "EpisodeUnlock": {
+        "type": "object",
+        "required": ["isOpen", "spent", "rewards"],
+        "properties": {
+          "isOpen": {
+            "type": "boolean"
+          },
+          "spent": {
+            "type": "string",
+            "enum": ["NONE", "FREE", "POINTS"]
+          },
+          "rewards": {
+            "$ref": "#/components/schemas/Rewards"
           }
         }
       },
@@ -1659,6 +1946,645 @@
         }
       }
     },
+    "/rewards": {
+      "get": {
+        "tags": ["rewards"],
+        "summary": "포인트, 출석, 룰렛, 광고, VIP 상태",
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "비회원에게는 규칙과 빈 지갑",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rewards"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/history": {
+      "get": {
+        "tags": ["rewards"],
+        "summary": "포인트 내역",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "최근 내역부터",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PointHistoryEntry"
+                      }
+                    },
+                    "nextCursor": { "type": ["string", "null"] }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "인증 필요" },
+          "404": { "description": "E_NOT_FOUND — 이 서버에서 켜지 않음" }
+        }
+      }
+    },
+    "/rewards/attendance": {
+      "post": {
+        "tags": ["rewards"],
+        "summary": "오늘 출석",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "이미 했으면 points 가 0",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardClaim"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E_AUTH_REQUIRED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/roulette": {
+      "post": {
+        "tags": ["rewards"],
+        "summary": "오늘의 룰렛",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "이미 돌렸으면 points 가 0, slotIndex 가 null",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardClaim"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E_AUTH_REQUIRED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rewards/ads/admob": {
+      "get": {
+        "tags": ["rewards"],
+        "summary": "AdMob 서버 측 확인 알림",
+        "description": "Google 이 부른다. 질의 문자열의 ECDSA 서명으로 확인한다.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "서명이 맞으면 주지 않은 경우에도 200",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["received"],
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "E_VALIDATION — 서명이 맞지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/episodes/{id}/unlock": {
+      "post": {
+        "tags": ["rewards"],
+        "summary": "회차 열기",
+        "description": "무료 편수를 먼저 쓰고 그다음 포인트를 쓴다. VIP 와 자기 작품은 쓰지 않는다.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "모자라면 isOpen 이 false 이고 아무것도 쓰지 않는다",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpisodeUnlock"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E_AUTH_REQUIRED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "E_PERM_AGE_RESTRICTED / E_SOCIAL_BLOCKED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND / E_EPISODE_NOT_FOUND",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "E_EPISODE_NOT_PUBLISHED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/membership/apple": {
+      "post": {
+        "tags": ["rewards"],
+        "summary": "App Store 구독 등록",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["signedTransaction"],
+                "properties": {
+                  "signedTransaction": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "반영한 뒤의 상태",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rewards"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "E_AUTH_REQUIRED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "E_VALIDATION — 서명, 상품, 계정이 맞지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/membership/apple/notifications": {
+      "post": {
+        "tags": ["rewards"],
+        "summary": "App Store Server Notifications V2",
+        "description": "Apple 이 부른다. 본문의 JWS 서명으로 확인한다.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["signedPayload"],
+                "properties": {
+                  "signedPayload": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "받았다",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["received"],
+                  "properties": {
+                    "received": {
+                      "type": "boolean",
+                      "enum": [true]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "E_VALIDATION — 서명이 맞지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/signup": {
       "post": {
         "tags": ["auth"],
@@ -1723,6 +2649,171 @@
           },
           "429": {
             "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/social": {
+      "get": {
+        "tags": ["auth"],
+        "summary": "이 서버에서 켜 둔 소셜 로그인",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "공급자 목록. 없으면 빈 배열",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["providers"],
+                  "properties": {
+                    "providers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": ["apple"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/apple": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Apple 로 로그인 (iOS 앱)",
+        "description": "레이트리밋 20회 / 10분 (IP). 처음 온 사람은 PROFILE_REQUIRED 를 받고, 가입 정보를 profile 에 담아 같은 토큰으로 다시 보낸다.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppleSignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SIGNED_IN 이면 세션 쿠키가 함께 온다",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "SIGNED_IN 일 때만"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppleSignInResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "E_AUTH_ACCOUNT_SUSPENDED / E_PERM_DENIED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "E_NOT_FOUND — 이 서버에서 Apple 로그인을 켜지 않음",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "E_USER_EMAIL_TAKEN / E_USER_HANDLE_TAKEN",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "E_VALIDATION",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "E_RATE_LIMITED",
+            "headers": {
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "E_AUTH_OAUTH_FAILED — 토큰이 맞지 않거나 Apple 에 연결할 수 없음",
             "headers": {
               "X-Request-Id": {
                 "$ref": "#/components/headers/XRequestId"

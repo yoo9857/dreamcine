@@ -39,6 +39,7 @@ export function userFixture(overrides: Partial<User> = {}): User {
     tier: 'BRONZE',
     tierPoints: 0,
     tierEvaluatedAt: null,
+    vipUntil: null,
     roleGrantedAt: null,
     roleGrantedBy: null,
     bannerKey: null,

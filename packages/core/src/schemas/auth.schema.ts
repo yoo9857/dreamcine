@@ -124,6 +124,24 @@ export const SignupSchema = z.object({
   marketingConsent: z.boolean(),
 })
 
+/** 이메일과 비밀번호 대신 공급자가 신원을 확인해 주는 가입의 나머지 항목. */
+export const SocialProfileSchema = SignupSchema.omit({
+  email: true,
+  password: true,
+})
+
+/**
+ * iOS 앱의 "Apple로 로그인". `nonce` 는 원문이며, 앱은 Apple 에 그 SHA-256 만
+ * 보낸다. 토큰을 가로챈 쪽은 원문을 모르므로 다시 쓸 수 없다.
+ * `profile` 은 처음 가입할 때 두 번째 요청에만 싣는다.
+ */
+export const AppleSignInSchema = z.object({
+  identityToken: z.string().min(1).max(10_000),
+  nonce: z.string().min(16).max(200),
+  authorizationCode: z.string().min(1).max(2_000).optional(),
+  profile: SocialProfileSchema.optional(),
+})
+
 export const LoginSchema = z.object({
   email: LoginIdentifierSchema,
   password: z.string().min(1),
@@ -156,3 +174,6 @@ export type RequestPasswordResetInput = z.infer<
 >
 export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>
 export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>
+
+export type SocialProfileInput = z.infer<typeof SocialProfileSchema>
+export type AppleSignInInput = z.infer<typeof AppleSignInSchema>

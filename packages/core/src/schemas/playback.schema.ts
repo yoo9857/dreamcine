@@ -30,6 +30,16 @@ export const PlaybackRenditionSchema = z.object({
   height: z.number().int().positive(),
 })
 
+/** 포인트 제도가 켜져 있을 때만 온다. 없으면 모두 열려 있다. */
+export const PlaybackAccessSchema = z.object({
+  isOpen: z.boolean(),
+  /** 열지 않은 회차에서 보여 줄 앞부분. 열려 있으면 `null`. */
+  previewSec: z.number().int().positive().nullable(),
+  /** 고를 수 있는 화질의 짧은 변. 제한이 없으면 `null`. */
+  maxQuality: z.number().int().positive().nullable(),
+  canDownload: z.boolean(),
+})
+
 export const PlaybackResponseSchema = z.object({
   episodeId: z.string(),
   masterUrl: z.string().url(),
@@ -40,6 +50,8 @@ export const PlaybackResponseSchema = z.object({
   startAtSec: z.number().int().min(0),
   renditions: z.array(PlaybackRenditionSchema),
   subtitles: z.array(SubtitleTrackResponseSchema),
+  access: PlaybackAccessSchema.optional(),
 })
 
+export type PlaybackAccess = z.infer<typeof PlaybackAccessSchema>
 export type PlaybackResponse = z.infer<typeof PlaybackResponseSchema>

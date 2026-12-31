@@ -284,6 +284,7 @@ export interface CommentThreadRow {
     readonly avatarKey: string | null
     readonly tier: MemberTier
     readonly verifiedAt: Date | null
+    readonly vipUntil?: Date | null
   }
   readonly replies: readonly Omit<CommentThreadRow, 'replies'>[]
 }
@@ -299,6 +300,7 @@ const COMMENT_AUTHOR_SELECT = {
   avatarKey: true,
   tier: true,
   verifiedAt: true,
+  vipUntil: true,
 } as const
 
 export function listCommentThreadsByEpisode(options: {

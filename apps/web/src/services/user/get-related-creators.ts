@@ -1,4 +1,4 @@
-import { AppError, type PublicUserSummary } from '@aidream/core'
+import { AppError, vipBadge, type PublicUserSummary } from '@aidream/core'
 import { findUserByHandle, listRelatedCreators } from '@aidream/db'
 import { avatarUrl } from '@aidream/storage/cdn'
 
@@ -20,6 +20,7 @@ export async function getRelatedCreators(
     avatarUrl: avatarUrl(creator.avatarKey),
     tier: creator.tier,
     isVerified: creator.verifiedAt !== null,
+    ...vipBadge(creator.vipUntil),
     followerCount: creator.followerCount,
     seriesCount: creator.seriesCount,
   }))

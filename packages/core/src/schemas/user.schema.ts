@@ -20,6 +20,8 @@ export const PublicUserSchema = z.object({
   tier: z.enum(MemberTier),
   /** 인증 채널 배지. 등급 배지와 별개다 — 하나는 실적, 하나는 신원이다. */
   isVerified: z.boolean(),
+  /** VIP 배지. 구독 중일 때만 담는다. 돈으로 사는 표시라 등급이나 인증과 섞지 않는다. */
+  isVip: z.boolean().optional(),
 })
 
 export type PublicUser = z.infer<typeof PublicUserSchema>

@@ -3,11 +3,13 @@ import {
   ACCOUNT_DELETION_CANCEL_TOKEN_PREFIX,
   createVerificationToken,
   deleteVerificationTokensFor,
+  findAuthRefreshToken,
   findUserById,
   requestAccountDeletion,
 } from '@aidream/db'
 import { enqueue, QUEUE } from '@aidream/queue'
 
+import { APPLE_PROVIDER, revokeAppleToken } from '@/src/auth/apple'
 import { verifyPassword } from '@/src/auth/password'
 import { getLogger } from '@/src/lib/logger'
 import {
@@ -37,6 +39,8 @@ export interface DeleteAccountDependencies {
   readonly sendRecoveryMail: typeof sendAccountDeletionCancelMail
   readonly schedulePurge: (userId: string, delayMs: number) => Promise<void>
   readonly reportScheduleFailure: (error: unknown, userId: string) => void
+  /** 연결된 소셜 계정이 있으면 공급자 쪽 연결도 끊는다. */
+  readonly disconnectSocial: (userId: string) => Promise<void>
 }
 
 const PRODUCTION_DEPENDENCIES: DeleteAccountDependencies = {
@@ -61,6 +65,7 @@ const PRODUCTION_DEPENDENCIES: DeleteAccountDependencies = {
   reportScheduleFailure: (error, userId) => {
     getLogger().error({ err: error, userId }, 'account purge enqueue failed')
   },
+  disconnectSocial: disconnectApple,
 }
 
 export async function deleteAccount(
@@ -133,5 +138,19 @@ export async function deleteAccount(
     // 이미 철회 의사를 밝힌 계정과 콘텐츠가 재노출되므로 여기서는 성공을 유지한다.
     dependencies.reportScheduleFailure(error, input.userId)
   }
+  await dependencies.disconnectSocial(input.userId)
   return { scheduledPurgeAt: result.scheduledPurgeAt.toISOString() }
+}
+
+/**
+ * 공급자 장애가 탈퇴를 막으면 안 되므로 기록만 남긴다. 유예 기간에 되돌린 사람은
+ * 다시 로그인할 때 같은 Apple 신원으로 이어진다.
+ */
+async function disconnectApple(userId: string): Promise<void> {
+  try {
+    const token = await findAuthRefreshToken(userId, APPLE_PROVIDER)
+    if (token !== null) await revokeAppleToken(token)
+  } catch (error: unknown) {
+    getLogger().error({ err: error, userId }, 'apple token revocation failed')
+  }
 }

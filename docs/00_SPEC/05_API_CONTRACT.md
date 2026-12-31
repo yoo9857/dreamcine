@@ -47,6 +47,8 @@ GET /api/feed?limit=20&cursor=eyJzIjo...
 | POST | `/api/auth/signup` | — | 이메일 회원가입 → 인증메일 발송 |
 | GET | `/api/auth/handle?wanted=` | — | 가입 화면이 미리 보여 줄 아이디. 이미 쓰였거나 예약어면 숫자를 붙인 빈 아이디를 준다 |
 | POST | `/api/auth/verify` | — | 이메일 인증 토큰 확인 |
+| GET | `/api/auth/social` | — | 이 서버에서 켜 둔 소셜 로그인 목록 |
+| POST | `/api/auth/apple` | — | Apple 로 로그인 (iOS 앱). 성공 시 세션 쿠키 |
 | * | `/api/auth/[...nextauth]` | — | Auth.js 위임 (로그인/로그아웃/OAuth) |
 | POST | `/api/auth/password/forgot` | — | 재설정 메일 |
 | POST | `/api/auth/password/reset` | — | 토큰으로 비밀번호 변경 |
@@ -63,6 +65,17 @@ Errors:   E_USER_EMAIL_TAKEN, E_USER_HANDLE_TAKEN, E_VALIDATION, E_RATE_LIMITED
 
 // GET /api/auth/handle?wanted=ohhanbin        (60회 / 10분, IP)
 Response: 200 { handle: string, available: boolean }   // available=false 면 handle 은 대신 쓸 수 있는 값
+```
+
+```ts
+// POST /api/auth/apple
+Request:  { identityToken: string, nonce: string(min 16, 원문), authorizationCode?: string,
+            profile?: { handle, displayName, birthDate, acceptTerms: true, marketingConsent,
+                        gender?, signupPurpose?, country? } }
+Response: 200 { status: 'SIGNED_IN' } + Set-Cookie (웹과 같은 세션 쿠키)
+        | 200 { status: 'PROFILE_REQUIRED', email }   // 처음 온 사람. profile 을 담아 다시 보낸다
+Errors:   E_AUTH_OAUTH_FAILED, E_AUTH_ACCOUNT_SUSPENDED, E_USER_EMAIL_TAKEN,
+          E_USER_HANDLE_TAKEN, E_NOT_FOUND(켜지 않음), E_VALIDATION, E_RATE_LIMITED
 ```
 
 ## 3. 업로드 (T05)
@@ -192,7 +205,8 @@ Response: 200 {
   posterUrl?: string,
   durationSec: number,
   startAtSec: number,           // 이어보기 위치 (로그인 시)
-  renditions: [{ name, width, height }]
+  renditions: [{ name, width, height }],
+  access?: { isOpen, previewSec: number | null, maxQuality: number | null, canDownload }  // §7-3. 꺼져 있으면 없다
 }
 Errors: E_EPISODE_NOT_FOUND, E_EPISODE_NOT_PUBLISHED, E_ASSET_NOT_READY,
         E_PERM_AGE_RESTRICTED, E_SOCIAL_BLOCKED
@@ -207,7 +221,7 @@ Response: 204 (본문 없음) + 서명된 HttpOnly 연령확인 쿠키 (1시간)
 - A12/A15 는 confirmed=true 를 요구한다.
 - A19 는 인증과 birthYear 를 모두 요구하고, 현재연도-birthYear >= 19 여야 한다.
 - 쿠키는 episodeId·ageRating·만료시각을 AUTH_SECRET 으로 서명하고
-  Path=/api/episodes/{episodeId}/playback, HttpOnly, Secure(프로덕션), SameSite=Lax 로 발급한다.
+  Path=/api/episodes/{episodeId}, HttpOnly, Secure(프로덕션), SameSite=Lax 로 발급한다.
 Errors: E_EPISODE_NOT_FOUND, E_AUTH_REQUIRED, E_PERM_AGE_RESTRICTED
 ```
 
@@ -355,6 +369,51 @@ Errors   E_EPISODE_NOT_FOUND, E_PERM_NOT_OWNER, E_ASSET_NOT_READY, E_SUBTITLE_IN
 
 회수되었거나 취소된 일감이면 `E_SUBTITLE_NOT_FOUND` 이고, 엔진은 그 일을 멈춘다.
 
+## 7-3. 포인트 · VIP (T21)
+
+`REWARDS_ENABLED=true` 일 때만 있다. 꺼져 있으면 아래는 모두 `E_NOT_FOUND` 이고 재생 응답에
+`access` 가 없다. 숫자는 `packages/core/src/rules/rewards.ts` 가 정본이다.
+
+| 메서드 | 경로 | 인증 | 설명 |
+|---|---|---|---|
+| GET | `/api/rewards` | 선택 | 포인트, 남은 무료 편수, 출석판, 룰렛, 광고, VIP. 비회원에게는 규칙만 |
+| GET | `/api/rewards/history` | 필수 | 포인트 내역 (커서) |
+| POST | `/api/rewards/attendance` | 필수 | 오늘 출석 |
+| POST | `/api/rewards/roulette` | 필수 | 오늘의 룰렛. 서버가 뽑는다 |
+| GET | `/api/rewards/ads/admob` | 서명 | Google 이 부르는 광고 보상 알림 |
+| POST | `/api/episodes/:id/unlock` | 필수 | 회차 열기. 무료 편수, 그다음 포인트 |
+| POST | `/api/membership/apple` | 필수 | 앱이 산 App Store 구독 등록 |
+| POST | `/api/membership/apple/notifications` | 서명 | Apple 이 부르는 갱신·해지·환불 알림 |
+
+```ts
+Rewards { balance, freeEpisodesLeft, episodeCost,
+          attendance: { points: number[], streakDay, claimedToday },
+          roulette: { slots: { points, percent }[], spunToday },
+          ads: { isAvailable, points, watchedToday, dailyMax },
+          vip: { isActive, expiresAt: string | null, willRenew },
+          storeAccountToken: uuid | null }
+
+// GET /api/rewards/history?limit&cursor
+Response 200 { items: { id, kind: 'ATTENDANCE' | 'ROULETTE' | 'AD_REWARD' | 'EPISODE_UNLOCK', amount, createdAt,
+                        episode: { id, title } | null }[], nextCursor }       // 쓴 것은 amount 가 음수
+Errors   E_FEED_INVALID_CURSOR
+// 출석, 룰렛
+Response 200 { points, slotIndex: number | null, rewards: Rewards }   // 오늘 이미 받았으면 points 0
+// POST /api/episodes/:id/unlock
+Response 200 { isOpen, spent: 'NONE' | 'FREE' | 'POINTS', rewards }   // 모자라면 isOpen false
+Errors   E_EPISODE_NOT_FOUND, E_EPISODE_NOT_PUBLISHED, E_SOCIAL_BLOCKED, E_PERM_AGE_RESTRICTED
+// POST /api/membership/apple
+Request  { signedTransaction: string }    // StoreKit 2 의 jwsRepresentation
+Response 200 Rewards
+Errors   E_VALIDATION (서명·앱·상품·계정이 맞지 않음)
+```
+
+- 이미 받은 보상과 모자란 포인트는 오류가 아니다. 두 번 눌러도 화면이 깨지지 않는다.
+- 광고 알림은 서명이 맞으면 포인트를 주지 않은 경우에도 200 이다. 아니면 Google 이 다시 보낸다.
+- 앱은 광고를 띄울 때 `userIdentifier` 에 `GET /api/me` 의 `id` 를 넣는다.
+- 앱은 구매할 때 `appAccountToken` 에 `storeAccountToken` 을 넣는다. 다른 회원의 값이 든 거래는 거절한다.
+- `PublicUser.isVip` 은 구독 중일 때만 `true` 로 온다.
+
 ## 8. 신고 · 심사 (T12)
 
 | 메서드 | 경로 | 권한 | 설명 |
@@ -412,6 +471,11 @@ Response 503: { status: 'degraded', checks: { db: 'ok', redis: 'fail', storage: 
 | `POST /api/episodes/*/age-confirm` | 10회 / 10분 | userId 또는 IP |
 | `POST /api/episodes/*/progress` | 10회 / 1분 | userId+episodeId |
 | `POST /api/episodes/*/views` | 10회 / 1분 | userId 또는 IP |
+| `GET /api/rewards` | 120회 / 1분 | userId 또는 IP |
+| `POST /api/rewards/*` | 20회 / 1분 | userId |
+| `POST /api/episodes/*/unlock` | 60회 / 1분 | userId |
+| `POST /api/membership/apple` | 30회 / 10분 | userId |
+| 광고·App Store 알림 | 1200회 / 1분 | IP |
 | 기타 인증 API | 300회 / 1분 | userId |
 | 기타 공개 API | 100회 / 1분 | IP |
 

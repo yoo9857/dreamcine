@@ -104,6 +104,12 @@ export const ServerEnvSchema = z.object({
   AUTH_GOOGLE_ID: z.string().optional(),
   AUTH_GOOGLE_SECRET: z.string().optional(),
 
+  // Apple 로 로그인. CLIENT_ID 가 있어야 켜진다. 나머지 셋은 탈퇴 때 연결을 끊는 데 쓴다.
+  APPLE_SIGN_IN_CLIENT_ID: z.string().optional(),
+  APPLE_TEAM_ID: z.string().optional(),
+  APPLE_SIGN_IN_KEY_ID: z.string().optional(),
+  APPLE_SIGN_IN_PRIVATE_KEY: z.string().optional(),
+
   S3_ENDPOINT: z.string().url(),
   S3_REGION: z.string().min(1),
   S3_ACCESS_KEY_ID: z.string().min(1),

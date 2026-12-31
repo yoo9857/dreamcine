@@ -66,7 +66,9 @@ docs/
 │  ├─ T15_METADATA_UPGRADE.md   회원 정보 · 콘텐츠 메타데이터 · SEO 표면 (ISS-019)
 │  ├─ T16_ROLE_TIERS.md         7단계 역할 사다리 · 회원 등급 (ISS-020)
 │  ├─ T18_DIRECT_MESSAGES.md    독자·작가 1:1 메시지 (ISS-023)
-│  └─ T19_SUBTITLES.md          외국어 영상 한국어 자막 제작 (ISS-024)
+│  ├─ T19_SUBTITLES.md          외국어 영상 한국어 자막 제작 (ISS-024)
+│  ├─ T20_APPLE_SIGN_IN.md      iOS 앱의 Apple 로그인 (ISS-025)
+│  └─ T21_REWARDS_VIP.md        VIP 구독 · 포인트 · 출석 · 룰렛 · 광고 보상
 │
 └─ 20_OPS/                      ← 운영 · 예외 · 유지보수
    ├─ O01_DEPLOY.md             Akamai VPS 배포 · 무중단 전환 · 롤백

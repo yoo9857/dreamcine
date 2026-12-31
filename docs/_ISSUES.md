@@ -760,3 +760,30 @@
 - 반영: `04_DOMAIN_MODEL`, `05_API_CONTRACT` §7-2, `06_MEDIA_PIPELINE` 키 구조,
   `08_UIUX_SPEC` §5, `09_ERROR_CATALOG`, `10_NFR` §4. 작업은 `T19_SUBTITLES.md`.
 - 상태: OPEN (자막을 다듬는 사람을 크리에이터로 둘지, 운영자도 고칠지 사용자 확인 대기)
+
+## [ISS-025] iOS 앱에서 Apple 로 로그인할 길이 없다
+
+- 발견 단계: T20/S1
+- 스펙 위치: `07_AUTH_SECURITY.md` §1, `T17_SIGNUP_CONSENT_COMPLETION.md` ("Google 등 OAuth 는
+  도입하지 않는다")
+- 사용자 요구 (2026-12-31): 로그인에 Apple 로그인과 Google 로그인을 도입한다. Google 은
+  사용자가 서버를 직접 손보기로 했고 Apple 을 먼저 진행한다.
+- 결정: T17 의 "OAuth 는 도입하지 않는다" 를 이 요구로 바꾼다. 앱이 받은 신원 토큰을
+  `POST /api/auth/apple` 이 검증하고 기존 DB 세션을 연다. 새 의존성과 마이그레이션은 없다.
+- 반영: `03_TECH_STACK`, `05_API_CONTRACT` §2, `07_AUTH_SECURITY` §1. 작업은 `T20_APPLE_SIGN_IN.md`.
+- 상태: OPEN (운영 환경 변수 등록과 배포 대기)
+
+## [ISS-026] 포인트와 VIP 구독이 없다
+
+- 발견 단계: T21/S1
+- 스펙 위치: `00_PRODUCT.md` (결제·유료구독은 Phase 3), `04_DOMAIN_MODEL.md`
+- 사용자 요구 (2026-12-31): 보너스에 VIP 월/년 구독, 출석체크, 룰렛, 포인트를 넣는다. 처음 10편은
+  무료이고 그 뒤에는 광고 2회로 1편을 연다. VIP 는 월 12,900원, 연간 20% 할인이며 다운로드, 광고
+  제거, 1080p, 드라마 무제한, 빠른 재생, 배지를 준다. 광고는 AdMob 을 쓴다.
+- 결정: 표 네 개(`point_wallet`, `point_entry`, `episode_unlock`, `membership`)와
+  `user.vip_until` 을 더한다. 기존 표의 값은 바꾸지 않는다. 새 의존성과 새 에러코드는 없다.
+- 함께 바뀐 계약: 연령 확인 쿠키의 `Path` 를 `/api/episodes/{id}/playback` 에서
+  `/api/episodes/{id}` 로 넓혔다. 회차 열기도 같은 확인을 봐야 볼 수 없는 회차에 포인트를 쓰지
+  않는다. 쿠키는 여전히 그 회차에만 가고, 서명과 만료는 그대로다.
+- 반영: `04_DOMAIN_MODEL`, `05_API_CONTRACT` §5·§7-3·§10. 작업은 `T21_REWARDS_VIP.md`.
+- 상태: OPEN (운영에서 꺼 둔 채 배포 대기. 켜기 전에 풀 문제는 T21 문서에 있다)

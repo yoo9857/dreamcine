@@ -2,6 +2,7 @@ import {
   AppError,
   LIMITS,
   sanitizeUserText,
+  vipBadge,
   type CommentResponse,
   type UpdateCommentInput,
 } from '@aidream/core'
@@ -67,6 +68,7 @@ async function runUpdateComment(
       avatarUrl: avatarUrl(user.avatarKey),
       tier: user.tier,
       isVerified: user.verifiedAt !== null,
+      ...vipBadge(user.vipUntil),
     },
   }
 }

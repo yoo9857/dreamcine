@@ -1,4 +1,4 @@
-import type { PublicUserSummary } from '@aidream/core'
+import { vipBadge, type PublicUserSummary } from '@aidream/core'
 import { listCreatorDirectory } from '@aidream/db'
 import { avatarUrl, cdnUrl } from '@aidream/storage/cdn'
 
@@ -57,6 +57,7 @@ export async function getFeaturedCreators(
       avatarUrl: avatarUrl(creator.avatarKey),
       tier: creator.tier,
       isVerified: creator.verifiedAt !== null,
+      ...vipBadge(creator.vipUntil),
       followerCount: creator.hideFollowerCount ? null : creator.followerCount,
       seriesCount: publicSeriesCount,
       monthlySeriesCount,

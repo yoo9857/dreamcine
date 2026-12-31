@@ -28,7 +28,8 @@ export function createAgeVerificationCookie(
 ): string {
   const payload = Buffer.from(JSON.stringify(input.claim)).toString('base64url')
   const signature = sign(payload, input.secret)
-  const path = `/api/episodes/${encodeURIComponent(input.claim.episodeId)}/playback`
+  // 재생 정보와 회차 열기(T21)가 같은 확인을 본다. 다른 회차에는 보내지 않는다.
+  const path = `/api/episodes/${encodeURIComponent(input.claim.episodeId)}`
   return [
     `${AGE_VERIFICATION_COOKIE}=${payload}.${signature}`,
     `Path=${path}`,

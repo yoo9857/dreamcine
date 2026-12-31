@@ -138,6 +138,17 @@ export const SubtitleJobStatus = [
   'FAILED',
 ] as const
 
+/** 포인트 장부의 종류 (T21). */
+export const PointEntryKind = [
+  'ATTENDANCE',
+  'ROULETTE',
+  'AD_REWARD',
+  'EPISODE_UNLOCK',
+] as const
+
+/** App Store 거래가 일어난 곳 (T21). */
+export const StoreEnvironment = ['PRODUCTION', 'SANDBOX'] as const
+
 export const AuthEventKind = [
   'SIGNUP',
   'LOGIN_SUCCESS',
@@ -188,5 +199,7 @@ export type ContentLicense = (typeof ContentLicense)[number]
 export type CreditRole = (typeof CreditRole)[number]
 export type SubtitleKind = (typeof SubtitleKind)[number]
 export type SubtitleJobStatus = (typeof SubtitleJobStatus)[number]
+export type PointEntryKind = (typeof PointEntryKind)[number]
+export type StoreEnvironment = (typeof StoreEnvironment)[number]
 export type AuthEventKind = (typeof AuthEventKind)[number]
 export type DeletionRequestStatus = (typeof DeletionRequestStatus)[number]

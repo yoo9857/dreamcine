@@ -10,10 +10,11 @@ import {
   findUserByHandle,
   getUserSocialState,
 } from '@aidream/db'
-import { avatarUrl } from '@aidream/storage/cdn'
 
 import { actorFromSession } from '@/src/auth/actor'
 import type { RouteSession } from '@/src/auth/types'
+
+import { toPublicUser } from './message-view'
 
 /**
  * `/messages?to={handle}` 진입 판정.
@@ -75,13 +76,7 @@ export async function prepareConversation(
   const permitted = can(actorFromSession(session), 'message.send')
   return {
     kind: 'NEW',
-    recipient: {
-      handle: recipient.handle,
-      displayName: recipient.displayName,
-      avatarUrl: avatarUrl(recipient.avatarKey),
-      tier: recipient.tier,
-      isVerified: recipient.verifiedAt !== null,
-    },
+    recipient: toPublicUser(recipient),
     denial: !gate.allowed
       ? gate.code
       : permitted

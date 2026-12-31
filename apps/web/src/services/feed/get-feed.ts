@@ -1,6 +1,7 @@
 import {
   AppError,
   aspectRatioOf,
+  vipBadge,
   type FeedItem,
   type FeedQuery,
   type MemberTier,
@@ -47,6 +48,7 @@ export interface CachedFeedRow {
    */
   readonly creatorTier?: MemberTier
   readonly creatorVerifiedAt?: string | null
+  readonly creatorVipUntil?: string | null
 }
 
 type CachedFeedPage = Page<CachedFeedRow>
@@ -105,6 +107,9 @@ export function toCachedFeedRow(row: FeedRow): CachedFeedRow {
     creatorAvatarKey: row.creatorAvatarKey,
     creatorTier: row.creatorTier,
     creatorVerifiedAt: row.creatorVerifiedAt?.toISOString() ?? null,
+    ...(row.creatorVipUntil === null || row.creatorVipUntil === undefined
+      ? {}
+      : { creatorVipUntil: row.creatorVipUntil.toISOString() }),
   }
 }
 
@@ -136,6 +141,7 @@ export function toPublicFeedItem(
       // 폴백으로 안전하다 — 없는 배지를 그리지 않는다.
       tier: row.creatorTier ?? 'BRONZE',
       isVerified: (row.creatorVerifiedAt ?? null) !== null,
+      ...vipBadge(row.creatorVipUntil),
     },
     isLiked,
   }

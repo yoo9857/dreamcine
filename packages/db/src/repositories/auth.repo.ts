@@ -240,6 +240,20 @@ export function findUserByAuthAccount(
   })
 }
 
+/** 탈퇴할 때 공급자와의 연결을 끊는 데 쓸 토큰. 없으면 `null`. */
+export function findAuthRefreshToken(
+  userId: string,
+  provider: string,
+): Promise<string | null> {
+  return executeDb(async () => {
+    const row = await db.account.findFirst({
+      where: { userId, provider },
+      select: { refresh_token: true },
+    })
+    return row?.refresh_token ?? null
+  })
+}
+
 export function unlinkAuthAccount(
   provider: string,
   providerAccountId: string,

@@ -45,6 +45,23 @@ function sessionTokenFrom(req: Request): string | undefined {
   return undefined
 }
 
+/**
+ * 앱 로그인처럼 Auth.js 를 거치지 않는 길에서 같은 세션 쿠키를 만든다.
+ * 이름과 속성은 Auth.js 가 만드는 것과 같아야 로그아웃과 만료가 함께 동작한다.
+ */
+export function sessionCookie(token: string, expires: Date): string {
+  const isSecure = process.env.APP_URL?.startsWith('https://') ?? true
+  const [secureName, plainName] = SESSION_COOKIE_NAMES
+  return [
+    `${isSecure ? secureName : plainName}=${token}`,
+    'Path=/',
+    `Expires=${expires.toUTCString()}`,
+    'HttpOnly',
+    'SameSite=Lax',
+    ...(isSecure ? ['Secure'] : []),
+  ].join('; ')
+}
+
 /** 만료된 쿠키를 지울지 판단하려면 "쿠키가 있었는가" 를 알아야 한다. */
 export function hasSessionCookie(req: Request): boolean {
   return sessionTokenFrom(req) !== undefined

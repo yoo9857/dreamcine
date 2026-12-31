@@ -1,5 +1,6 @@
 import {
   LIMITS,
+  vipBadge,
   type ConversationSummary,
   type MessageResponse,
   type PublicUser,
@@ -20,6 +21,7 @@ export function toPublicUser(party: MessagingPartyRow): PublicUser {
     avatarUrl: avatarUrl(party.avatarKey),
     tier: party.tier,
     isVerified: party.verifiedAt !== null,
+    ...vipBadge(party.vipUntil),
   }
 }
 

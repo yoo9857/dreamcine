@@ -28,6 +28,7 @@ export interface MessagingPartyRow {
   readonly avatarKey: string | null
   readonly tier: MemberTier
   readonly verifiedAt: Date | null
+  readonly vipUntil?: Date | null
   readonly role: UserRole
   readonly status: UserStatus
   readonly dmPolicy: DmPolicy
@@ -62,6 +63,7 @@ const PARTY_SELECT = {
   avatarKey: true,
   tier: true,
   verifiedAt: true,
+  vipUntil: true,
   role: true,
   status: true,
   dmPolicy: true,

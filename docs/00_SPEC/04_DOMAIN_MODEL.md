@@ -38,6 +38,10 @@ User ──┬──< Series ──< Season ──< Episode >── VideoAsset �
        ├──< RoleGrant                 (역할 변경 이력. 부여자도 User)
        ├──< Playlist ──< PlaylistItem (시청자 재생목록)
        ├──1 UserDeletionRequest       (탈퇴 유예)
+       ├──1 PointWallet               (포인트 잔액·출석, T21)
+       ├──< PointEntry                (포인트 장부, T21)
+       ├──< EpisodeUnlock >── Episode (연 회차, T21)
+       ├──< Membership                (App Store 구독, T21)
        └──> Episode                   (채널 트레일러)
 ```
 
@@ -238,6 +242,26 @@ enum SubtitleKind {
   CAPTION
 }
 
+/// 포인트 장부의 종류 (T21).
+enum PointEntryKind {
+  ATTENDANCE
+  ROULETTE
+  AD_REWARD
+  EPISODE_UNLOCK
+}
+
+/// 회차를 무엇으로 열었는가 (T21).
+enum EpisodeUnlockSource {
+  FREE
+  POINTS
+}
+
+/// App Store 거래가 일어난 곳. 심사와 TestFlight 의 구매는 SANDBOX 다.
+enum StoreEnvironment {
+  PRODUCTION
+  SANDBOX
+}
+
 enum AuthEventKind {
   SIGNUP
   LOGIN_SUCCESS
@@ -273,6 +297,9 @@ model User {
   tier            MemberTier @default(BRONZE)
   tierPoints      Int        @default(0) @map("tier_points")
   tierEvaluatedAt DateTime?  @map("tier_evaluated_at")
+
+  // ───── VIP. 구독(Membership)에서 유도한 값이라 직접 고치지 않는다. (T21)
+  vipUntil DateTime? @map("vip_until")
 
   // ───── 역할 부여 흔적. 상세 이력은 RoleGrant 가 갖는다.
   roleGrantedAt DateTime? @map("role_granted_at")
@@ -352,6 +379,10 @@ model User {
   roleGrants      RoleGrant[]              @relation("roleSubject")
   roleGrantsMade  RoleGrant[]              @relation("roleGranter")
   deletionRequest UserDeletionRequest?
+  pointWallet        PointWallet?
+  pointEntries       PointEntry[]
+  episodeUnlocks     EpisodeUnlock[]
+  memberships        Membership[]
   playlists       Playlist[]
   credits         Credit[]
 
@@ -551,6 +582,8 @@ model Episode {
   credits          Credit[]
   subtitles        SubtitleTrack[]
   subtitleJob      SubtitleJob?
+  unlocks          EpisodeUnlock[]
+  pointEntries     PointEntry[]
   translations     EpisodeTranslation[]
   playlistItems    PlaylistItem[]
   channelTrailerOf User[]               @relation("channelTrailer")
@@ -1127,6 +1160,83 @@ model PlaylistItem {
   @@index([playlistId, order])
   @@map("playlist_item")
 }
+
+/// 회원의 포인트 지갑 (T21). 잔액은 장부(`PointEntry`)의 합과 같다.
+/// 쌓거나 쓰는 모든 일은 이 행을 잠근 채 한다.
+model PointWallet {
+  userId          String   @id @map("user_id")
+  balance         Int      @default(0)
+  /// 처음 주는 무료 회차 중 쓴 편수.
+  freeUsed        Int      @default(0) @map("free_used")
+  streakDay       Int      @default(0) @map("streak_day")
+  /// 마지막으로 출석한 한국 날짜. YYYY-MM-DD
+  lastAttendedDay String?  @map("last_attended_day") @db.Char(10)
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("point_wallet")
+}
+
+/// 포인트 장부 (T21). 같은 `key` 는 한 사람에게 한 번만 적힌다.
+model PointEntry {
+  id        String         @id @default(cuid())
+  userId    String         @map("user_id")
+  key       String         @db.VarChar(120)
+  kind      PointEntryKind
+  /// 쌓으면 양수, 쓰면 음수.
+  amount    Int
+  /// 적은 날의 한국 날짜. YYYY-MM-DD
+  day       String         @db.Char(10)
+  episodeId String?        @map("episode_id")
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episode Episode? @relation(fields: [episodeId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, key])
+  @@index([userId, day, kind])
+  @@index([episodeId])
+  @@map("point_entry")
+}
+
+/// 회원이 연 회차 (T21). 한 번 열면 계속 볼 수 있다.
+model EpisodeUnlock {
+  userId    String              @map("user_id")
+  episodeId String              @map("episode_id")
+  source    EpisodeUnlockSource
+  createdAt DateTime            @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, episodeId])
+  @@index([episodeId])
+  @@map("episode_unlock")
+}
+
+/// App Store 구독 (T21). 갱신해도 `originalTransactionId` 는 그대로다.
+model Membership {
+  id                    String           @id @default(cuid())
+  userId                String           @map("user_id")
+  originalTransactionId String           @unique @map("original_transaction_id") @db.VarChar(64)
+  productId             String           @map("product_id") @db.VarChar(120)
+  environment           StoreEnvironment
+  /// 지금 반영된 기간을 산 때. 지난 기간의 거래가 뒤늦게 와도 덮지 못한다.
+  purchasedAt           DateTime         @map("purchased_at")
+  expiresAt             DateTime         @map("expires_at")
+  revokedAt             DateTime?        @map("revoked_at")
+  willRenew             Boolean          @default(true) @map("will_renew")
+  /// Apple 이 이 상태에 서명한 때. 늦게 도착한 옛 알림을 가려낸다.
+  signedAt              DateTime         @map("signed_at")
+  createdAt             DateTime         @default(now()) @map("created_at")
+  updatedAt             DateTime         @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("membership")
+}
 ```
 
 ## 3. 상태기계 (순수 함수로 강제)
@@ -1202,6 +1312,15 @@ CREATED ──▶ UPLOADING ──▶ UPLOADED
 **철칙**: 카운터는 **읽기 최적화용 캐시**다. 진실은 항상 실제 행의 개수다.
 카운터가 틀렸다고 서비스가 깨지면 안 된다. (예: 좋아요 버튼은 `Like` 존재 여부로 판단)
 
+### 포인트와 VIP (T21)
+
+| 값 | 갱신 | 진실 |
+|---|---|---|
+| `PointWallet.balance` | 장부에 적을 때 같은 트랜잭션에서 (지갑 행을 잠근다) | `PointEntry.amount` 의 합 |
+| `User.vipUntil` | 구독이 바뀔 때 같은 트랜잭션에서 | 환불되지 않은 `Membership.expiresAt` 의 최댓값 |
+
+위의 철칙과 달리 `balance` 는 판정에 쓴다. 0보다 작아지지 않게 DB 제약(`point_wallet_not_negative`)이 막는다.
+
 ### 메시지 읽지 않은 수 (ISS-023)
 
 | 카운터 | 증가 | 감소 |
@@ -1254,6 +1373,9 @@ CREATED ──▶ UPLOADING ──▶ UPLOADED
 | `role_grant(toRole, createdAt desc)` | "최근 ADMIN 이 된 계정" 감사 |
 | `conversation(initiatorId, lastMessageAt desc)` · `conversation(recipientId, lastMessageAt desc)` | 내 메시지함 (연 대화·받은 대화) |
 | `direct_message(conversationId, createdAt desc, id desc)` | 대화 화면 페이지·새 메시지 갱신 |
+| `point_entry(userId, key)` unique | 같은 보상을 두 번 적지 않기 |
+| `point_entry(userId, day, kind)` | 오늘 돌린 룰렛과 본 광고 수 |
+| `membership(userId, expiresAt)` | 지금 유효한 구독 |
 
 새 인덱스가 필요하다고 판단되면 `EXPLAIN ANALYZE` 결과를 `_ISSUES.md` 에 첨부해 제안한다.
 

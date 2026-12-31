@@ -1,4 +1,4 @@
-import { AppError, type UserProfile } from '@aidream/core'
+import { AppError, vipBadge, type UserProfile } from '@aidream/core'
 import {
   findUserByHandle,
   getUserSocialState,
@@ -76,6 +76,7 @@ async function runGetProfile(
     country: user.country,
     locale: user.locale,
     isVerified: user.verifiedAt !== null,
+    ...vipBadge(user.vipUntil),
     role: user.role,
     dmPolicy: user.dmPolicy,
     tier: user.tier,

@@ -1,61 +1,21 @@
-import { AppError, can, type PlaybackResponse } from '@aidream/core'
-import {
-  findPlaybackEpisode,
-  findWatchProgress,
-  hasBlockBetween,
-} from '@aidream/db'
+import { AppError, type PlaybackResponse } from '@aidream/core'
+import { findWatchProgress } from '@aidream/db'
 import { cdnUrl, masterUrl, thumbUrl } from '@aidream/storage/cdn'
-import type { RouteSession } from '@/src/auth/types'
-import { verifyAgeVerification } from '@/src/lib/age-verification'
 
-export interface GetPlaybackInput {
-  readonly episodeId: string
-  readonly session: RouteSession | null
-  readonly cookieHeader: string | null
-  readonly now: Date
-}
+import { getPlaybackAccess } from '@/src/services/rewards/get-playback-access'
+
+import {
+  loadViewableEpisode,
+  type ViewEpisodeInput,
+} from './load-viewable-episode'
+
+export type GetPlaybackInput = ViewEpisodeInput
 
 export async function getPlayback(
   input: GetPlaybackInput,
 ): Promise<PlaybackResponse> {
-  const episode = await findPlaybackEpisode(input.episodeId)
-  if (episode === null) throw new AppError('E_EPISODE_NOT_FOUND')
-  const actor =
-    input.session === null
-      ? null
-      : {
-          id: input.session.userId,
-          role: input.session.user.role,
-          status: input.session.user.status,
-          emailVerified: input.session.user.emailVerified,
-        }
-  if (
-    episode.status !== 'PUBLISHED' &&
-    (actor === null ||
-      !can(actor, 'episode.hide', { ownerId: episode.ownerId }))
-  ) {
-    throw new AppError('E_EPISODE_NOT_PUBLISHED')
-  }
-  if (
-    input.session !== null &&
-    (await hasBlockBetween(input.session.userId, episode.ownerId))
-  ) {
-    throw new AppError('E_SOCIAL_BLOCKED')
-  }
-  if (episode.ageRating !== 'ALL') {
-    const secret = process.env.AUTH_SECRET
-    if (
-      secret === undefined ||
-      !verifyAgeVerification({
-        cookieHeader: input.cookieHeader,
-        episodeId: episode.id,
-        ageRating: episode.ageRating,
-        now: input.now,
-        secret,
-      })
-    )
-      throw new AppError('E_PERM_AGE_RESTRICTED')
-  }
+  const viewable = await loadViewableEpisode(input)
+  const { episode } = viewable
   const asset = episode.asset
   if (asset?.status !== 'READY' || asset.durationSec === null)
     throw new AppError('E_ASSET_NOT_READY')
@@ -67,13 +27,22 @@ export async function getPlayback(
     30,
     Math.max(5, Math.floor(asset.durationSec * 0.05)),
   )
-  const startAtSec =
+  const access = await getPlaybackAccess(
+    viewable,
+    asset.durationSec,
+    input.session,
+    input.now,
+  )
+  const resumeAtSec =
     progress !== null &&
     !progress.completed &&
     progress.positionSec > 0 &&
     asset.durationSec - progress.positionSec > completionWindowSec
       ? progress.positionSec
       : 0
+  // 잠긴 회차에서 이어보기가 미리보기 뒤를 가리키면 처음부터 보여 준다.
+  const previewSec = access?.previewSec ?? null
+  const isBeyondPreview = previewSec !== null && resumeAtSec >= previewSec
   const hasSeekSprite = asset.renditions.some(
     (rendition) => rendition.name === '1080p',
   )
@@ -88,11 +57,12 @@ export async function getPlayback(
         }
       : {}),
     durationSec: asset.durationSec,
-    startAtSec,
+    startAtSec: isBeyondPreview ? 0 : resumeAtSec,
     renditions: [...asset.renditions],
     subtitles: episode.subtitles.map(({ objectKey, ...track }) => ({
       ...track,
       url: cdnUrl(objectKey),
     })),
+    ...(access === null ? {} : { access }),
   }
 }

@@ -32,6 +32,7 @@ export interface SeriesSearchRow {
   readonly creatorAvatarKey: string | null
   readonly creatorTier: MemberTier
   readonly creatorVerifiedAt: Date | null
+  readonly creatorVipUntil?: Date | null
 }
 
 export interface EpisodeSearchRow {
@@ -70,6 +71,7 @@ interface SeriesRawRow extends ScoredRow {
   readonly creatorAvatarKey: string | null
   readonly creatorTier: MemberTier
   readonly creatorVerifiedAt: Date | null
+  readonly creatorVipUntil?: Date | null
 }
 
 interface UserRawRow extends ScoredRow {
@@ -133,6 +135,7 @@ interface EpisodeRawRow extends ScoredRow {
   readonly creatorAvatarKey: string | null
   readonly creatorTier: MemberTier
   readonly creatorVerifiedAt: Date | null
+  readonly creatorVipUntil?: Date | null
   readonly durationSec: number | null
   readonly assetWidth: number | null
   readonly assetHeight: number | null
@@ -202,6 +205,7 @@ export function searchCatalog(
           creator.display_name AS "creatorDisplayName",
           creator.avatar_key AS "creatorAvatarKey", creator.tier AS "creatorTier",
           creator.verified_at AS "creatorVerifiedAt",
+          creator.vip_until AS "creatorVipUntil",
           similarity(s.title, ${query}) AS "searchScore"
         FROM series s
         INNER JOIN "user" creator ON creator.id = s.owner_id
@@ -294,6 +298,7 @@ function episodeSelect(query: string): Prisma.Sql {
     creator.avatar_key AS "creatorAvatarKey",
     creator.tier AS "creatorTier",
     creator.verified_at AS "creatorVerifiedAt",
+    creator.vip_until AS "creatorVipUntil",
     COALESCE(e.duration_sec, asset.duration_sec) AS "durationSec",
     asset.width AS "assetWidth", asset.height AS "assetHeight",
     similarity(e.title, ${query}) AS "searchScore"`

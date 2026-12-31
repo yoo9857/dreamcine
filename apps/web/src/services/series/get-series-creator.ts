@@ -1,4 +1,4 @@
-import { AppError, type PublicUserSummary } from '@aidream/core'
+import { AppError, vipBadge, type PublicUserSummary } from '@aidream/core'
 import { findUserById } from '@aidream/db'
 import { avatarUrl } from '@aidream/storage/cdn'
 
@@ -19,5 +19,6 @@ export async function getSeriesCreator(
     avatarUrl: avatarUrl(user.avatarKey),
     tier: user.tier,
     isVerified: user.verifiedAt !== null,
+    ...vipBadge(user.vipUntil),
   }
 }

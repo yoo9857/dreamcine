@@ -23,6 +23,7 @@ export interface FeedRow extends Episode {
   readonly creatorAvatarKey: string | null
   readonly creatorTier: MemberTier
   readonly creatorVerifiedAt: Date | null
+  readonly creatorVipUntil?: Date | null
   readonly durationSec: number | null
   /** 원본 영상 해상도. 숏폼 자동 판정에 쓰며, 트랜스코딩 전에는 null 이다. */
   readonly assetWidth: number | null
@@ -39,6 +40,7 @@ type PrismaFeedRow = PrismaEpisode & {
   creatorAvatarKey: string | null
   creatorTier: MemberTier
   creatorVerifiedAt: Date | null
+  creatorVipUntil: Date | null
   durationSec: number | null
   assetWidth: number | null
   assetHeight: number | null
@@ -101,6 +103,7 @@ const episodeColumns = Prisma.raw(`
   creator.avatar_key AS "creatorAvatarKey",
   creator.tier AS "creatorTier",
   creator.verified_at AS "creatorVerifiedAt",
+  creator.vip_until AS "creatorVipUntil",
   COALESCE(e.duration_sec, asset.duration_sec) AS "durationSec",
   asset.width AS "assetWidth",
   asset.height AS "assetHeight"
@@ -157,6 +160,7 @@ function toPage(
       creatorAvatarKey: row.creatorAvatarKey,
       creatorTier: row.creatorTier,
       creatorVerifiedAt: row.creatorVerifiedAt,
+      creatorVipUntil: row.creatorVipUntil,
       durationSec: row.durationSec,
       assetWidth: row.assetWidth,
       assetHeight: row.assetHeight,

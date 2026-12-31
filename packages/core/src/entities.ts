@@ -38,6 +38,8 @@ export interface User {
   tier: MemberTier
   tierPoints: number
   tierEvaluatedAt: Date | null
+  /** VIP 가 끝나는 때. 구독한 적이 없으면 `null`. (T21) */
+  vipUntil: Date | null
   roleGrantedAt: Date | null
   roleGrantedBy: string | null
   bannerKey: string | null
@@ -263,6 +265,8 @@ export interface PublicUserSummary {
   tier: MemberTier
   /** 인증 채널. 등급 배지와 별개다 — 하나는 실적, 하나는 신원이다. */
   isVerified: boolean
+  /** VIP 배지. 구독 중일 때만 있다. `vipBadge()` 로 만든다. (T21) */
+  isVip?: boolean | undefined
 }
 
 export interface UserProfile extends PublicUserSummary {

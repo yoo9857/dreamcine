@@ -16,6 +16,7 @@ export function mapUser(row: PrismaUser): User {
     tier: row.tier,
     tierPoints: row.tierPoints,
     tierEvaluatedAt: row.tierEvaluatedAt,
+    vipUntil: row.vipUntil,
     roleGrantedAt: row.roleGrantedAt,
     roleGrantedBy: row.roleGrantedBy,
     bannerKey: row.bannerKey,

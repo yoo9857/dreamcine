@@ -26,7 +26,7 @@ describe('age verification cookie', () => {
   it('에피소드 경로로 제한된 보안 쿠키를 발급하고 검증한다', () => {
     const value = cookie()
     expect(value).toContain(`${AGE_VERIFICATION_COOKIE}=`)
-    expect(value).toContain('Path=/api/episodes/ep_1/playback')
+    expect(value).toContain('Path=/api/episodes/ep_1;')
     expect(value).toContain('Max-Age=3600')
     expect(value).toContain('HttpOnly')
     expect(value).toContain('SameSite=Lax')

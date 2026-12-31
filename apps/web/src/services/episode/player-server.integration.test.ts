@@ -1,10 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RouteSession } from '@/src/auth/types'
 
 const mocks = vi.hoisted(() => ({
   findEpisode: vi.fn(),
   findUser: vi.fn(),
+  findAccess: vi.fn(),
   findProgress: vi.fn(),
   hasBlock: vi.fn(),
   upsertProgress: vi.fn(),
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@aidream/db', () => ({
   findPlaybackEpisode: mocks.findEpisode,
   findUserById: mocks.findUser,
+  findEpisodeAccess: mocks.findAccess,
   findWatchProgress: mocks.findProgress,
   hasBlockBetween: mocks.hasBlock,
   upsertWatchProgress: mocks.upsertProgress,
@@ -83,13 +85,57 @@ beforeEach(() => {
     birthDate: new Date('2000-01-01T00:00:00.000Z'),
   })
   mocks.findProgress.mockReset().mockResolvedValue(null)
+  mocks.findAccess
+    .mockReset()
+    .mockResolvedValue({ isUnlocked: false, vipUntil: null })
   mocks.hasBlock.mockReset().mockResolvedValue(false)
   mocks.upsertProgress.mockReset().mockResolvedValue(undefined)
   mocks.setIfAbsent.mockReset().mockResolvedValue(true)
   mocks.incr.mockReset().mockResolvedValue(1)
 })
 
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
 describe('getPlayback', () => {
+  it('says nothing about access while rewards are off', async () => {
+    const result = await getPlayback({
+      episodeId: EPISODE.id,
+      session: SESSION,
+      cookieHeader: null,
+      now: NOW,
+    })
+    expect(result).not.toHaveProperty('access')
+    expect(mocks.findAccess).not.toHaveBeenCalled()
+  })
+
+  it('starts a locked episode from the beginning and keeps the place once it is open', async () => {
+    vi.stubEnv('REWARDS_ENABLED', 'true')
+    mocks.findProgress.mockResolvedValue({
+      userId: SESSION.userId,
+      episodeId: EPISODE.id,
+      positionSec: 45,
+      completed: false,
+      updatedAt: NOW,
+    })
+    const input = {
+      episodeId: EPISODE.id,
+      session: SESSION,
+      cookieHeader: null,
+      now: NOW,
+    }
+    await expect(getPlayback(input)).resolves.toMatchObject({
+      startAtSec: 0,
+      access: { isOpen: false, previewSec: 36, maxQuality: 720 },
+    })
+    mocks.findAccess.mockResolvedValue({ isUnlocked: true, vipUntil: null })
+    await expect(getPlayback(input)).resolves.toMatchObject({
+      startAtSec: 45,
+      access: { isOpen: true, previewSec: null },
+    })
+  })
+
   it('returns CDN URLs and resumes progress only when enough video remains', async () => {
     mocks.findProgress.mockResolvedValue({
       userId: SESSION.userId,
@@ -273,9 +319,7 @@ describe('confirmAge', () => {
       now: NOW,
     })
     expect(result.setCookie).toContain('HttpOnly')
-    expect(result.setCookie).toContain(
-      `Path=/api/episodes/${EPISODE.id}/playback`,
-    )
+    expect(result.setCookie).toContain(`Path=/api/episodes/${EPISODE.id};`)
     expect(result.setCookie).not.toContain('2000')
   })
 
