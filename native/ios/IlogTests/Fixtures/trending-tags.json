@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "name": "action",
+      "useCount": 1
+    },
+    {
+      "name": "cf",
+      "useCount": 1
+    },
+    {
+      "name": "device",
+      "useCount": 1
+    },
+    {
+      "name": "fantasy",
+      "useCount": 1
+    },
+    {
+      "name": "player",
+      "useCount": 1
+    },
+    {
+      "name": "qa",
+      "useCount": 1
+    },
+    {
+      "name": "호러",
+      "useCount": 1
+    }
+  ]
+}

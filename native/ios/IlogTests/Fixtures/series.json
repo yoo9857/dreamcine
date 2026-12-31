@@ -1,0 +1,40 @@
+{
+  "series": {
+    "id": "cmuxvkmxv0003om01apz4vfh7",
+    "ownerId": "cmtb8cb4q0006mp01e87yaupv",
+    "slug": "watch-on-the-bar",
+    "title": "Watch on the Bar",
+    "synopsis": "거리와 바를 배경으로 펼쳐지는 약 30초의 짧은 영상.",
+    "workType": "OTHER",
+    "posterUrl": "https://ilog.info/thumbs/posters/series/cmuxvkmxv0003om01apz4vfh7/ff3a92b8-5317-4e80-93c8-695adeb854e7.webp",
+    "ageRating": "ALL",
+    "isCompleted": false,
+    "commentsOff": false,
+    "episodeCount": 1,
+    "totalViews": "1",
+    "createdAt": "2026-10-07T08:58:14.948Z",
+    "updatedAt": "2026-12-30T09:55:00.075Z",
+    "aspectRatio": 1.7777777777777777
+  },
+  "episodes": [
+    {
+      "id": "cmuxvkn4d0007om01od817bct",
+      "seriesId": "cmuxvkmxv0003om01apz4vfh7",
+      "seasonId": "cmuxvkn400005om01qk9qemhv",
+      "assetId": "cmuxvjmqq0001om01airayvz6",
+      "number": 1,
+      "title": "Watch on the Bar",
+      "description": "거리와 바를 배경으로 펼쳐지는 약 30초의 짧은 영상.",
+      "status": "PUBLISHED",
+      "ageRating": "ALL",
+      "aiDisclosure": "사용자가 제공한 영상입니다.",
+      "publishAt": null,
+      "publishedAt": "2026-10-07T08:58:37.622Z",
+      "viewCount": "1",
+      "likeCount": 0,
+      "commentCount": 0,
+      "createdAt": "2026-10-07T08:58:15.181Z",
+      "updatedAt": "2026-12-30T09:55:00.062Z"
+    }
+  ]
+}

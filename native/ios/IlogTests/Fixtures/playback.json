@@ -1,0 +1,20 @@
+{
+  "episodeId": "cmuxvkn4d0007om01od817bct",
+  "masterUrl": "https://ilog.info/hls/cmuxvjmqq0001om01airayvz6/master.m3u8",
+  "posterUrl": "https://ilog.info/thumbs/cmuxvjmqq0001om01airayvz6/thumb.jpg",
+  "durationSec": 30,
+  "startAtSec": 0,
+  "renditions": [
+    {
+      "name": "360p",
+      "width": 640,
+      "height": 360
+    },
+    {
+      "name": "720p",
+      "width": 1280,
+      "height": 720
+    }
+  ],
+  "subtitles": []
+}

@@ -1,0 +1,10 @@
+#include "Base.xcconfig"
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+VALIDATE_PRODUCT = YES
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+
+// AdMob 에서 앱과 보상형 광고 단위를 만든 뒤 둘 다 바꾼다. 광고 단위가 비어 있으면 광고 칸이 보이지 않는다.
+// 앱 ID 는 비워 둘 수 없다. 광고를 쓰지 않아도 SDK 가 켜질 때 형식을 검사하고, 틀리면 앱을 끈다. 지금 값은 Google 의 공개 예시다.
+ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
+ADMOB_REWARDED_UNIT =

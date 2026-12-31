@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "episodeId": "cmuxvkn4d0007om01od817bct",
+      "title": "Watch on the Bar",
+      "thumbUrl": "https://ilog.info/thumbs/cmuxvjmqq0001om01airayvz6/thumb.jpg",
+      "durationSec": 30,
+      "ageRating": "ALL",
+      "viewCount": "1",
+      "likeCount": 0,
+      "publishedAt": "2026-10-07T08:58:37.622Z",
+      "series": {
+        "id": "cmuxvkmxv0003om01apz4vfh7",
+        "title": "Watch on the Bar",
+        "slug": "watch-on-the-bar",
+        "workType": "OTHER"
+      },
+      "aspectRatio": 1.7777777777777777,
+      "creator": {
+        "handle": "kedrael",
+        "displayName": "휘모리",
+        "avatarUrl": "https://ilog.info/thumbs/avatars/cmtb8cb4q0006mp01e87yaupv/15daf5a3-7acd-4894-b2bd-b987af123344.webp",
+        "tier": "BRONZE",
+        "isVerified": false
+      },
+      "isLiked": false
+    },
+    {
+      "episodeId": "cmtl395df0013oa012exnoupq",
+      "title": "fly",
+      "thumbUrl": "https://ilog.info/thumbs/cmtl33kr1000zoa01x4m821rx/thumb.jpg",
+      "durationSec": 50,
+      "ageRating": "ALL",
+      "viewCount": "1",
+      "likeCount": 1,
+      "publishedAt": "2026-09-03T05:32:34.450Z",
+      "series": {
+        "id": "cmtl330ru000xoa01nmq6g1n0",
+        "title": "fire",
+        "slug": "fire",
+        "workType": "FILM"
+      },
+      "aspectRatio": 1.7777777777777777,
+      "creator": {
+        "handle": "hanbin9857",
+        "displayName": "hanbin_9857",
+        "avatarUrl": "https://ilog.info/thumbs/avatars/cmtb82fzt0000mp01os8jnksb/97cb73b6-fafa-4b43-81d1-95139af454f7.webp",
+        "tier": "BRONZE",
+        "isVerified": false
+      },
+      "isLiked": false
+    }
+  ],
+  "nextCursor": "eyJrIjoiMjAyNi0wOS0wM1QwNTozMjozNC40NTBaIiwiaWQiOiJjbXRsMzk1ZGYwMDEzb2EwMTJleG5vdXBxIn0.c8hdMuYK5uti6kzi0MpXNMMavx2QdGl9ifIWV-5VGNY"
+}

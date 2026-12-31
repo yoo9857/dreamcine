@@ -1,0 +1,65 @@
+{
+  "identifier": "1L06V1P0",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_locale": "ko",
+    "_storefront": "KOR",
+    "_timeRate": 0
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21900001",
+      "localizations": [],
+      "name": "ilog VIP",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "12900",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6900000001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "모든 드라마 무제한, 광고 없음",
+              "displayName": "VIP 월간",
+              "locale": "ko"
+            }
+          ],
+          "productID": "kr.signpost.ilog.vip.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "VIP monthly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "123000",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6900000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "모든 드라마 무제한, 광고 없음",
+              "displayName": "VIP 연간",
+              "locale": "ko"
+            }
+          ],
+          "productID": "kr.signpost.ilog.vip.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "VIP yearly",
+          "subscriptionGroupID": "21900001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}
