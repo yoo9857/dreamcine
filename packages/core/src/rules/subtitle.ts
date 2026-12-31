@@ -35,10 +35,14 @@ function cleanText(raw: string): string {
  * 엔진의 시각은 어림값이고 사람의 수정은 순서를 어길 수 있다. 빈 문장을 버리고,
  * 시작 순으로 세우고, 앞 자막이 다음 자막을 덮지 않게 끝을 당긴다. 영상 길이를
  * 넘는 자막은 재생기에서 영원히 켜진 채 남으므로 길이에서 자른다.
+ *
+ * 사람이 옮기는 자막은 `keepBlank` 로 빈 문장을 남긴다. 시각만 있고 아직 쓰지
+ * 않은 문장이라, 버리면 저장할 때마다 할 일이 사라진다.
  */
 export function normalizeCues(
   cues: readonly SubtitleCue[],
   durationMs: number,
+  { keepBlank = false }: { readonly keepBlank?: boolean } = {},
 ): readonly SubtitleCue[] {
   const ordered = cues
     .map((cue) => ({
@@ -48,7 +52,10 @@ export function normalizeCues(
       ...(cue.check === undefined ? {} : { check: cue.check }),
     }))
     .filter(
-      (cue) => cue.text !== '' && cue.startMs < durationMs && cue.endMs > 0,
+      (cue) =>
+        (keepBlank || cue.text !== '') &&
+        cue.startMs < durationMs &&
+        cue.endMs > 0,
     )
     .sort((left, right) => left.startMs - right.startMs)
 
@@ -85,11 +92,14 @@ function unescapeVtt(text: string): string {
     .replaceAll('&amp;', '&')
 }
 
+/** 시청자가 받는 파일. 아직 쓰지 않은 문장은 넣지 않는다. */
 export function cuesToVtt(cues: readonly SubtitleCue[]): string {
-  const blocks = cues.map(
-    (cue, index) =>
-      `${String(index + 1)}\n${timestamp(cue.startMs)} --> ${timestamp(cue.endMs)}\n${escapeVtt(cue.text)}\n`,
-  )
+  const blocks = cues
+    .filter((cue) => cue.text !== '')
+    .map(
+      (cue, index) =>
+        `${String(index + 1)}\n${timestamp(cue.startMs)} --> ${timestamp(cue.endMs)}\n${escapeVtt(cue.text)}\n`,
+    )
   return ['WEBVTT\n', ...blocks].join('\n')
 }
 

@@ -59,6 +59,7 @@ export async function getPlayback(
     durationSec: asset.durationSec,
     startAtSec: isBeyondPreview ? 0 : resumeAtSec,
     renditions: [...asset.renditions],
+    spokenLanguage: episode.language,
     subtitles: episode.subtitles.map(({ objectKey, ...track }) => ({
       ...track,
       url: cdnUrl(objectKey),

@@ -81,7 +81,7 @@ function hrefFor(item: NotificationItem): string | null {
       const seriesId = stringField(item.payload, 'seriesId')
       return seriesId === null || episodeId === null
         ? '/studio/content'
-        : `/studio/series/${seriesId}/episodes/${episodeId}/subtitles`
+        : `/studio/series/${seriesId}/episodes/${episodeId}/subtitles${item.type === 'SUBTITLE_DONE' ? '?language=ko' : ''}`
     }
     default:
       return null

@@ -1,3 +1,4 @@
+import { subtitleLanguageNative } from '@aidream/core'
 import { Captions, CaptionsOff, Type } from 'lucide-react'
 import React, { type ReactNode } from 'react'
 
@@ -60,8 +61,12 @@ export function SubtitleSettings({
         >
           <option value={OFF}>끔</option>
           {subtitles.tracks.map((track) => (
-            <option key={track.language} value={track.language}>
-              {track.label}
+            <option
+              key={track.language}
+              value={track.language}
+              lang={track.language}
+            >
+              {subtitleLanguageNative(track.language)}
             </option>
           ))}
         </select>

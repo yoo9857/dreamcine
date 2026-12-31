@@ -264,7 +264,7 @@ describe.skipIf(testUrl === undefined)('PostgreSQL subtitles', () => {
     ).toEqual([{ startMs: 0, endMs: 900, text: '깊은 밤', check: 'SOUND' }])
   })
 
-  it('다시 만들기를 취소해도 있던 자막은 남고, 지우면 전부 사라진다', async () => {
+  it('다시 만들기를 취소해도 있던 자막은 남고, 지우면 그 언어만 사라진다', async () => {
     const { episode, video } = await work()
     await request(episode.id, video.id)
     const job = await claim()
@@ -273,14 +273,110 @@ describe.skipIf(testUrl === undefined)('PostgreSQL subtitles', () => {
       ...job,
       episodeId: episode.id,
       detectedLanguage: 'ja',
-      tracks: [track('ko', '밤', true)],
+      tracks: [track('ko', '밤', true), track('ja', '夜')],
       now: start,
     })
     await request(episode.id, video.id)
     expect(await repo.cancelSubtitleJob(episode.id)).toBe(true)
-    expect(await repo.listSubtitleTracks(episode.id, video.id)).toHaveLength(1)
-    await repo.deleteSubtitleTracks(episode.id)
-    expect(await repo.listSubtitleTracks(episode.id, video.id)).toHaveLength(0)
+    expect(await repo.listSubtitleTracks(episode.id, video.id)).toHaveLength(2)
+    expect(await repo.deleteSubtitleTrack(episode.id, 'ko')).toBe(true)
+    expect(await repo.deleteSubtitleTrack(episode.id, 'ko')).toBe(false)
+    expect(await repo.listSubtitleTracks(episode.id, video.id)).toMatchObject([
+      { language: 'ja' },
+    ])
+  })
+
+  const byHand = (
+    episodeId: string,
+    assetId: string,
+    language: string,
+    patch: Partial<Parameters<typeof repo.createSubtitleTrack>[0]> = {},
+  ) =>
+    repo.createSubtitleTrack({
+      episodeId,
+      assetId,
+      language,
+      label: language,
+      objectKey: `hls/x/subs/${language}-${randomUUID()}.vtt`,
+      isPublished: true,
+      replace: false,
+      cues: [{ startMs: 0, endMs: 1000, text: '손으로' }],
+      now: start,
+      ...patch,
+    })
+
+  it('사람이 넣은 자막은 AI 가 지우지도 바꾸지도 않는다', async () => {
+    const { episode, video } = await work()
+    await byHand(episode.id, video.id, 'en')
+    await request(episode.id, video.id)
+    const job = await claim()
+    if (job === null) throw new Error('unreachable')
+    // 만드는 중인 언어는 손으로 시작할 수 없지만, 원문의 언어는 넣을 수 있다.
+    await expect(byHand(episode.id, video.id, 'ko')).rejects.toMatchObject({
+      code: 'E_SUBTITLE_IN_PROGRESS',
+    })
+    await byHand(episode.id, video.id, 'ja')
+    await repo.completeSubtitleJob({
+      ...job,
+      episodeId: episode.id,
+      detectedLanguage: 'ja',
+      tracks: [track('ko', '밤', true), track('ja', '夜')],
+      now: start,
+    })
+    const text = async (language: string) =>
+      (await repo.findSubtitleDocument(episode.id, video.id, language))?.cues[0]
+        ?.text
+    expect(await Promise.all(['en', 'ja', 'ko'].map(text))).toEqual([
+      '손으로',
+      '손으로',
+      '밤',
+    ])
+    await byHand(episode.id, video.id, 'ko', { replace: true })
+    await expect(request(episode.id, video.id)).rejects.toMatchObject({
+      code: 'E_DB_CONFLICT',
+    })
+  })
+
+  it('같은 언어를 두 번 만들지 않고, 바꿀 때는 판이 올라간다', async () => {
+    const { episode, video } = await work()
+    expect(await byHand(episode.id, video.id, 'pt-BR')).toBe(true)
+    expect(await byHand(episode.id, video.id, 'pt-BR')).toBe(false)
+    expect(await byHand(episode.id, video.id, 'pt-BR', { replace: true })).toBe(
+      true,
+    )
+    expect(
+      (await repo.findSubtitleDocument(episode.id, video.id, 'pt-BR'))?.version,
+    ).toBe(2)
+    // 영상을 바꾼 회차에서는 옛 영상의 자막이 자리를 막지 않는다.
+    const next = await asset()
+    expect(await byHand(episode.id, next.id, 'pt-BR')).toBe(true)
+  })
+
+  it('목록은 문장을 세고, 공개하지 않은 자막은 시청자에게 나가지 않는다', async () => {
+    const { episode, video } = await work()
+    await byHand(episode.id, video.id, 'en', {
+      isPublished: false,
+      cues: [
+        { startMs: 0, endMs: 1000, text: 'Night' },
+        { startMs: 1000, endMs: 2000, text: '' },
+        { startMs: 2000, endMs: 3000, text: 'Rain', check: 'SOUND' },
+      ],
+    })
+    await byHand(episode.id, video.id, 'fr', { isPublished: false, cues: [] })
+    expect(await repo.listSubtitleTracks(episode.id, video.id)).toMatchObject([
+      { language: 'en', sentences: 3, blanks: 1, checks: 1 },
+      { language: 'fr', sentences: 0, blanks: 0, checks: 0 },
+    ])
+    const watched = async () =>
+      (await repo.findPlaybackEpisode(episode.id))?.subtitles.map(
+        (found) => found.language,
+      )
+    expect(await watched()).toEqual([])
+    const place = { episodeId: episode.id, assetId: video.id, language: 'en' }
+    expect(
+      await repo.setSubtitlePublished({ ...place, isPublished: true }),
+    ).toBe(true)
+    expect(await watched()).toEqual(['en'])
   })
 
   it('변환 중에 맡긴 일감은 변환이 끝난 뒤에 나가고, 그동안 남의 차례를 막지 않는다', async () => {

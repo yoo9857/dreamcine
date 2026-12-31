@@ -13,6 +13,7 @@ import React, {
 import {
   CHECK_TEXT,
   clockTenths,
+  isBlank,
   PROBLEM_TEXT,
   type DraftCue,
   type DraftProblem,
@@ -39,11 +40,13 @@ export interface SubtitleRowActions {
 function OpenRow({
   cue,
   last,
+  language,
   originalLanguage,
   actions,
 }: {
   readonly cue: DraftCue
   readonly last: boolean
+  readonly language: string
   readonly originalLanguage: string | undefined
   readonly actions: SubtitleRowActions
 }): ReactNode {
@@ -67,6 +70,8 @@ function OpenRow({
     <div className="studio-subtitle-open">
       <textarea
         ref={field}
+        lang={language}
+        dir="auto"
         aria-label={`${clockTenths(cue.startMs)} 자막`}
         rows={Math.max(1, cue.text.split('\n').length)}
         maxLength={LIMITS.SUBTITLE_CUE_MAX_LEN}
@@ -87,13 +92,27 @@ function OpenRow({
         }}
       />
       {cue.original === null ? null : (
-        <small lang={originalLanguage}>{cue.original}</small>
+        <small lang={originalLanguage} dir="auto">
+          {cue.original}
+        </small>
       )}
       {cue.check === undefined ? null : (
         <p className="studio-subtitle-check">{CHECK_TEXT[cue.check]}</p>
       )}
       <div className="studio-subtitle-acts">
-        {cue.check === undefined ? null : (
+        {cue.check === undefined ? (
+          <button
+            type="button"
+            data-main="true"
+            disabled={last}
+            aria-label="다음 문장으로"
+            onClick={() => {
+              actions.onNext(cue.id)
+            }}
+          >
+            다음
+          </button>
+        ) : (
           <button
             type="button"
             data-main="true"
@@ -142,6 +161,7 @@ export const SubtitleRow = memo(function SubtitleRow({
   open,
   playing,
   problem,
+  language,
   originalLanguage,
   actions,
 }: {
@@ -151,6 +171,7 @@ export const SubtitleRow = memo(function SubtitleRow({
   readonly open: boolean
   readonly playing: boolean
   readonly problem: DraftProblem | null
+  readonly language: string
   readonly originalLanguage: string | undefined
   readonly actions: SubtitleRowActions
 }): ReactNode {
@@ -186,6 +207,7 @@ export const SubtitleRow = memo(function SubtitleRow({
         <OpenRow
           cue={cue}
           last={last}
+          language={language}
           originalLanguage={originalLanguage}
           actions={actions}
         />
@@ -199,9 +221,17 @@ export const SubtitleRow = memo(function SubtitleRow({
             actions.onOpen(cue.id)
           }}
         >
-          <span>{cue.text}</span>
+          {isBlank(cue) ? (
+            <span data-blank="true">쓰지 않은 문장</span>
+          ) : (
+            <span lang={language} dir="auto">
+              {cue.text}
+            </span>
+          )}
           {cue.original === null ? null : (
-            <small lang={originalLanguage}>{cue.original}</small>
+            <small lang={originalLanguage} dir="auto">
+              {cue.original}
+            </small>
           )}
           {cue.check === undefined ? null : (
             <em className="sr-only">확인할 문장</em>

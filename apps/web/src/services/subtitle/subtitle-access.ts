@@ -7,6 +7,7 @@ export type SubtitleAsset = NonNullable<SubtitleEpisodeRecord['asset']>
 
 export interface OwnedSubtitleEpisode {
   readonly id: string
+  readonly spokenLanguage: string
   readonly asset: SubtitleAsset | null
 }
 
@@ -25,7 +26,11 @@ export async function ownedSubtitleEpisode(
   }
   if (!can(actor, 'episode.update', { ownerId: episode.ownerId }))
     throw new AppError('E_PERM_NOT_OWNER')
-  return { id: episode.id, asset: episode.asset }
+  return {
+    id: episode.id,
+    spokenLanguage: episode.language,
+    asset: episode.asset,
+  }
 }
 
 /** 받아쓸 소리가 준비된 영상만. */

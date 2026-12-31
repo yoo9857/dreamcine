@@ -1,17 +1,21 @@
 'use client'
 
 import {
+  cuesToSrt,
+  SUBTITLE_TARGET_LANGUAGE,
   SubtitleDocumentSchema,
+  subtitleLanguageLabel,
+  type StudioSubtitleTrack,
+  type SubtitleCue,
   type SubtitleDocument,
-  type SubtitleTrackResponse,
 } from '@aidream/core'
 import { Button, DropdownMenu, IconButton } from '@aidream/ui'
 import {
+  Columns2,
   EllipsisVertical,
   Plus,
   Redo2,
   RefreshCw,
-  Trash2,
   Undo2,
 } from 'lucide-react'
 import React, {
@@ -33,8 +37,10 @@ import {
   countWord,
   draftProblems,
   insertCue,
+  isBlank,
   joinNext,
-  nextToCheck,
+  needsCheck,
+  nextWaiting,
   NO_ROOM_TEXT,
   replaceWord,
   sortDraft,
@@ -43,8 +49,11 @@ import {
   type CueTime,
   type DraftCue,
 } from './subtitle-draft'
+import { downloadText } from './subtitle-file'
 import { keepKey, readKept } from './subtitle-keep'
+import { besideKey, sideLanguage } from './subtitle-place'
 import { SubtitleFrame } from './SubtitleFrame'
+import { trackMenu, type SubtitleHomeActions } from './SubtitleHome'
 import { SubtitleReplace } from './SubtitleReplace'
 import type { SubtitleRowActions } from './SubtitleRow'
 import { SubtitleRows } from './SubtitleRows'
@@ -81,34 +90,65 @@ async function readDocument(url: string): Promise<SubtitleDocument> {
   return SubtitleDocumentSchema.parse(await response.json())
 }
 
+/** 옆에 볼 자막은 없어도 고칠 수 있다. 읽지 못하면 비워 둔다. */
+async function readSide(
+  base: string,
+  language: string | null,
+): Promise<readonly SubtitleCue[]> {
+  if (language === null) return []
+  return readDocument(base + language).then(
+    (document) => document.cues,
+    () => [],
+  )
+}
+
 export function SubtitleEditor({
   title,
   backHref,
+  onBack,
   episodeId,
   media,
   track,
-  original,
+  tracks,
+  spokenLanguage,
   busy,
   warning,
   asking,
+  actions: outer,
+  onSaved,
   onRemake,
-  onDelete,
 }: {
   readonly title: string
   readonly backHref: string
+  readonly onBack: () => void
   readonly episodeId: string
   readonly media: SubtitleMedia
-  readonly track: SubtitleTrackResponse
-  readonly original: SubtitleTrackResponse | null
+  readonly track: StudioSubtitleTrack
+  /** 이 영상의 자막 전부. 하나를 골라 옆에 놓고 본다. */
+  readonly tracks: readonly StudioSubtitleTrack[]
+  readonly spokenLanguage: string
   readonly busy: boolean
   /** 편집 밖에서 생긴 문제. */
   readonly warning: string | null
   /** 되묻는 창. 틀 안에 있어야 글꼴과 색을 물려받는다. */
   readonly asking: ReactNode
+  readonly actions: Pick<SubtitleHomeActions, 'onPublish' | 'onDelete'>
+  readonly onSaved: () => void
   readonly onRemake: () => void
-  readonly onDelete: () => void
 }): ReactNode {
-  const key = keepKey(episodeId, track.language)
+  const { language } = track
+  const key = keepKey(episodeId, language)
+  const [side, setSide] = useState(() =>
+    sideLanguage(
+      tracks,
+      language,
+      spokenLanguage,
+      typeof localStorage === 'undefined'
+        ? null
+        : localStorage.getItem(besideKey(episodeId, language)),
+    ),
+  )
+  const firstSide = useRef(side)
   const [version, setVersion] = useState(0)
   const [{ cues, saved, past, future }, dispatch] = useSubtitleDraft(
     key,
@@ -116,7 +156,7 @@ export function SubtitleEditor({
   )
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
-  const [replacing, setReplacing] = useState(false)
+  const [panel, setPanel] = useState<'names' | 'side' | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
@@ -145,17 +185,15 @@ export function SubtitleEditor({
   const load = useCallback(async (): Promise<void> => {
     try {
       const [document, source] = await Promise.all([
-        readDocument(base + track.language),
-        original === null
-          ? null
-          : readDocument(base + original.language).catch(() => null),
+        readDocument(base + language),
+        readSide(base, firstSide.current),
       ])
       const kept = readKept(key, document.version)
       setVersion(document.version)
       dispatch({
         type: 'open',
-        saved: toDraft(document.cues, source?.cues ?? []),
-        kept: kept === null ? null : toDraft(kept, source?.cues ?? []),
+        saved: toDraft(document.cues, source),
+        kept: kept === null ? null : toDraft(kept, source),
       })
       if (kept !== null)
         setNotice({
@@ -168,7 +206,7 @@ export function SubtitleEditor({
         text: '자막을 불러오지 못했습니다. 새로고침해 주세요.',
       })
     }
-  }, [base, dispatch, key, original, track.language])
+  }, [base, dispatch, key, language])
 
   useEffect(() => {
     void load()
@@ -240,9 +278,10 @@ export function SubtitleEditor({
       },
       onKeep: (id) => {
         dispatch({ type: 'edit', id, patch: { check: undefined } })
-        const next = nextToCheck(
+        const next = nextWaiting(
           latest.current.filter((cue) => cue.id !== id),
           find(id)?.startMs ?? 0,
+          needsCheck,
         )
         if (next !== null) visit(next)
         setNotice(
@@ -258,6 +297,7 @@ export function SubtitleEditor({
           id,
           caret,
           `new-${String(nextId.current)}`,
+          language,
         )
         if (next !== null) dispatch({ type: 'replace', cues: next })
         setNotice(
@@ -267,7 +307,7 @@ export function SubtitleEditor({
         )
       },
       onJoin: (id) => {
-        const next = joinNext(latest.current, id)
+        const next = joinNext(latest.current, id, language)
         if (next !== null) dispatch({ type: 'replace', cues: next })
         setNotice(
           next === null
@@ -287,7 +327,7 @@ export function SubtitleEditor({
         setNotice(null)
       },
     }
-  }, [clip, dispatch, locate])
+  }, [clip, dispatch, language, locate])
 
   // 연 줄은 언제나 보이는 자리에 둔다.
   useEffect(() => {
@@ -322,10 +362,22 @@ export function SubtitleEditor({
     ],
     [shown, track],
   )
-  const waiting = useMemo(
-    () => (cues ?? []).filter((cue) => cue.check !== undefined).length,
-    [cues],
-  )
+  const checks = useMemo(() => (cues ?? []).filter(needsCheck).length, [cues])
+  const blanks = useMemo(() => (cues ?? []).filter(isBlank).length, [cues])
+  const written = (cues?.length ?? 0) - blanks
+  const counted = { ...track, sentences: cues?.length ?? 0, blanks, checks }
+
+  const wasPublished = useRef(track.isPublished)
+  useEffect(() => {
+    if (wasPublished.current === track.isPublished) return
+    wasPublished.current = track.isPublished
+    setNotice({
+      tone: 'ok',
+      text: track.isPublished
+        ? '시청자에게 공개했습니다'
+        : '시청자에게 숨겼습니다',
+    })
+  }, [track.isPublished])
 
   const add = (): void => {
     if (cues === null) return
@@ -341,8 +393,8 @@ export function SubtitleEditor({
     setNotice(null)
     setOpenId(id)
   }
-  const goToCheck = (): void => {
-    const cue = nextToCheck(cues ?? [], positionMs.current)
+  const goToNext = (isWaiting: (cue: DraftCue) => boolean): void => {
+    const cue = nextWaiting(cues ?? [], positionMs.current, isWaiting)
     if (cue === null) return
     setOpenId(cue.id)
     actions.onPlay(cue.id)
@@ -357,8 +409,13 @@ export function SubtitleEditor({
         text: replaceWord(cue.text, from, to),
       })),
     })
-    setReplacing(false)
+    setPanel(null)
     setNotice({ tone: 'ok', text: `이름을 ${String(count)}곳 바꿨습니다` })
+  }
+  const showBeside = async (next: string): Promise<void> => {
+    localStorage.setItem(besideKey(episodeId, language), next)
+    setSide(next)
+    dispatch({ type: 'pair', originals: await readSide(base, next) })
   }
   const undo = useCallback((): void => {
     dispatch({ type: 'undo' })
@@ -377,8 +434,13 @@ export function SubtitleEditor({
     [dispatch],
   )
 
+  // 공개한 자막을 텅 비워 저장하면 시청자에게는 빈 언어가 남는다.
   const savable =
-    cues !== null && cues.length > 0 && dirty && !saving && problems.size === 0
+    cues !== null &&
+    dirty &&
+    !saving &&
+    problems.size === 0 &&
+    (written > 0 || !track.isPublished)
   const save = async (): Promise<void> => {
     if (cues === null || !savable) return
     setSaving(true)
@@ -389,7 +451,7 @@ export function SubtitleEditor({
       text: cue.text.trim(),
     }))
     try {
-      const response = await fetch(base + track.language, {
+      const response = await fetch(base + language, {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -417,6 +479,7 @@ export function SubtitleEditor({
       setVersion(SubtitleDocumentSchema.parse(payload).version)
       dispatch({ type: 'saved', from: cues, sent })
       setNotice({ tone: 'ok', text: '저장했습니다' })
+      onSaved()
     } catch {
       setNotice({
         tone: 'error',
@@ -439,6 +502,7 @@ export function SubtitleEditor({
       const next = all[step < 0 ? Math.max(0, at - 1) : at + 1]
       if (next !== undefined) actions.onOpen(next.id)
     },
+    add,
   })
 
   const failure = notice?.tone === 'error' ? notice.text : warning
@@ -447,7 +511,12 @@ export function SubtitleEditor({
       ? notice.text
       : dirty
         ? '저장하지 않은 수정이 있습니다'
-        : '모두 저장됨'
+        : track.isPublished
+          ? '모두 저장됨'
+          : '저장됨 · 시청자에게는 아직 보이지 않습니다'
+  const others = tracks.filter(
+    (other) => other.language !== language && other.sentences > other.blanks,
+  )
   const goToProblem = (): void => {
     const cue = cues?.find((candidate) => problems.has(candidate.id))
     if (cue !== undefined) actions.onOpen(cue.id)
@@ -457,9 +526,11 @@ export function SubtitleEditor({
     <SubtitleFrame
       title={title}
       backHref={backHref}
+      onBack={onBack}
       status={
         <p role="status" data-tone={notice?.tone === 'ok' ? 'ok' : undefined}>
-          {cues === null ? '' : status}
+          {subtitleLanguageLabel(language)}
+          {cues === null ? '' : ` · ${status}`}
         </p>
       }
       tools={
@@ -487,29 +558,61 @@ export function SubtitleEditor({
               />
             }
             items={[
-              {
-                id: 'remake',
-                label: '처음부터 다시 만들기',
-                icon: <RefreshCw size={16} aria-hidden="true" />,
-                onSelect: onRemake,
-              },
-              {
-                id: 'delete',
-                label: '자막 지우기',
-                icon: <Trash2 size={16} aria-hidden="true" />,
-                destructive: true,
-                onSelect: onDelete,
-              },
+              ...(others.length > 1
+                ? [
+                    {
+                      id: 'side',
+                      label: '나란히 볼 언어 바꾸기',
+                      icon: <Columns2 size={16} aria-hidden="true" />,
+                      onSelect: () => {
+                        setPanel('side')
+                      },
+                    },
+                  ]
+                : []),
+              ...(track.isAutoGenerated && language === SUBTITLE_TARGET_LANGUAGE
+                ? [
+                    {
+                      id: 'remake',
+                      label: '처음부터 다시 만들기',
+                      icon: <RefreshCw size={16} aria-hidden="true" />,
+                      onSelect: onRemake,
+                    },
+                  ]
+                : []),
+              // 저장하지 않은 문장은 아직 공개할 수 없다.
+              ...trackMenu(counted, outer, () => {
+                downloadText(
+                  `${title}.${language}.srt`,
+                  cuesToSrt(sortDraft(cues ?? [])),
+                )
+              }).map((item) =>
+                item.id === 'publish' && !track.isPublished && dirty
+                  ? { ...item, disabled: true }
+                  : item,
+              ),
             ]}
           />
-          <Button
-            type="button"
-            loading={saving}
-            disabled={!savable}
-            onClick={() => void save()}
-          >
-            저장
-          </Button>
+          {track.isPublished || dirty || saving || written === 0 ? (
+            <Button
+              type="button"
+              loading={saving}
+              disabled={!savable}
+              onClick={() => void save()}
+            >
+              저장
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              loading={busy}
+              onClick={() => {
+                outer.onPublish(counted)
+              }}
+            >
+              공개
+            </Button>
+          )}
         </div>
       }
     >
@@ -549,7 +652,9 @@ export function SubtitleEditor({
         <div className="studio-subtitle-list">
           <header>
             <strong>
-              {cues === null ? track.label : `${String(cues.length)}문장`}
+              {cues === null
+                ? subtitleLanguageLabel(language)
+                : `${String(cues.length)}문장`}
             </strong>
             {problems.size > 0 ? (
               <button
@@ -561,22 +666,34 @@ export function SubtitleEditor({
               >
                 고칠 문장 {String(problems.size)}개
               </button>
-            ) : waiting === 0 ? null : (
+            ) : blanks > 0 ? (
               <button
                 type="button"
                 className="studio-subtitle-waiting"
-                onClick={goToCheck}
+                onClick={() => {
+                  goToNext(isBlank)
+                }}
               >
-                확인할 문장 {String(waiting)}개
+                쓸 문장 {String(blanks)}개
+              </button>
+            ) : checks === 0 ? null : (
+              <button
+                type="button"
+                className="studio-subtitle-waiting"
+                onClick={() => {
+                  goToNext(needsCheck)
+                }}
+              >
+                확인할 문장 {String(checks)}개
               </button>
             )}
             <div>
               <button
                 type="button"
                 disabled={cues === null}
-                aria-expanded={replacing}
+                aria-expanded={panel === 'names'}
                 onClick={() => {
-                  setReplacing((shown) => !shown)
+                  setPanel((open) => (open === 'names' ? null : 'names'))
                 }}
               >
                 이름 바꾸기
@@ -590,8 +707,27 @@ export function SubtitleEditor({
                 <Plus aria-hidden="true" /> <span>문장 추가</span>
               </button>
             </div>
-            {replacing && cues !== null ? (
+            {panel === 'names' && cues !== null ? (
               <SubtitleReplace cues={cues} onReplace={replaceAll} />
+            ) : null}
+            {panel === 'side' ? (
+              <label className="studio-subtitle-spoken">
+                <span>나란히 볼 언어</span>
+                <select
+                  autoFocus
+                  value={side ?? ''}
+                  onChange={(event) => {
+                    setPanel(null)
+                    void showBeside(event.target.value)
+                  }}
+                >
+                  {others.map((other) => (
+                    <option key={other.language} value={other.language}>
+                      {subtitleLanguageLabel(other.language)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             ) : null}
           </header>
           {cues === null ? (
@@ -603,6 +739,15 @@ export function SubtitleEditor({
                 ? SKELETON_ROWS.map((row) => <span key={row} />)
                 : null}
             </div>
+          ) : cues.length === 0 ? (
+            <div className="studio-subtitle-blank">
+              <p>
+                영상을 재생하다가 말이 시작되는 곳에서 문장을 추가해 주세요.
+              </p>
+              <Button type="button" variant="secondary" onClick={add}>
+                지금 위치에 문장 추가
+              </Button>
+            </div>
           ) : (
             <SubtitleRows
               ref={list}
@@ -610,7 +755,8 @@ export function SubtitleEditor({
               problems={problems}
               openId={openId}
               playingId={playingId}
-              originalLanguage={original?.language}
+              language={language}
+              originalLanguage={side ?? undefined}
               actions={actions}
               onTouch={touchList}
             />

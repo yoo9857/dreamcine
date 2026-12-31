@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
 import { requireCapability } from '@/src/auth/server-session'
+import { readPlace } from '@/src/components/subtitle/subtitle-place'
 import { SubtitleFrame } from '@/src/components/subtitle/SubtitleFrame'
 import { SubtitleStudio } from '@/src/components/subtitle/SubtitleStudio'
 import { getSubtitleOverview } from '@/src/services/subtitle/get-subtitle-overview'
@@ -18,10 +19,15 @@ import '@/src/styles/player.css'
 
 export default async function StudioEpisodeSubtitlePage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ seriesId: string; episodeId: string }>
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }): Promise<ReactNode> {
   const { seriesId, episodeId } = await params
+  const query = Object.entries(await searchParams).flatMap(([name, value]) =>
+    typeof value === 'string' ? [[name, value]] : [],
+  )
   const session = await requireCapability(
     'series.create',
     `/studio/series/${seriesId}/episodes/${episodeId}/subtitles`,
@@ -48,6 +54,7 @@ export default async function StudioEpisodeSubtitlePage({
           backHref={backHref}
           episodeId={episodeId}
           initial={overview}
+          initialPlace={readPlace(new URLSearchParams(query).toString())}
           media={mediaOf(readyAsset(owned))}
         />
       ) : (

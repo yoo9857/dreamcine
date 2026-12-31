@@ -1,16 +1,20 @@
-import { LIMITS, type SubtitleCheck, type SubtitleCue } from '@aidream/core'
+import {
+  cueAt,
+  LIMITS,
+  type SubtitleCheck,
+  type SubtitleCue,
+} from '@aidream/core'
 
 export interface DraftCue extends SubtitleCue {
   /** 목록에서 줄을 가리키는 이름. 시각은 고칠 수 있어 열쇠가 못 된다. */
   readonly id: string
-  /** 원래 대사. 직접 추가한 문장에는 없다. */
+  /** 옆에 놓고 보는 자막의 같은 장면 문장. */
   readonly original: string | null
 }
 
-export type DraftProblem = 'EMPTY' | 'ORDER' | 'OVERLAP' | 'OUTSIDE'
+export type DraftProblem = 'ORDER' | 'OVERLAP' | 'OUTSIDE'
 
 export const PROBLEM_TEXT: Readonly<Record<DraftProblem, string>> = {
-  EMPTY: '문장이 비어 있습니다. 필요 없으면 지워 주세요.',
   ORDER: '끝나는 시각이 시작보다 빠르거나 너무 짧습니다.',
   OVERLAP: '다음 문장과 시간이 겹칩니다.',
   OUTSIDE: '영상 길이를 벗어났습니다.',
@@ -28,18 +32,29 @@ export function toDraft(
   cues: readonly SubtitleCue[],
   originals: readonly SubtitleCue[],
 ): readonly DraftCue[] {
-  return cues.map((cue, index) => {
-    const middle = (cue.startMs + cue.endMs) / 2
-    return {
-      ...cue,
-      id: `cue-${String(index)}`,
-      original:
-        originals.find(
-          (source) => source.startMs <= middle && middle < source.endMs,
-        )?.text ?? null,
-    }
-  })
+  return cues.map((cue, index) => ({
+    ...cue,
+    id: `cue-${String(index)}`,
+    original: originalOf(cue, originals),
+  }))
 }
+
+/** 두 자막의 시각은 조금씩 다르다. 문장의 가운데에 걸린 것을 짝으로 본다. */
+export function originalOf(
+  cue: SubtitleCue,
+  originals: readonly SubtitleCue[],
+): string | null {
+  const text = cueAt(originals, (cue.startMs + cue.endMs) / 2)?.text ?? ''
+  return text === '' ? null : text
+}
+
+/** 아직 쓰지 않은 문장. 저장할 수 있지만 시청자에게는 나가지 않는다. */
+export function isBlank(cue: SubtitleCue): boolean {
+  return cue.text.trim() === ''
+}
+
+/** 띄어쓰기로 낱말을 나누지 않는 말. */
+const UNSPACED = /^(?:ja|zh|th|lo|km|my)\b/u
 
 export function sortDraft(cues: readonly DraftCue[]): readonly DraftCue[] {
   return [...cues].sort((left, right) => left.startMs - right.startMs)
@@ -53,8 +68,7 @@ export function draftProblems(
   const problems = new Map<string, DraftProblem>()
   cues.forEach((cue, index) => {
     const next = cues[index + 1]
-    if (cue.text.trim() === '') problems.set(cue.id, 'EMPTY')
-    else if (cue.endMs - cue.startMs < MIN_CUE_MS) problems.set(cue.id, 'ORDER')
+    if (cue.endMs - cue.startMs < MIN_CUE_MS) problems.set(cue.id, 'ORDER')
     else if (cue.endMs > durationMs) problems.set(cue.id, 'OUTSIDE')
     else if (next !== undefined && cue.endMs > next.startMs)
       problems.set(cue.id, 'OVERLAP')
@@ -140,6 +154,7 @@ export function splitCue(
   id: string,
   caret: number,
   newId: string,
+  language = 'ko',
 ): readonly DraftCue[] | null {
   const cue = cues.find((candidate) => candidate.id === id)
   if (cue === undefined || cue.endMs - cue.startMs < MIN_CUE_MS * 2) return null
@@ -155,7 +170,9 @@ export function splitCue(
           best === null || Math.abs(gap - middle) < Math.abs(best - middle)
             ? gap
             : best,
-        null,
+        UNSPACED.test(language) && cue.text.length > 1
+          ? Math.floor(middle)
+          : null,
       )
   if (at === null) return null
   const cutMs = clamp(
@@ -182,12 +199,15 @@ export function splitCue(
 export function joinNext(
   cues: readonly DraftCue[],
   id: string,
+  language = 'ko',
 ): readonly DraftCue[] | null {
   const index = cues.findIndex((cue) => cue.id === id)
   const cue = cues[index]
   const next = cues[index + 1]
   if (cue === undefined || next === undefined) return null
-  const text = `${cue.text.trim()} ${next.text.trim()}`.trim()
+  const text = [cue.text.trim(), next.text.trim()]
+    .filter((part) => part !== '')
+    .join(UNSPACED.test(language) ? '' : ' ')
   if (text.length > LIMITS.SUBTITLE_CUE_MAX_LEN) return null
   const originals = [cue.original, next.original].filter(
     (original, place, all) =>
@@ -207,12 +227,17 @@ export function joinNext(
 export const NO_ROOM_TEXT =
   '여기에는 이미 자막이 있습니다. 시간표에서 빈 곳으로 옮겨 주세요.'
 
-/** 재생 위치 다음의 확인할 문장. 끝까지 없으면 처음으로 돌아간다. */
-export function nextToCheck(
+export function needsCheck(cue: DraftCue): boolean {
+  return cue.check !== undefined
+}
+
+/** 재생 위치 다음에서 손이 가야 할 문장. 끝까지 없으면 처음으로 돌아간다. */
+export function nextWaiting(
   cues: readonly DraftCue[],
   positionMs: number,
+  isWaiting: (cue: DraftCue) => boolean,
 ): DraftCue | null {
-  const waiting = cues.filter((cue) => cue.check !== undefined)
+  const waiting = cues.filter(isWaiting)
   return (
     waiting.find((cue) => cue.startMs > positionMs + 1) ?? waiting[0] ?? null
   )
@@ -257,9 +282,17 @@ function particleAfter(word: string, particle: string, next: string): string {
     : pair[0]
 }
 
+/** 낱말을 띄어 쓰는 글자. 'Ann' 을 바꿀 때 'Annie' 는 건드리지 않는다. */
+const SPACED = '[\\p{Script=Latin}\\p{Script=Cyrillic}\\p{Script=Greek}]'
+
 /** 낱말의 시작에서만 찾는다. '렌' 을 바꿀 때 '오렌지' 는 건드리지 않는다. */
 function wordPattern(word: string): RegExp {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+  if (new RegExp(`^${SPACED}`, 'u').test(word))
+    return new RegExp(
+      `(?<!${SPACED})${escaped}(?!${SPACED})()(?:(${PARTICLES.flat().join('|')})(?![가-힣]))?`,
+      'gu',
+    )
   return new RegExp(
     `(?<![가-힣])${escaped}(이(?=[가는를야랑의도만한]))?(?:(${PARTICLES.flat().join('|')})(?![가-힣]))?`,
     'gu',
@@ -278,7 +311,7 @@ export function replaceWord(text: string, from: string, to: string): string {
       offset: number,
     ) => {
       // '지훈이가' 의 '이' 는 받침 있는 이름에만 붙는다.
-      if (suffix !== undefined && finalConsonant(to) !== 0)
+      if (suffix !== undefined && suffix !== '' && finalConsonant(to) !== 0)
         return to + suffix + (particle ?? '')
       if (particle === undefined) return to
       return to + particleAfter(to, particle, text[offset + match.length] ?? '')

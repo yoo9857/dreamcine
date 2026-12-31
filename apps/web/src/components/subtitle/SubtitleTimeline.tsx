@@ -297,10 +297,27 @@ export const SubtitleTimeline = memo(function SubtitleTimeline({
       seek(nowMs() + (deltaPx * 1000) / view.current.pxPerSec)
       wake()
     }
+    // 맥의 사파리는 트랙패드로 벌리는 손짓을 바퀴가 아니라 이 사건으로 보낸다.
+    // 화면을 두 손가락으로 벌릴 때도 오지만 그때는 포인터가 이미 다룬다.
+    let pinchedFrom = 0
+    const onGesture = (event: Event): void => {
+      event.preventDefault()
+      if (event.type === 'gesturestart') pinchedFrom = view.current.pxPerSec
+      else if (
+        pointers.current.size === 0 &&
+        'scale' in event &&
+        typeof event.scale === 'number'
+      )
+        setPxPerSec(clampScale(pinchedFrom * event.scale))
+    }
     target.addEventListener('wheel', onWheel, { passive: false })
+    target.addEventListener('gesturestart', onGesture)
+    target.addEventListener('gesturechange', onGesture)
     return () => {
       observer.disconnect()
       target.removeEventListener('wheel', onWheel)
+      target.removeEventListener('gesturestart', onGesture)
+      target.removeEventListener('gesturechange', onGesture)
     }
   }, [nowMs, paint, seek, wake])
 
@@ -474,7 +491,9 @@ export const SubtitleTimeline = memo(function SubtitleTimeline({
                 width: ((cue.endMs - cue.startMs) * pxPerSec) / 1000,
               }}
             >
-              <span aria-hidden="true">{cue.text.replace(/\n/gu, ' ')}</span>
+              <span aria-hidden="true" dir="auto">
+                {cue.text.replace(/\n/gu, ' ')}
+              </span>
               {cue.id === openId
                 ? EDGES.map(({ edge, label }) => {
                     const [min, max] = edgeRange(cues, cue.id, edge, durationMs)

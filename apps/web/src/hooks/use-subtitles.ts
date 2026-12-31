@@ -1,6 +1,13 @@
 'use client'
 
-import { cueAt, parseVtt, type SubtitleCue } from '@aidream/core'
+import {
+  cueAt,
+  matchLanguage,
+  parseVtt,
+  sameLanguage,
+  subtitleLanguageNative,
+  type SubtitleCue,
+} from '@aidream/core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { isEditable } from './use-player'
@@ -35,21 +42,46 @@ const LANGUAGE_KEY = 'aidream.player.subtitle'
 const SIZE_KEY = 'aidream.player.subtitle-size'
 const OFF = 'off'
 
+/** 시청자가 읽을 수 있는 언어(브라우저가 알려 준 순서)와 영상에서 말하는 언어. */
+export interface Viewer {
+  readonly languages: readonly string[]
+  readonly spoken: string | undefined
+}
+
 /**
  * 처음 켤 자막. 시청자가 고른 적이 있으면 그 선택이 먼저다 — 한 번 끈 사람에게
- * 영상마다 다시 켜서 보여주지 않는다.
+ * 영상마다 다시 켜서 보여주지 않는다. 고른 적이 없으면 시청자의 언어로 켜되,
+ * 영상의 말을 알아듣는 사람에게는 켜지 않는다.
  */
 export function initialSubtitle(
   tracks: readonly PlayerSubtitle[],
   stored: string | null,
+  viewer: Viewer,
 ): string | null {
   const editing = tracks.find((track) => track.cues !== undefined)
   if (editing !== undefined) return editing.language
   if (stored === OFF) return null
-  const chosen = tracks.find((track) => track.language === stored)
+  const available = tracks.map((track) => track.language)
+  const chosen = stored === null ? null : matchLanguage(stored, available)
+  if (chosen !== null) return chosen
+  const standard = tracks.find((track) => track.isDefault)?.language ?? null
+  for (const wanted of viewer.languages) {
+    const match = matchLanguage(wanted, available)
+    if (viewer.spoken !== undefined && sameLanguage(wanted, viewer.spoken))
+      return match === standard ? match : null
+    if (match !== null) return match
+  }
+  return standard
+}
+
+/** 끈 자막을 다시 켤 때. 켤 것이 있으면 반드시 하나를 고른다. */
+function bestSubtitle(tracks: readonly PlayerSubtitle[]): string | null {
   return (
-    chosen?.language ??
-    tracks.find((track) => track.isDefault)?.language ??
+    initialSubtitle(tracks, null, {
+      languages: navigator.languages,
+      spoken: undefined,
+    }) ??
+    tracks[0]?.language ??
     null
   )
 }
@@ -67,9 +99,13 @@ function storedSize(): SubtitleSize {
 export function useSubtitles(
   video: HTMLVideoElement | null,
   tracks: readonly PlayerSubtitle[],
+  spokenLanguage?: string,
 ): SubtitleController {
   const [language, setLanguage] = useState<string | null>(() =>
-    initialSubtitle(tracks, localStorage.getItem(LANGUAGE_KEY)),
+    initialSubtitle(tracks, localStorage.getItem(LANGUAGE_KEY), {
+      languages: navigator.languages,
+      spoken: spokenLanguage,
+    }),
   )
   const [size, setSizeState] = useState<SubtitleSize>(storedSize)
   const [cues, setCues] = useState<readonly SubtitleCue[]>([])
@@ -98,8 +134,7 @@ export function useSubtitles(
     const previous = tracks.find(
       (track) => track.language === lastLanguage.current,
     )
-    const fallback = tracks.find((track) => track.isDefault) ?? tracks[0]
-    select(previous?.language ?? fallback?.language ?? null)
+    select(previous?.language ?? bestSubtitle(tracks))
   }, [language, select, tracks])
 
   const setSize = useCallback((next: SubtitleSize): void => {
@@ -189,7 +224,11 @@ export function useSubtitles(
     // 한 번 만든 트랙은 영상에서 떼어낼 수 없다. 껐다 켤 때 다시 쓴다.
     const native =
       nativeTracks.current.get(active.language) ??
-      video.addTextTrack('subtitles', active.label, active.language)
+      video.addTextTrack(
+        'subtitles',
+        subtitleLanguageNative(active.language),
+        active.language,
+      )
     nativeTracks.current.set(active.language, native)
     native.mode = 'hidden'
     const added = cues.map(

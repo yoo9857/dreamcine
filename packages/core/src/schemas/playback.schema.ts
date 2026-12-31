@@ -49,6 +49,8 @@ export const PlaybackResponseSchema = z.object({
   durationSec: z.number().int().positive(),
   startAtSec: z.number().int().min(0),
   renditions: z.array(PlaybackRenditionSchema),
+  /** 영상에서 말하는 언어. 알아듣는 시청자에게는 자막을 켜 두지 않는다. */
+  spokenLanguage: z.string(),
   subtitles: z.array(SubtitleTrackResponseSchema),
   access: PlaybackAccessSchema.optional(),
 })

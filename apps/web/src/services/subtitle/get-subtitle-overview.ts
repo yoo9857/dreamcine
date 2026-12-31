@@ -13,8 +13,9 @@ export async function getSubtitleOverview(
 ): Promise<SubtitleOverview> {
   const episode = await ownedSubtitleEpisode(session, episodeId)
   const assetId = episode.asset?.id
+  const { spokenLanguage } = episode
   if (assetId === undefined)
-    return { job: null, tracks: [], engineOnline: null }
+    return { job: null, tracks: [], spokenLanguage, engineOnline: null }
   const [job, tracks, engineOnline] = await Promise.all([
     findSubtitleJob(episodeId),
     listSubtitleTracks(episodeId, assetId),
@@ -33,10 +34,11 @@ export async function getSubtitleOverview(
             errorCode: job.errorCode,
             updatedAt: job.updatedAt.toISOString(),
           },
-    tracks: tracks.map(({ objectKey, version: _version, ...track }) => ({
+    tracks: tracks.map(({ objectKey, ...track }) => ({
       ...track,
       url: cdnUrl(objectKey),
     })),
+    spokenLanguage,
     engineOnline,
   }
 }

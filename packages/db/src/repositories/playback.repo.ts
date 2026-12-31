@@ -27,6 +27,8 @@ export interface PlaybackEpisodeRecord {
   readonly ownerId: string
   readonly status: EpisodeStatus
   readonly ageRating: AgeRating
+  /** 영상에서 말하는 언어. */
+  readonly language: string
   readonly asset: {
     readonly id: string
     readonly status: AssetStatus
@@ -69,6 +71,7 @@ export function findPlaybackEpisode(
         id: true,
         status: true,
         ageRating: true,
+        language: true,
         series: { select: { ownerId: true } },
         asset: {
           select: {
@@ -83,7 +86,7 @@ export function findPlaybackEpisode(
           },
         },
         subtitles: {
-          where: { kind: 'SUBTITLE' },
+          where: { kind: 'SUBTITLE', isPublished: true },
           select: {
             assetId: true,
             language: true,
@@ -102,6 +105,7 @@ export function findPlaybackEpisode(
       ownerId: row.series.ownerId,
       status: row.status,
       ageRating: row.ageRating,
+      language: row.language,
       asset: row.asset,
       // 영상이 교체된 회차의 옛 자막은 시각이 맞지 않는다.
       subtitles: row.subtitles

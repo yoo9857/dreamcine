@@ -4,7 +4,7 @@ import type { SubtitleCue } from '@aidream/core'
 import { useEffect, useReducer, useRef, type Dispatch } from 'react'
 
 import { dropKept, writeKept } from './subtitle-keep'
-import type { DraftCue } from './subtitle-draft'
+import { originalOf, type DraftCue } from './subtitle-draft'
 
 type Cues = readonly DraftCue[]
 
@@ -36,6 +36,8 @@ export type DraftAction =
       /** 한 번 끌어서 옮긴 시각은 통째로 되돌린다. */
       readonly stroke?: number
     }
+  /** 옆에 놓고 보는 자막을 바꾼다. 고친 것도 되돌릴 것도 그대로다. */
+  | { readonly type: 'pair'; readonly originals: readonly SubtitleCue[] }
   | { readonly type: 'remove'; readonly id: string }
   | { readonly type: 'replace'; readonly cues: Cues }
   | { readonly type: 'undo' }
@@ -61,6 +63,25 @@ function step(state: DraftState, cues: Cues, key: string | null): DraftState {
     cues,
     future: [],
     past: [...state.past, { cues: state.cues, key }].slice(-HISTORY_MAX),
+  }
+}
+
+/** 되돌리기 기록은 같은 문장과 배열을 나눠 쓴다. 한 번 바꾼 것은 다시 쓴다. */
+function pairing(originals: readonly SubtitleCue[]): (cues: Cues) => Cues {
+  const lists = new Map<Cues, Cues>()
+  const paired = new Map<DraftCue, DraftCue>()
+  const one = (cue: DraftCue): DraftCue => {
+    const next = paired.get(cue) ?? {
+      ...cue,
+      original: originalOf(cue, originals),
+    }
+    paired.set(cue, next)
+    return next
+  }
+  return (cues) => {
+    const next = lists.get(cues) ?? cues.map(one)
+    lists.set(cues, next)
+    return next
   }
 }
 
@@ -93,6 +114,15 @@ export function draftReducer(
         ),
         `${action.id}:${Object.keys(action.patch).join()}:${String(action.stroke ?? 0)}`,
       )
+    }
+    case 'pair': {
+      const pair = pairing(action.originals)
+      return {
+        cues: state.cues === null ? null : pair(state.cues),
+        saved: state.saved === null ? null : pair(state.saved),
+        past: state.past.map((past) => ({ ...past, cues: pair(past.cues) })),
+        future: state.future.map(pair),
+      }
     }
     case 'remove':
       return step(

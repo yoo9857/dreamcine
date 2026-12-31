@@ -58,7 +58,7 @@ export function SubtitleTransport({
         <b ref={clock}>{clockTenths(0)}</b> {clockTenths(durationMs)}
       </p>
       <p className="studio-subtitle-keys">
-        Space 재생 · Ctrl+Enter 다음 문장 · Esc 닫기
+        Space 재생 · Enter 문장 추가 · Ctrl+Enter 다음 문장
       </p>
       <button
         type="button"

@@ -88,7 +88,10 @@ export function findEpisodeMetaView(
         category: true,
         chapters: { orderBy: { startSec: 'asc' } },
         credits: { orderBy: { order: 'asc' } },
-        subtitles: { orderBy: { language: 'asc' } },
+        subtitles: {
+          where: { isPublished: true },
+          orderBy: { language: 'asc' },
+        },
         translations: true,
       },
     })

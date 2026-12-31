@@ -16,19 +16,28 @@ export interface EditorKeys {
   readonly redo: () => void
   /** 앞(-1)이나 뒤(1)의 문장을 연다. */
   readonly move: (step: -1 | 1) => void
+  /** 지금 재생 위치에 새 문장을 넣는다. */
+  readonly add: () => void
+}
+
+/** 버튼 위에서 스페이스와 엔터는 그 버튼을 누르는 글쇠다. */
+function isOnButton(event: KeyboardEvent): boolean {
+  return (
+    event.target instanceof Element &&
+    event.target.closest('button, a, [role="menu"]') !== null
+  )
 }
 
 /** 글을 쓰는 중이 아닐 때의 글쇠. 다루었으면 참. */
 function press(event: KeyboardEvent, keys: EditorKeys): boolean {
-  const { clip, move, video } = keys
+  const { add, clip, move, video } = keys
   switch (event.key) {
+    case 'Enter':
+      if (isOnButton(event)) return false
+      add()
+      return true
     case ' ':
-      // 버튼 위에서 스페이스는 그 버튼을 누르는 글쇠다.
-      if (
-        event.target instanceof Element &&
-        event.target.closest('button, a') !== null
-      )
-        return false
+      if (isOnButton(event)) return false
       if (clip.isPlaying()) clip.pause()
       else void video?.play().catch(() => undefined)
       return true

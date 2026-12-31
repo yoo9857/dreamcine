@@ -38,6 +38,7 @@ const EPISODE: PlaybackEpisodeRecord = {
   ownerId: 'somebody',
   status: 'PUBLISHED',
   ageRating: 'ALL',
+  language: 'ko',
   asset: null,
   subtitles: [],
 }

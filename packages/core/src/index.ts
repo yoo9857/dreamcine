@@ -76,11 +76,24 @@ export {
   type SubtitleCue,
 } from './rules/subtitle.js'
 export {
+  isSubtitleLanguage,
+  matchLanguage,
+  sameLanguage,
+  SPOKEN_LANGUAGES,
+  SUBTITLE_LANGUAGES,
   SUBTITLE_SOURCE_LANGUAGES,
   SUBTITLE_TARGET_LANGUAGE,
   subtitleLanguageLabel,
+  subtitleLanguageNative,
+  type SubtitleLanguage,
   type SubtitleSourceLanguage,
 } from './rules/subtitle-language.js'
+export {
+  cuesToSrt,
+  fitSubtitle,
+  parseSubtitleFile,
+  type ImportedSubtitle,
+} from './rules/subtitle-file.js'
 export {
   RequestSubtitleSchema,
   SubtitleTrackResponseSchema,
@@ -100,12 +113,18 @@ export {
   type SubtitleJobProgressInput,
 } from './schemas/subtitle-engine.schema.js'
 export {
+  CreateSubtitleSchema,
   SaveSubtitleSchema,
+  SpokenLanguageSchema,
+  StudioSubtitleTrackSchema,
   SubtitleCueSchema,
   SubtitleDocumentSchema,
   SubtitleJobResponseSchema,
   SubtitleOverviewSchema,
+  SubtitleVisibilitySchema,
+  type CreateSubtitleInput,
   type SaveSubtitleInput,
+  type StudioSubtitleTrack,
   type SubtitleDocument,
   type SubtitleJobResponse,
   type SubtitleOverview,

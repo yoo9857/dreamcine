@@ -82,6 +82,24 @@
   white-space: pre-line;
 }
 
+/* 한국어 글꼴에 없는 글자가 엉뚱한 글꼴로 섞이지 않게 그 나라 글꼴을 쓴다. */
+.ilog-player-subtitle p:lang(ja) {
+  font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
+  word-break: normal;
+}
+.ilog-player-subtitle p:lang(zh) {
+  font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif;
+  word-break: normal;
+}
+.ilog-player-subtitle p:lang(zh-Hant) {
+  font-family:
+    'PingFang TC', 'Microsoft JhengHei UI', 'Noto Sans TC', sans-serif;
+}
+.ilog-player-subtitle p:lang(th) {
+  font-family: 'Thonburi', 'Leelawadee UI', 'Noto Sans Thai', sans-serif;
+  word-break: normal;
+}
+
 .ilog-player-subtitle[data-size='small'] p {
   --subtitle-scale: 0.82;
 }

@@ -31,6 +31,8 @@ export interface HlsPlayerProps {
   readonly spriteVttUrl?: string
   readonly spriteUrl?: string
   readonly subtitles?: readonly PlayerSubtitle[]
+  /** 영상에서 말하는 언어. 알아듣는 시청자에게는 자막을 켜 두지 않는다. */
+  readonly spokenLanguage?: string
   /** 자막 편집기가 한 문장씩 들려주려고 영상을 직접 다룬다. */
   readonly onVideo?: (video: HTMLVideoElement | null) => void
   /** 재생하려고 이미 받은 소리. 파형을 그리는 데 다시 내려받지 않는다. */
@@ -91,7 +93,11 @@ function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
   const [seekFrames, setSeekFrames] = useState<readonly SeekFrame[]>([])
   const bare = props.bare === true
   const controller = usePlayer(video, !bare)
-  const subtitles = useSubtitles(video, props.subtitles ?? NO_SUBTITLES)
+  const subtitles = useSubtitles(
+    video,
+    props.subtitles ?? NO_SUBTITLES,
+    props.spokenLanguage,
+  )
   const callbacks = useRef(props)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   /** 마지막으로 누르기 시작한 순간의 사정. */
@@ -478,6 +484,8 @@ export interface WatchPlayerProps {
   readonly spriteUrl?: string
   readonly spriteVttUrl?: string
   readonly subtitles?: readonly PlayerSubtitle[]
+  /** 영상에서 말하는 언어. 알아듣는 시청자에게는 자막을 켜 두지 않는다. */
+  readonly spokenLanguage?: string
   readonly startAtSec: number
   readonly durationSec: number
   readonly nextEpisode?: {
@@ -500,6 +508,9 @@ export function WatchPlayer(props: WatchPlayerProps): ReactNode {
         ? {}
         : { spriteVttUrl: props.spriteVttUrl })}
       {...(props.subtitles === undefined ? {} : { subtitles: props.subtitles })}
+      {...(props.spokenLanguage === undefined
+        ? {}
+        : { spokenLanguage: props.spokenLanguage })}
       startAtSec={props.startAtSec}
       durationSec={props.durationSec}
       {...(props.nextEpisode === undefined

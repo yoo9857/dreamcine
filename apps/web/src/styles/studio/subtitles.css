@@ -75,16 +75,17 @@
 }
 
 /* 한국어 글꼴에 없는 글자가 엉뚱한 손글씨체로 바뀌지 않게 한다. */
-.studio-subtitle-row small:lang(ja),
-.studio-subtitle-languages small:lang(ja) {
+.studio-subtitle-frame :lang(ja) {
   font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', sans-serif;
 }
-.studio-subtitle-row small:lang(zh),
-.studio-subtitle-languages small:lang(zh) {
+.studio-subtitle-frame :lang(zh) {
   font-family: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', sans-serif;
 }
-.studio-subtitle-row small:lang(th),
-.studio-subtitle-languages small:lang(th) {
+.studio-subtitle-frame :lang(zh-Hant) {
+  font-family:
+    'PingFang TC', 'Microsoft JhengHei UI', 'Noto Sans TC', sans-serif;
+}
+.studio-subtitle-frame :lang(th) {
   font-family: 'Thonburi', 'Leelawadee UI', 'Noto Sans Thai', sans-serif;
 }
 
@@ -151,16 +152,21 @@ body:has(.studio-subtitle-frame) .help-chat:not([data-open='true']) {
     max(12px, env(safe-area-inset-right));
   border-bottom: 1px solid var(--line);
 }
-.studio-subtitle-bar > a {
+.studio-subtitle-bar > a,
+.studio-subtitle-bar > button {
   width: 44px;
   height: 44px;
   flex: none;
   display: grid;
   place-items: center;
+  border: 0;
   border-radius: 8px;
   color: var(--aidream-fg-secondary);
+  background: transparent;
+  cursor: pointer;
 }
-.studio-subtitle-bar > a:hover {
+.studio-subtitle-bar > a:hover,
+.studio-subtitle-bar > button:hover {
   color: var(--aidream-fg);
   background: var(--lift);
 }
@@ -336,6 +342,8 @@ body:has(.studio-subtitle-frame) .help-chat:not([data-open='true']) {
   flex-direction: column;
   padding: 26px 20px 0;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aidream-border) transparent;
 }
 .studio-subtitle-ask h2 {
   margin: 0;
@@ -421,46 +429,315 @@ body:has(.studio-subtitle-frame) .help-chat:not([data-open='true']) {
   flex: 1;
   font-weight: 800;
 }
-.studio-subtitle-ask > footer > .studio-subtitle-cancel {
-  height: 44px;
-  flex: none;
-  margin-left: -16px;
-  color: var(--aidream-fg-muted);
-  font-weight: 500;
-}
-.studio-subtitle-ask > footer > .studio-subtitle-cancel:hover {
-  color: var(--aidream-fg);
-  background: var(--lift);
-}
 .studio-subtitle-ask > footer > [role='alert'] {
   width: 100%;
   margin: 0;
   color: var(--aidream-danger);
   font-size: 14px;
 }
-.studio-subtitle-percent {
-  font-size: 76px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-}
-.studio-subtitle-percent small {
-  margin-left: 4px;
-  color: var(--aidream-fg-muted);
-  font-size: 30px;
-  letter-spacing: 0;
-}
-.studio-subtitle-ask [role='progressbar'] {
-  height: 4px;
-  flex: none;
-  margin: 18px 0 24px;
-  background: rgb(255 255 255 / 12%);
-}
 .studio-subtitle-frame > .studio-subtitle-ask {
   align-items: center;
   justify-content: center;
   text-align: center;
+}
+
+/*
+ * 언어 목록과 자막을 넣는 길. 상자 없이 줄로만 나눈다.
+ */
+.studio-subtitle-tracks,
+.studio-subtitle-files {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.studio-subtitle-tracks > li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.studio-subtitle-tracks > li > button:first-child {
+  min-width: 0;
+  min-height: 66px;
+  flex: 1;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 11px 0;
+  border: 0;
+  color: var(--aidream-fg);
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.studio-subtitle-tracks span {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.studio-subtitle-tracks i {
+  margin-left: 8px;
+  color: var(--aidream-fg-muted);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.studio-subtitle-tracks small {
+  color: var(--aidream-fg-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.studio-subtitle-tracks small[data-draft='true'] {
+  color: var(--aidream-warning);
+}
+.studio-subtitle-tracks small[data-problem='true'] {
+  color: var(--aidream-danger);
+}
+.studio-subtitle-tracks > li > button:last-child {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: var(--aidream-fg-muted);
+}
+.studio-subtitle-tracks > li > button:last-child:hover {
+  color: var(--aidream-fg);
+  background: var(--lift);
+}
+.studio-subtitle-tracks > li > button:first-child:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.studio-subtitle-tracks > li > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--aidream-fg-muted);
+  pointer-events: none;
+}
+.studio-subtitle-job {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  padding: 13px 0 4px;
+}
+.studio-subtitle-job [role='progressbar'] {
+  height: 4px;
+  margin: 10px 0 2px;
+  background: rgb(255 255 255 / 12%);
+}
+.studio-subtitle-job > div:last-child {
+  display: flex;
+  margin-left: -9px;
+}
+.studio-subtitle-job button {
+  height: 44px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--aidream-fg-secondary);
+  background: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+.studio-subtitle-job button:hover {
+  color: var(--aidream-fg);
+  background: var(--lift);
+}
+.studio-subtitle-spoken {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--aidream-fg-secondary);
+  font-size: 14px;
+}
+.studio-subtitle-spoken > span {
+  flex: none;
+}
+.studio-subtitle-speech {
+  margin-top: 6px;
+}
+.studio-subtitle-speech p {
+  margin: -4px 0 12px;
+  color: var(--aidream-fg-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.studio-subtitle-spoken select,
+.studio-subtitle-files select {
+  min-width: 0;
+  height: 44px;
+  padding: 0 28px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--aidream-fg);
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2393a1aa' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 9px center;
+  font: inherit;
+  /* 16px 보다 작으면 아이폰이 고를 때마다 화면을 확대한다. */
+  font-size: 16px;
+  font-weight: 700;
+  text-align-last: right;
+  text-overflow: ellipsis;
+  appearance: none;
+  field-sizing: content;
+  cursor: pointer;
+}
+.studio-subtitle-spoken select:hover,
+.studio-subtitle-files select:hover {
+  background-color: var(--lift);
+}
+.studio-subtitle-frame select option {
+  color: #0b161d;
+  background: #fff;
+}
+.studio-subtitle-frame select:focus-visible,
+.studio-subtitle-drop:focus-within {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.studio-subtitle-ask > footer > .studio-subtitle-spoken {
+  width: 100%;
+}
+/* 목록을 넘겨도 찾는 칸은 위에 남는다. */
+.studio-subtitle-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  height: 48px;
+  flex: none;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--aidream-border);
+  border-radius: 0;
+  color: var(--aidream-fg);
+  background: var(--aidream-bg);
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+}
+.studio-subtitle-search:focus {
+  border-color: #fff;
+  outline: none;
+}
+.studio-subtitle-ask .studio-subtitle-search + .studio-subtitle-languages {
+  margin-top: 0;
+}
+.studio-subtitle-languages > p {
+  margin: 18px 0;
+  color: var(--aidream-fg-muted);
+  font-size: 15px;
+}
+.studio-subtitle-drop {
+  position: relative;
+  min-height: 92px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-top: 18px;
+  border: 1px dashed var(--aidream-border);
+  border-radius: 10px;
+  color: var(--aidream-fg);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.studio-subtitle-drop:hover,
+.studio-subtitle-drop[data-over='true'] {
+  border-color: #fff;
+  background: var(--lift);
+}
+.studio-subtitle-drop input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 0;
+  cursor: inherit;
+}
+.studio-subtitle-files {
+  margin-top: 6px;
+}
+.studio-subtitle-files > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  column-gap: 4px;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+.studio-subtitle-files strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-subtitle-files li > button {
+  grid-area: 1 / 3;
+  width: 44px;
+  height: 44px;
+  color: var(--aidream-fg-muted);
+}
+.studio-subtitle-files li > button svg {
+  width: 18px;
+  height: 18px;
+}
+.studio-subtitle-files select {
+  grid-area: 1 / 2;
+  max-width: 180px;
+}
+.studio-subtitle-files select[data-empty='true'] {
+  color: var(--aidream-warning);
+}
+.studio-subtitle-files small,
+.studio-subtitle-files p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--aidream-fg-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.studio-subtitle-files small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio-subtitle-files q {
+  margin-left: 8px;
+  color: var(--aidream-fg-muted);
+}
+.studio-subtitle-files [role='alert'] {
+  color: var(--aidream-danger);
+}
+.studio-subtitle-blank {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+.studio-subtitle-blank p {
+  max-width: 24em;
+  margin: 0;
+  text-wrap: balance;
+  color: var(--aidream-fg-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
 /*
@@ -786,6 +1063,10 @@ body:has(.studio-subtitle-frame) .help-chat:not([data-open='true']) {
   border-color: #fff;
   outline: none;
 }
+.studio-subtitle-list > header .studio-subtitle-spoken {
+  width: 100%;
+  padding-right: 4px;
+}
 .studio-subtitle-list > header .studio-subtitle-replace button {
   color: var(--aidream-fg);
   background: var(--lift);
@@ -905,8 +1186,14 @@ body:has(.studio-subtitle-frame) .help-chat:not([data-open='true']) {
   border: 0;
   color: var(--aidream-fg);
   background: transparent;
-  text-align: left;
+  text-align: start;
   cursor: text;
+}
+.studio-subtitle-text > span {
+  display: block;
+}
+.studio-subtitle-text > [data-blank] {
+  color: var(--aidream-fg-muted);
 }
 .studio-subtitle-frame .studio-subtitle-text {
   white-space: pre-line;
@@ -1043,8 +1330,13 @@ body:has(.studio-subtitle-frame) .help-chat:not([data-open='true']) {
   .studio-subtitle-intro .studio-subtitle-stage {
     height: auto;
   }
+  /* 가운데 두되, 넘치면 위에서 시작한다. 가운데 맞춤은 넘친 만큼 위를 자른다. */
+  .studio-subtitle-intro .studio-subtitle-ask::before,
+  .studio-subtitle-intro .studio-subtitle-ask::after {
+    content: '';
+    margin-top: auto;
+  }
   .studio-subtitle-ask {
-    justify-content: center;
     padding: 32px clamp(32px, 4cqw, 60px) 0;
   }
   .studio-subtitle-ask h2 {

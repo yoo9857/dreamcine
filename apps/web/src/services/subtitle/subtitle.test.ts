@@ -7,7 +7,10 @@ const db = vi.hoisted(() => ({
   findSubtitleEpisode: vi.fn(),
   requestSubtitleJob: vi.fn(),
   cancelSubtitleJob: vi.fn(),
-  deleteSubtitleTracks: vi.fn(),
+  createSubtitleTrack: vi.fn(),
+  deleteSubtitleTrack: vi.fn(),
+  setSubtitlePublished: vi.fn(),
+  setSpokenLanguage: vi.fn(),
   findSubtitleDocument: vi.fn(),
   saveSubtitleDocument: vi.fn(),
   claimSubtitleJob: vi.fn(),
@@ -30,7 +33,8 @@ vi.mock('@aidream/storage', async () => ({
 vi.mock('@/src/lib/redis', () => ({ getRedis: () => redis }))
 
 const { requestSubtitle } = await import('./request-subtitle')
-const { saveSubtitle } = await import('./subtitle-document')
+const { createSubtitle, publishSubtitle, removeSubtitle, saveSubtitle } =
+  await import('./subtitle-document')
 const {
   abandonSubtitleJob,
   assertSubtitleEngine,
@@ -57,6 +61,7 @@ const SESSION = {
 const EPISODE = {
   id: 'episode_1',
   ownerId: 'creator_1',
+  language: 'ja',
   asset: { id: 'asset_1', status: 'READY', durationSec: 10 },
 }
 const TOKEN = 'engine-token-with-at-least-32-characters'
@@ -297,5 +302,101 @@ describe('saveSubtitle', () => {
         cues: [cue(0, 1000)],
       }),
     ).rejects.toMatchObject({ code: 'E_DB_CONFLICT' })
+  })
+
+  it('쓰지 않은 문장은 저장하되 시청자의 파일에는 넣지 않는다', async () => {
+    await saveSubtitle(SESSION, 'episode_1', 'ko', {
+      version: 2,
+      cues: [cue(0, 1000, ''), cue(2000, 3000, '둘')],
+    })
+    expect(db.saveSubtitleDocument.mock.calls[0]?.[0]).toMatchObject({
+      cues: [{ text: '' }, { text: '둘' }],
+    })
+    const { body } = putObject.mock.calls[0]?.[0] as { body: Buffer }
+    expect(body.toString('utf8').match(/-->/gu)).toHaveLength(1)
+  })
+
+  it('공개한 자막은 텅 비울 수 없다', async () => {
+    db.findSubtitleDocument.mockResolvedValue({
+      version: 2,
+      isPublished: true,
+      cues: [],
+    })
+    await expect(
+      saveSubtitle(SESSION, 'episode_1', 'ko', { version: 2, cues: [] }),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION' })
+  })
+})
+
+describe('직접 넣는 자막', () => {
+  const SOURCE = {
+    language: 'ja',
+    label: '日本語',
+    version: 1,
+    isPublished: true,
+    cues: [{ ...cue(0, 1000, '夜'), check: 'SOUND' }],
+  }
+  beforeEach(() => {
+    db.createSubtitleTrack.mockResolvedValue(true)
+    db.findSubtitleDocument.mockResolvedValue(SOURCE)
+  })
+
+  it('파일로 올린 자막은 그 나라 이름으로 바로 공개한다', async () => {
+    await createSubtitle(SESSION, 'episode_1', 'ja', { cues: [cue(0, 1000)] })
+    expect(db.createSubtitleTrack.mock.calls[0]?.[0]).toMatchObject({
+      language: 'ja',
+      label: '日本語',
+      isPublished: true,
+      replace: false,
+    })
+  })
+
+  it('시각만 빌려 오고 글과 확인 표시는 가져오지 않으며, 공개하지 않는다', async () => {
+    await createSubtitle(SESSION, 'episode_1', 'en', { timingFrom: 'ja' })
+    expect(db.createSubtitleTrack.mock.calls[0]?.[0]).toMatchObject({
+      isPublished: false,
+      cues: [{ startMs: 0, endMs: 1000, text: '' }],
+    })
+  })
+
+  it.each([
+    ['목록에 없는 언어', 'xx', { cues: [cue(0, 1000)] }],
+    ['빈 문장뿐인 파일', 'en', { cues: [cue(0, 1000, '')] }],
+    ['겹치는 문장', 'en', { cues: [cue(0, 1000), cue(9_990, 12_000)] }],
+  ])('%s은 받지 않는다', async (_name, language, input) => {
+    await expect(
+      createSubtitle(SESSION, 'episode_1', language, input),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION' })
+    expect(db.createSubtitleTrack).not.toHaveBeenCalled()
+  })
+
+  it('이미 있는 언어면 알린다', async () => {
+    db.createSubtitleTrack.mockResolvedValue(false)
+    await expect(
+      createSubtitle(SESSION, 'episode_1', 'ja', { cues: [cue(0, 1000)] }),
+    ).rejects.toMatchObject({ code: 'E_DB_CONFLICT' })
+  })
+
+  it('쓴 문장이 없으면 공개하지 않고, 숨기기는 언제나 된다', async () => {
+    db.findSubtitleDocument.mockResolvedValue({
+      ...SOURCE,
+      cues: [cue(0, 1000, '')],
+    })
+    await expect(
+      publishSubtitle(SESSION, 'episode_1', 'ja', true),
+    ).rejects.toMatchObject({ code: 'E_VALIDATION' })
+    await publishSubtitle(SESSION, 'episode_1', 'ja', false)
+    expect(db.setSubtitlePublished).toHaveBeenCalledOnce()
+  })
+
+  it('남의 작품에는 넣지도 지우지도 못한다', async () => {
+    db.findSubtitleEpisode.mockResolvedValue({ ...EPISODE, ownerId: 'other' })
+    await expect(
+      createSubtitle(SESSION, 'episode_1', 'en', {}),
+    ).rejects.toMatchObject({ code: 'E_PERM_NOT_OWNER' })
+    await expect(
+      removeSubtitle(SESSION, 'episode_1', 'en'),
+    ).rejects.toMatchObject({ code: 'E_PERM_NOT_OWNER' })
+    expect(db.deleteSubtitleTrack).not.toHaveBeenCalled()
   })
 })

@@ -28,6 +28,7 @@ interface GroupProps {
   readonly problems: ReadonlyMap<string, DraftProblem>
   readonly openId: string | null
   readonly playingId: string | null
+  readonly language: string
   readonly originalLanguage: string | undefined
   readonly actions: SubtitleRowActions
 }
@@ -55,6 +56,7 @@ const SubtitleGroup = memo(function SubtitleGroup({
   problems,
   openId,
   playingId,
+  language,
   originalLanguage,
   actions,
 }: GroupProps): ReactNode {
@@ -68,6 +70,7 @@ const SubtitleGroup = memo(function SubtitleGroup({
           open={cue.id === openId}
           playing={cue.id === playingId}
           problem={problems.get(cue.id) ?? null}
+          language={language}
           originalLanguage={originalLanguage}
           actions={actions}
         />

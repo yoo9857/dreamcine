@@ -1,13 +1,18 @@
-import { LIMITS, RequestSubtitleSchema } from '@aidream/core'
+import {
+  LIMITS,
+  RequestSubtitleSchema,
+  SpokenLanguageSchema,
+} from '@aidream/core'
 
 import { withRoute } from '@/src/http/handler'
 import { parseBody } from '@/src/http/parse'
 import { accepted, noContent, ok } from '@/src/http/response'
 import { getSubtitleOverview } from '@/src/services/subtitle/get-subtitle-overview'
 import {
-  removeSubtitles,
+  cancelSubtitle,
   requestSubtitle,
 } from '@/src/services/subtitle/request-subtitle'
+import { changeSpokenLanguage } from '@/src/services/subtitle/subtitle-document'
 
 export const GET = withRoute(
   async ({ params, session }) =>
@@ -32,13 +37,18 @@ export const POST = withRoute(
   },
 )
 
+export const PATCH = withRoute(
+  async ({ params, session, body }) => {
+    const { spokenLanguage } = parseBody(SpokenLanguageSchema, body)
+    await changeSpokenLanguage(session, params.id ?? '', spokenLanguage)
+    return noContent()
+  },
+  { auth: 'required' },
+)
+
 export const DELETE = withRoute(
-  async ({ params, session, query }) => {
-    await removeSubtitles(
-      session,
-      params.id ?? '',
-      query.get('scope') === 'job' ? 'job' : 'all',
-    )
+  async ({ params, session }) => {
+    await cancelSubtitle(session, params.id ?? '')
     return noContent()
   },
   { auth: 'required' },

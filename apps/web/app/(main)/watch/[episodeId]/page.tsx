@@ -290,6 +290,7 @@ export default async function WatchPage(
                 ? {}
                 : { spriteVttUrl: playback.spriteVttUrl })}
               subtitles={playback.subtitles}
+              spokenLanguage={playback.spokenLanguage}
               startAtSec={playback.startAtSec}
               durationSec={playback.durationSec}
               {...(nextEpisode === undefined

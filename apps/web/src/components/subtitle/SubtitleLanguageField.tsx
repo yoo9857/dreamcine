@@ -3,25 +3,13 @@
 import {
   SUBTITLE_SOURCE_LANGUAGES,
   subtitleLanguageLabel,
+  subtitleLanguageNative,
   type SubtitleSourceLanguage,
 } from '@aidream/core'
 import React, { useId, type ReactNode } from 'react'
 
 /** 자막이 필요 없는 영상. 한국어 작품이 대부분이라 이것이 처음 값이다. */
 export type SubtitleChoice = SubtitleSourceLanguage | null
-
-/** 그 나라 글자로 적은 이름. 영상 속 글자와 견주어 고를 수 있다. */
-const NATIVE_NAMES: Readonly<Record<SubtitleSourceLanguage, string>> = {
-  ja: '日本語',
-  en: 'English',
-  zh: '中文',
-  es: 'Español',
-  fr: 'Français',
-  de: 'Deutsch',
-  th: 'ไทย',
-  vi: 'Tiếng Việt',
-  auto: '자동으로 알아냅니다',
-}
 
 export function SubtitleLanguageField({
   value,
@@ -47,7 +35,10 @@ export function SubtitleLanguageField({
     ...SUBTITLE_SOURCE_LANGUAGES.map((language) => ({
       value: language,
       label: language === 'auto' ? '그 외' : subtitleLanguageLabel(language),
-      native: NATIVE_NAMES[language],
+      native:
+        language === 'auto'
+          ? '자동으로 알아냅니다'
+          : subtitleLanguageNative(language),
     })),
   ]
   return (

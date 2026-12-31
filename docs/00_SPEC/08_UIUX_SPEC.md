@@ -29,7 +29,7 @@
 | `/studio/new`, `/studio/series/new` | → `/upload` 리다이렉트 (구 경로) | — | — |
 | `/studio/upload` | 원본 보관함 — 올린 파일 전부. 작품의 영상은 고치기 안에서 바로 바꾼다 (변환이 끝난 뒤에 바뀐다) | CREATOR | SSR + 클라이언트 |
 | `/studio/series/[id]` | 작품 화면. 시리즈는 `?tab=` 회차 · 분석 · 작품 정보, 한 편짜리는 작품 정보 · 분석 | CREATOR + 소유자 | SSR |
-| `/studio/series/[id]/episodes/[episodeId]/subtitles` | 자막 만들기·고치기 (T19) | CREATOR + 소유자 | SSR + 클라이언트 |
+| `/studio/series/[id]/episodes/[episodeId]/subtitles` | 언어별 자막 넣기·고치기·공개 (T19) | CREATOR + 소유자 | SSR + 클라이언트 |
 | `/studio/stats` | 통계 | CREATOR | SSR |
 | `/admin/reports` | 심사큐 | MODERATOR | SSR |
 | `/admin/users` | 사용자 관리 | ADMIN | SSR |

@@ -15,7 +15,7 @@ export function SubtitleOverlay({
   if (language === null || text === null) return null
   return (
     <div className="ilog-player-subtitle" data-size={size} aria-hidden="true">
-      <p lang={language}>
+      <p lang={language} dir="auto">
         <span>{text}</span>
       </p>
     </div>

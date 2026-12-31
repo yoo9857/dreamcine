@@ -506,6 +506,12 @@
   font-size: 13px;
   line-height: 1.7;
 }
+/* 아이폰과 아이패드는 16px 보다 작은 칸을 누르면 화면을 확대한다. */
+@supports (-webkit-touch-callout: none) {
+  .comment-composer textarea {
+    font-size: 16px;
+  }
+}
 .comment-composer textarea:focus-visible {
   outline: none;
   box-shadow: none;

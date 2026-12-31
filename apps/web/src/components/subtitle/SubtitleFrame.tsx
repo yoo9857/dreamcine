@@ -10,12 +10,15 @@ import { useVisibleArea } from './use-visible-area'
 export function SubtitleFrame({
   title,
   backHref,
+  onBack,
   status,
   tools,
   children,
 }: {
   readonly title: string
   readonly backHref: string
+  /** 화면 안의 앞 자리로 돌아간다. 없으면 자막 화면을 나간다. */
+  readonly onBack?: (() => void) | undefined
   readonly status?: ReactNode
   readonly tools?: ReactNode
   readonly children: ReactNode
@@ -25,9 +28,15 @@ export function SubtitleFrame({
   return (
     <div ref={frame} className="studio-subtitle-frame">
       <header className="studio-subtitle-bar">
-        <Link href={backHref} aria-label="콘텐츠 목록으로 돌아가기">
-          <ArrowLeft aria-hidden="true" />
-        </Link>
+        {onBack === undefined ? (
+          <Link href={backHref} aria-label="콘텐츠 목록으로 돌아가기">
+            <ArrowLeft aria-hidden="true" />
+          </Link>
+        ) : (
+          <button type="button" aria-label="자막 목록으로" onClick={onBack}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
+        )}
         <div>
           <h1>{title}</h1>
           {status}

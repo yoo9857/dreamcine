@@ -2,11 +2,7 @@ import {
   SUBTITLE_TARGET_LANGUAGE,
   type RequestSubtitleInput,
 } from '@aidream/core'
-import {
-  cancelSubtitleJob,
-  deleteSubtitleTracks,
-  requestSubtitleJob,
-} from '@aidream/db'
+import { cancelSubtitleJob, requestSubtitleJob } from '@aidream/db'
 
 import type { RouteSession } from '@/src/auth/types'
 
@@ -39,13 +35,11 @@ export async function queueSubtitle(
   })
 }
 
-/** `job` 은 만들던 것만 그만두고, `all` 은 이미 있는 자막까지 내린다. */
-export async function removeSubtitles(
+/** 만들던 일을 그만둔다. 이미 있는 자막은 그대로 남는다. */
+export async function cancelSubtitle(
   session: RouteSession,
   episodeId: string,
-  scope: 'job' | 'all',
 ): Promise<void> {
   const episode = await ownedSubtitleEpisode(session, episodeId)
-  if (scope === 'job') await cancelSubtitleJob(episode.id)
-  else await deleteSubtitleTracks(episode.id)
+  await cancelSubtitleJob(episode.id)
 }
