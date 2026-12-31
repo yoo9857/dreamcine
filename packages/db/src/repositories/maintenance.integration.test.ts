@@ -40,7 +40,7 @@ describe.skipIf(testUrl === undefined)(
           referralSource: 'OTHER',
           portfolioUrl: 'https://example.test/film',
           pitch: '보관 기간 검사용으로 적은 글입니다. '.repeat(3),
-          survey: { episodePrice: 'KRW_300' },
+          survey: { seasonPrice: 'KRW_4900' },
           privacyConsent: true,
         } satisfies CreateCreatorApplicationInput,
         at,

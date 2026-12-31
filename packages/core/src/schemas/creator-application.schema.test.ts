@@ -111,9 +111,9 @@ describe('CreateCreatorApplicationSchema', () => {
 describe('지원서 설문(선택)', () => {
   const fullSurvey = {
     participation: ['PUBLISH', 'PAID_EPISODES'],
-    episodePrice: 'KRW_300',
-    exclusiveConditions: ['MINIMUM_GUARANTEE', 'MAIN_EXPOSURE'],
-    exclusivePeriod: 'MONTHS_1',
+    seasonPrice: 'KRW_4900',
+    earlyAccessConditions: ['MINIMUM_GUARANTEE', 'MAIN_EXPOSURE'],
+    earlyAccessPeriod: 'MONTHS_1',
     revenueShare: 'SHARE_70',
   } as const
 
@@ -133,32 +133,32 @@ describe('지원서 설문(선택)', () => {
 
   it('일부 문항만 답해도 받고, 답한 문항만 남긴다', () => {
     const survey = CreatorSurveySchema.parse({
-      episodePrice: 'NO_PAID',
+      seasonPrice: 'NO_PAID',
       participation: [],
     })
-    expect(survey).toEqual({ episodePrice: 'NO_PAID' })
-    expect(Object.keys(survey ?? {})).toEqual(['episodePrice'])
+    expect(survey).toEqual({ seasonPrice: 'NO_PAID' })
+    expect(Object.keys(survey ?? {})).toEqual(['seasonPrice'])
   })
 
   it('복수 선택의 중복을 없애고 정의된 순서로 정렬한다', () => {
     expect(
       CreatorSurveySchema.parse({
         participation: ['PAID_EPISODES', 'PUBLISH', 'PAID_EPISODES'],
-        exclusiveConditions: ['NOT_POSSIBLE', 'MINIMUM_GUARANTEE'],
+        earlyAccessConditions: ['NOT_POSSIBLE', 'MINIMUM_GUARANTEE'],
       }),
     ).toEqual({
       participation: ['PUBLISH', 'PAID_EPISODES'],
-      exclusiveConditions: ['MINIMUM_GUARANTEE', 'NOT_POSSIBLE'],
+      earlyAccessConditions: ['MINIMUM_GUARANTEE', 'NOT_POSSIBLE'],
     })
   })
 
   it.each([
     [{ participation: ['PUBLISH', 'FREE_MONEY'] }],
-    [{ episodePrice: 'KRW_900' }],
-    [{ exclusiveConditions: ['ANYTHING'] }],
-    [{ exclusivePeriod: 'YEARS_10' }],
+    [{ seasonPrice: 'KRW_1' }],
+    [{ earlyAccessConditions: ['ANYTHING'] }],
+    [{ earlyAccessPeriod: 'YEARS_10' }],
     [{ revenueShare: 'SHARE_100' }],
-    [{ episodePrice: ['KRW_100', 'KRW_300'] }],
+    [{ seasonPrice: ['KRW_2900', 'KRW_4900'] }],
     [{ participation: 'PUBLISH' }],
   ])('정의되지 않은 값과 어긋난 형식을 거부한다: %j', (survey) => {
     expect(CreatorSurveySchema.safeParse(survey).success).toBe(false)
@@ -183,7 +183,7 @@ describe('지원서 설문(선택)', () => {
     ).toBe(false)
     expect(
       CreatorSurveySchema.safeParse({
-        exclusiveConditions: Array.from({ length: 7 }, () => 'MAIN_EXPOSURE'),
+        earlyAccessConditions: Array.from({ length: 7 }, () => 'MAIN_EXPOSURE'),
       }).success,
     ).toBe(false)
   })
@@ -193,7 +193,7 @@ describe('지원서 설문(선택)', () => {
     expect(
       CreateCreatorApplicationSchema.parse({
         ...validApplication,
-        survey: { participation: [], exclusiveConditions: [] },
+        survey: { participation: [], earlyAccessConditions: [] },
       }).survey,
     ).toBeUndefined()
   })
@@ -208,7 +208,15 @@ describe('지원서 설문(선택)', () => {
     expect(parseCreatorSurvey(fullSurvey)).toEqual(fullSurvey)
     expect(parseCreatorSurvey(null)).toBeNull()
     expect(parseCreatorSurvey({})).toBeNull()
-    expect(parseCreatorSurvey({ episodePrice: 'KRW_900' })).toBeNull()
-    expect(parseCreatorSurvey('KRW_100')).toBeNull()
+    expect(parseCreatorSurvey({ seasonPrice: 'KRW_1' })).toBeNull()
+    // 2026-12-31 이전 문항(회차 가격·독점)의 답은 버리고, 그대로인 문항만 읽는다.
+    expect(
+      parseCreatorSurvey({
+        participation: ['PUBLISH'],
+        episodePrice: 'KRW_300',
+        exclusivePeriod: 'MONTHS_6_PLUS',
+      }),
+    ).toEqual({ participation: ['PUBLISH'] })
+    expect(parseCreatorSurvey('KRW_2900')).toBeNull()
   })
 })

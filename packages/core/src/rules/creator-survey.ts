@@ -52,12 +52,15 @@ export function summarizeCreatorSurveys(
     respondents: answeredSurveys.length,
     questions: {
       participation: summarizeQuestion('participation', answeredSurveys),
-      episodePrice: summarizeQuestion('episodePrice', answeredSurveys),
-      exclusiveConditions: summarizeQuestion(
-        'exclusiveConditions',
+      seasonPrice: summarizeQuestion('seasonPrice', answeredSurveys),
+      earlyAccessConditions: summarizeQuestion(
+        'earlyAccessConditions',
         answeredSurveys,
       ),
-      exclusivePeriod: summarizeQuestion('exclusivePeriod', answeredSurveys),
+      earlyAccessPeriod: summarizeQuestion(
+        'earlyAccessPeriod',
+        answeredSurveys,
+      ),
       revenueShare: summarizeQuestion('revenueShare', answeredSurveys),
     },
   }

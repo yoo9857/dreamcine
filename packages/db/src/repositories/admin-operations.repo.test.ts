@@ -42,15 +42,15 @@ describe('관리자 지원서의 설문', () => {
 
   it('목록은 저장된 설문을 검증해 돌려주고, 없거나 어긋난 값은 null 로 둔다', async () => {
     findMany.mockResolvedValue([
-      row('a', { episodePrice: 'KRW_500', participation: ['CONTEST'] }),
+      row('a', { seasonPrice: 'KRW_6900', participation: ['CONTEST'] }),
       row('b', null),
-      row('c', { episodePrice: 'KRW_900' }),
+      row('c', { seasonPrice: 'KRW_1' }),
     ])
 
     const page = await listCreatorApplicationsForAdmin({ limit: 15 })
 
     expect(page.items.map((item) => item.survey)).toEqual([
-      { participation: ['CONTEST'], episodePrice: 'KRW_500' },
+      { participation: ['CONTEST'], seasonPrice: 'KRW_6900' },
       null,
       null,
     ])
@@ -71,9 +71,9 @@ describe('관리자 지원서의 설문', () => {
 
   it('현재 모집에서 설문이 있는 지원서만 읽어 문항별로 센다', async () => {
     findMany.mockResolvedValue([
-      { survey: { episodePrice: 'KRW_300', participation: ['PUBLISH'] } },
-      { survey: { episodePrice: 'KRW_300', exclusivePeriod: 'NONE' } },
-      { survey: { episodePrice: 'KRW_900' } },
+      { survey: { seasonPrice: 'KRW_4900', participation: ['PUBLISH'] } },
+      { survey: { seasonPrice: 'KRW_4900', earlyAccessPeriod: 'NONE' } },
+      { survey: { seasonPrice: 'KRW_1' } },
       { survey: {} },
     ])
 
@@ -87,9 +87,9 @@ describe('관리자 지원서의 설문', () => {
       select: { survey: true },
     })
     expect(summary.respondents).toBe(2)
-    expect(summary.questions.episodePrice).toMatchObject({
+    expect(summary.questions.seasonPrice).toMatchObject({
       answered: 2,
-      counts: { KRW_300: 2, KRW_100: 0 },
+      counts: { KRW_4900: 2, KRW_2900: 0 },
     })
     expect(summary.questions.participation.counts.PUBLISH).toBe(1)
     expect(summary.questions.revenueShare.answered).toBe(0)
