@@ -107,7 +107,9 @@ T06 transcode   : 7/7  남음
 
     "gate:static":   "pnpm lint && pnpm typecheck && pnpm depcruise && pnpm format:check",
     "gate:contract": "pnpm contract:openapi && pnpm contract:prisma && pnpm contract:errors && pnpm contract:limits && pnpm contract:deps && pnpm contract:capacity",
-    "gate:test":     "vitest run --coverage && playwright test --pass-with-no-tests",
+    "gate:test":     "pnpm gate:unit && pnpm gate:e2e",
+    "gate:unit":     "vitest run --coverage",
+    "gate:e2e":      "playwright test --pass-with-no-tests",
 
     "lint":          "eslint . --max-warnings 0",
     "typecheck":     "tsc -b",

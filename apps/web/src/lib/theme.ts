@@ -1,4 +1,4 @@
-import type { Theme } from '@aidream/ui'
+import type { Theme } from '@aidream/ui/tokens'
 
 /** 테마 선택을 담는 쿠키. 서버가 읽어 첫 페인트부터 반영한다. */
 export const THEME_COOKIE = 'aidream-theme'

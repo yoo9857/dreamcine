@@ -461,6 +461,7 @@ describe('profile', () => {
 
   it('표시이름·소개·아바타를 수정하고 CDN URL 을 조립한다', async () => {
     const created = await signup(credentials())
+    await db.updateUser(created.id, { avatarKey: 'avatars/user.webp' })
 
     const updated = await updateMe(created.id, {
       displayName: '새 이름',
@@ -475,6 +476,18 @@ describe('profile', () => {
     })
   })
 
+  it('자기가 올려 확인된 그림이 아니면 아바타로 쓰지 못한다', async () => {
+    const created = await signup(credentials())
+
+    try {
+      await updateMe(created.id, { avatarKey: 'avatars/someone-else.webp' })
+      throw new Error('expected failure')
+    } catch (error: unknown) {
+      expectCode(error, 'E_VALIDATION')
+    }
+    expect((await getMe(created.id)).avatarUrl).toBeNull()
+  })
+
   it('빈 수정은 현재 값을 그대로 돌려준다', async () => {
     const created = await signup(credentials())
 
@@ -484,7 +497,7 @@ describe('profile', () => {
 
   it('null 로 소개와 아바타를 지운다', async () => {
     const created = await signup(credentials())
-    await updateMe(created.id, { bio: '소개글', avatarKey: 'a/b.webp' })
+    await db.updateUser(created.id, { bio: '소개글', avatarKey: 'a/b.webp' })
 
     const cleared = await updateMe(created.id, { bio: null, avatarKey: null })
 

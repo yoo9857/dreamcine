@@ -1,4 +1,4 @@
-import { THEMES, themeTokens } from '@aidream/ui'
+import { THEMES, themeTokens } from '@aidream/ui/tokens'
 import type { Metadata, Viewport } from 'next'
 import { cookies, headers } from 'next/headers'
 import type { ReactNode } from 'react'

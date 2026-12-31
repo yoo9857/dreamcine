@@ -32,6 +32,9 @@ const nextConfig = {
     '@aidream/queue',
     '@aidream/storage',
   ],
+  // 서버 화면이 부품 하나만 가져와도 묶음 전체의 코드가 방문자에게 실린다.
+  // 쓰는 부품의 파일만 가리키게 바꿔 준다.
+  experimental: { optimizePackageImports: ['@aidream/ui'] },
   // 린트는 루트 게이트(`pnpm lint`)가 단일 지점에서 수행한다.
   eslint: { ignoreDuringBuilds: true },
   typescript: { ignoreBuildErrors: false },

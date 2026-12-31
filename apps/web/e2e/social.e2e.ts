@@ -4,11 +4,10 @@ import {
   createAuthSession,
   createEpisode,
   createSeries,
-  createUser,
   updateEpisodeStatus,
 } from '@aidream/db'
 
-import { expect, test } from './fixtures'
+import { createMember, expect, test } from './fixtures'
 
 const appUrl = process.env.APP_URL ?? 'http://127.0.0.1:3000'
 
@@ -18,12 +17,12 @@ test('US-06 좋아요와 댓글이 반영되고 제작자가 알림을 받는다
 }) => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 10)
   const [viewer, creator] = await Promise.all([
-    createUser({
+    createMember({
       handle: `social_viewer_${suffix}`,
       email: `social_viewer_${suffix}@example.com`,
       displayName: '소셜 시청자',
     }),
-    createUser({
+    createMember({
       handle: `social_creator_${suffix}`,
       email: `social_creator_${suffix}@example.com`,
       displayName: '소셜 제작자',

@@ -4,23 +4,22 @@ import {
   createAuthSession,
   createEpisode,
   createSeries,
-  createUser,
   followUser,
   updateEpisodeStatus,
 } from '@aidream/db'
 
-import { expect, test } from './fixtures'
+import { createMember, expect, test } from './fixtures'
 
 test('US-05 팔로우한 제작자의 피드를 무한스크롤로 탐색한다', async ({
   page,
 }) => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 10)
-  const viewer = await createUser({
+  const viewer = await createMember({
     handle: `viewer_${suffix}`,
     email: `viewer_${suffix}@example.com`,
     displayName: '피드 시청자',
   })
-  const creator = await createUser({
+  const creator = await createMember({
     handle: `creator_${suffix}`,
     email: `creator_${suffix}@example.com`,
     displayName: '피드 제작자',
@@ -51,8 +50,7 @@ test('US-05 팔로우한 제작자의 피드를 무한스크롤로 탐색한다'
     {
       name: 'authjs.session-token',
       value: sessionToken,
-      domain: '127.0.0.1',
-      path: '/',
+      url: process.env.APP_URL ?? 'http://127.0.0.1:3000',
       httpOnly: true,
       sameSite: 'Lax',
     },

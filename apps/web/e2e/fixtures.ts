@@ -1,3 +1,4 @@
+import { createUser, setUserEmailVerified } from '@aidream/db'
 import { test as base } from '@playwright/test'
 
 /**
@@ -36,5 +37,17 @@ export const test = base.extend({
     await use({ 'x-forwarded-for': testIp(testInfo.testId) })
   },
 })
+
+/**
+ * 로그인할 수 있는 회원. 메일을 인증하지 않은 회원의 세션은 서버가 지우므로
+ * (07_AUTH_SECURITY.md §1) `createUser` 만으로는 모든 요청이 401 이 된다.
+ */
+export async function createMember(
+  data: Parameters<typeof createUser>[0],
+): ReturnType<typeof createUser> {
+  const user = await createUser(data)
+  await setUserEmailVerified(user.id, new Date())
+  return user
+}
 
 export { expect } from '@playwright/test'

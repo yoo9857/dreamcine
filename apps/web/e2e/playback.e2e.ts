@@ -6,7 +6,6 @@ import {
   createEpisode,
   createRendition,
   createSeries,
-  createUser,
   deleteAuthSession,
   disconnectDb,
   updateAssetStatus,
@@ -15,7 +14,7 @@ import {
 } from '@aidream/db'
 import type { BrowserContext } from '@playwright/test'
 
-import { expect, test } from './fixtures'
+import { createMember, expect, test } from './fixtures'
 
 const appUrl = process.env.APP_URL ?? 'http://127.0.0.1:3000'
 
@@ -24,7 +23,7 @@ async function playbackFixture(context: BrowserContext): Promise<{
   sessionToken: string
 }> {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 10)
-  const user = await createUser({
+  const user = await createMember({
     email: `playback-${suffix}@example.com`,
     handle: `play_${suffix}`,
     displayName: 'Playback E2E Viewer',
@@ -101,7 +100,10 @@ test('US-03 a converted episode opens in the keyboard-accessible player', async 
   try {
     await page.goto(`/watch/${fixture.episodeId}`)
     await expect(page.getByLabel('에피소드 동영상')).toBeVisible()
-    await expect(page.getByRole('button', { name: '재생' })).toBeVisible()
+    // 재생 단추는 가운데와 아래 막대에 하나씩 있다.
+    await expect(
+      page.getByRole('button', { name: '재생', exact: true }).first(),
+    ).toBeVisible()
     await expect(page.getByRole('slider', { name: '재생 위치' })).toBeVisible()
     await page.keyboard.press('k')
   } finally {

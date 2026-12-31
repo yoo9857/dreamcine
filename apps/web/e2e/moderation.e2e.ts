@@ -4,33 +4,35 @@ import {
   createAuthSession,
   createEpisode,
   createSeries,
-  createUser,
   findEpisodeById,
+  findReportById,
   updateEpisodeStatus,
 } from '@aidream/db'
 
-import { expect, test } from './fixtures'
+import { createMember, expect, test } from './fixtures'
 
 const appUrl = process.env.APP_URL ?? 'http://127.0.0.1:3000'
 
-test('US-07 신고 → 자동 숨김 → 모더레이터 기각 복원', async ({
+// 신고만으로는 숨기지 않는다. 먼저 볼 신고로 올리고, 운영진이 확인한 뒤에 숨긴다.
+// (WORK_ORDER_2026-10-07_DATA_MODERATION.md)
+test('US-07 급한 신고는 먼저 볼 신고로 오르고, 모더레이터가 확인한 뒤에 숨겨진다', async ({
   browser,
   page,
 }) => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 10)
   const [viewer, creator, moderator] = await Promise.all([
-    createUser({
+    createMember({
       handle: `report_viewer_${suffix}`,
       email: `report_viewer_${suffix}@example.com`,
       displayName: '신고자',
     }),
-    createUser({
+    createMember({
       handle: `report_creator_${suffix}`,
       email: `report_creator_${suffix}@example.com`,
       displayName: '제작자',
       role: 'CREATOR',
     }),
-    createUser({
+    createMember({
       handle: `moderator_${suffix}`,
       email: `moderator_${suffix}@example.com`,
       displayName: '모더레이터',
@@ -76,9 +78,8 @@ test('US-07 신고 → 자동 숨김 → 모더레이터 기각 복원', async (
   })
   expect(reportResponse.status()).toBe(201)
   const report = (await reportResponse.json()) as { id: string }
-  await expect
-    .poll(async () => (await findEpisodeById(episode.id))?.status)
-    .toBe('HIDDEN')
+  expect((await findReportById(report.id))?.priorityFlag).toBe(true)
+  expect((await findEpisodeById(episode.id))?.status).toBe('PUBLISHED')
 
   const moderatorToken = `moderator-${suffix}`
   await createAuthSession({
@@ -100,13 +101,11 @@ test('US-07 신고 → 자동 숨김 → 모더레이터 기각 복원', async (
     `/api/admin/reports/${report.id}/action`,
     {
       headers: { origin: new URL(appUrl).origin },
-      data: { action: 'REJECT', note: '오탐 확인' },
+      data: { action: 'HIDE_CONTENT', note: '신고 내용 확인' },
     },
   )
   expect(action.status()).toBe(200)
-  await expect
-    .poll(async () => (await findEpisodeById(episode.id))?.status)
-    .toBe('PUBLISHED')
+  expect((await findEpisodeById(episode.id))?.status).toBe('HIDDEN')
   await moderatorContext.close()
 })
 
@@ -115,18 +114,18 @@ test('계정 정지는 두 활성 브라우저의 세션을 즉시 무효화한�
 }) => {
   const suffix = randomUUID().replaceAll('-', '').slice(0, 10)
   const [viewer, creator, admin] = await Promise.all([
-    createUser({
+    createMember({
       handle: `suspended_viewer_${suffix}`,
       email: `suspended_viewer_${suffix}@example.com`,
       displayName: '정지 대상',
     }),
-    createUser({
+    createMember({
       handle: `suspend_creator_${suffix}`,
       email: `suspend_creator_${suffix}@example.com`,
       displayName: '제작자',
       role: 'CREATOR',
     }),
-    createUser({
+    createMember({
       handle: `suspend_admin_${suffix}`,
       email: `suspend_admin_${suffix}@example.com`,
       displayName: '관리자',
@@ -195,7 +194,11 @@ test('계정 정지는 두 활성 브라우저의 세션을 즉시 무효화한�
       `/api/admin/users/${viewer.id}/status`,
       {
         headers: { origin: new URL(appUrl).origin },
-        data: { status: 'SUSPENDED', reason: '두 브라우저 즉시 차단 검증' },
+        data: {
+          status: 'SUSPENDED',
+          reason: '두 브라우저 즉시 차단 검증',
+          durationDays: 7,
+        },
       },
     )
     expect(suspension.status()).toBe(200)

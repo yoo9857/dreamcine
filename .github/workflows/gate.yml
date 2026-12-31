@@ -111,16 +111,22 @@ jobs:
       # 검증한다. GitHub ubuntu-24.04 이미지에는 바이너리가 기본 제공되지
       # 않으므로 통합 테스트 전에 명시적으로 설치한다.
       - name: Install ffmpeg
+        id: ready
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends ffmpeg
           ffmpeg -version
           ffprobe -version
 
+      # 여기부터는 검사다. 하나가 실패해도 나머지를 끝까지 돌린다. 예전에는 번들
+      # 예산에서 멈춰 DB·브라우저 검사가 몇 달 동안 한 번도 돌지 않았고, 그 사이
+      # 낡은 검사가 쌓였다. 하나라도 실패하면 잡은 실패로 끝난다.
+
       # E2E 는 프로덕션 빌드를 대상으로 한다(dev 서버는 React Refresh 때문에
       # CSP 의 unsafe-eval 을 요구한다). 빌드를 Playwright webServer 안에서
       # 돌리면 실패가 "webServer timeout" 으로만 보이므로 스텝을 분리한다.
       - name: Build web app
+        id: build
         shell: bash
         run: |
           set -o pipefail
@@ -145,6 +151,7 @@ jobs:
       # 10_NFR §1 초기 JS 예산 · 08_UIUX §8 hls.js 초기 번들 금지.
       # 빌드 산출물이 있어야 재므로 빌드 직후에 둔다.
       - name: Bundle budget
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           set -o pipefail
@@ -157,6 +164,7 @@ jobs:
       # HARNESS.md §1 의 3층을 각각의 스텝으로 둔다. 워크플로 로그 다운로드는
       # 관리자 권한을 요구하므로, 어느 층이 깨졌는지는 스텝 이름으로 드러나야 한다.
       - name: Gate L1 static
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         shell: bash
         run: |
           set -o pipefail
@@ -167,6 +175,7 @@ jobs:
           fi
 
       - name: Gate L2 contract
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         shell: bash
         run: |
           set -o pipefail
@@ -177,6 +186,7 @@ jobs:
           fi
 
       - name: Validate Prometheus rules
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         run: |
           docker run --rm \
             --entrypoint promtool \
@@ -184,17 +194,31 @@ jobs:
             prom/prometheus:v3.5.0 \
             check rules /etc/aidream/alerts.yml
 
-      - name: Gate L3 behaviour
+      # `pnpm gate:test` 를 둘로 나눈 것이다. 앞이 실패해도 뒤를 볼 수 있다.
+      - name: Gate L3 unit and database
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' }}
         shell: bash
         run: |
           set -o pipefail
-          if ! pnpm gate:test 2>&1 | tee gate-l3.log; then
-            MSG=$(tail -c 1200 gate-l3.log | tr -s '[:space:]' ' ')
-            echo "::error title=Gate L3 behaviour::${MSG}"
+          if ! pnpm gate:unit 2>&1 | tee gate-l3-unit.log; then
+            MSG=$(tail -c 1200 gate-l3-unit.log | tr -s '[:space:]' ' ')
+            echo "::error title=Gate L3 unit and database::${MSG}"
+            exit 1
+          fi
+
+      - name: Gate L3 browser
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! pnpm gate:e2e 2>&1 | tee gate-l3-e2e.log; then
+            MSG=$(tail -c 1200 gate-l3-e2e.log | tr -s '[:space:]' ' ')
+            echo "::error title=Gate L3 browser::${MSG}"
             exit 1
           fi
 
       - name: Lighthouse mobile budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         shell: bash
         run: |
           set -o pipefail
@@ -239,7 +263,8 @@ jobs:
             bundle.log
             gate-l1.log
             gate-l2.log
-            gate-l3.log
+            gate-l3-unit.log
+            gate-l3-e2e.log
             lighthouse.log
           retention-days: 7
           if-no-files-found: ignore
