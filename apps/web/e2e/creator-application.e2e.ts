@@ -37,8 +37,8 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
       pitch,
       survey: {
         participation: ['PUBLISH', 'PAID_EPISODES'],
-        episodePrice: 'KRW_300',
-        exclusiveConditions: ['NOT_POSSIBLE'],
+        seasonPrice: 'KRW_4900',
+        earlyAccessConditions: ['NOT_POSSIBLE'],
       },
       privacyConsent: true,
     })
@@ -90,9 +90,9 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   await expect(survey.getByRole('checkbox')).toHaveCount(10)
   await expect(survey.getByRole('radio')).toHaveCount(15)
   await survey.getByRole('checkbox', { name: 'ilog에 작품 공개' }).check()
-  await survey.getByRole('checkbox', { name: '유료 회차 판매 참여' }).check()
-  await survey.getByRole('radio', { name: '500원' }).check()
-  await survey.getByRole('radio', { name: '300원' }).check()
+  await survey.getByRole('checkbox', { name: '완결 시즌 유료 판매' }).check()
+  await survey.getByRole('radio', { name: '6,900원' }).check()
+  await survey.getByRole('radio', { name: '4,900원' }).check()
   await survey.getByRole('checkbox', { name: '최소 보장 금액' }).check()
   await survey.getByRole('checkbox', { name: '어떤 조건이어도 어렵다' }).check()
   await expect(
@@ -110,9 +110,9 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   await expect(page.getByText('6 / 6', { exact: true })).toBeVisible()
   await expect(page.getByText('5문항 중 3문항 답함')).toBeVisible()
   await page.getByRole('button', { name: '설문 답변 수정' }).click()
-  await expect(survey.getByRole('radio', { name: '300원' })).toBeChecked()
+  await expect(survey.getByRole('radio', { name: '4,900원' })).toBeChecked()
   await expect(
-    survey.getByRole('checkbox', { name: '유료 회차 판매 참여' }),
+    survey.getByRole('checkbox', { name: '완결 시즌 유료 판매' }),
   ).toBeChecked()
   await page.getByRole('button', { name: /^다음 단계/ }).click()
   await page.getByRole('button', { name: '지원서 제출하기' }).click()

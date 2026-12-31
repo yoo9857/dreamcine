@@ -49,7 +49,7 @@ describe('창작자 설문 문항', () => {
   })
 
   it("'어떤 조건이어도 어렵다'는 다른 조건과 함께 남지 않는다", () => {
-    const conditions = question('exclusiveConditions')
+    const conditions = question('earlyAccessConditions')
     const picked = toggleCreatorSurveyAnswer(
       toggleCreatorSurveyAnswer(
         EMPTY_CREATOR_SURVEY_ANSWERS,
@@ -64,34 +64,34 @@ describe('창작자 설문 문항', () => {
       conditions,
       'NOT_POSSIBLE',
     )
-    expect(refused.exclusiveConditions).toEqual(['NOT_POSSIBLE'])
+    expect(refused.earlyAccessConditions).toEqual(['NOT_POSSIBLE'])
     expect(
       toggleCreatorSurveyAnswer(refused, conditions, 'VIEWING_DATA')
-        .exclusiveConditions,
+        .earlyAccessConditions,
     ).toEqual(['VIEWING_DATA'])
   })
 
   it('하나 선택은 마지막으로 고른 값만 남긴다', () => {
-    const price = question('episodePrice')
+    const price = question('seasonPrice')
     const first = toggleCreatorSurveyAnswer(
       EMPTY_CREATOR_SURVEY_ANSWERS,
       price,
-      'KRW_100',
+      'KRW_2900',
     )
     expect(
-      toggleCreatorSurveyAnswer(first, price, 'KRW_500').episodePrice,
-    ).toEqual(['KRW_500'])
+      toggleCreatorSurveyAnswer(first, price, 'KRW_6900').seasonPrice,
+    ).toEqual(['KRW_6900'])
   })
 
   it('하나 선택에서 고른 값을 다시 누르면 답이 비워진다', () => {
-    const period = question('exclusivePeriod')
+    const period = question('earlyAccessPeriod')
     const picked = toggleCreatorSurveyAnswer(
       EMPTY_CREATOR_SURVEY_ANSWERS,
       period,
       'MONTHS_1',
     )
     const cleared = toggleCreatorSurveyAnswer(picked, period, 'MONTHS_1')
-    expect(cleared.exclusivePeriod).toEqual([])
+    expect(cleared.earlyAccessPeriod).toEqual([])
     expect(creatorSurveyPayload(cleared)).toBeUndefined()
   })
 
@@ -100,12 +100,12 @@ describe('창작자 설문 문항', () => {
     const payload = creatorSurveyPayload({
       ...EMPTY_CREATOR_SURVEY_ANSWERS,
       participation: ['PUBLISH', 'PAID_EPISODES'],
-      episodePrice: ['KRW_300'],
+      seasonPrice: ['KRW_4900'],
       revenueShare: ['SHARE_90_PLUS'],
     })
     expect(payload).toEqual({
       participation: ['PUBLISH', 'PAID_EPISODES'],
-      episodePrice: 'KRW_300',
+      seasonPrice: 'KRW_4900',
       revenueShare: 'SHARE_90_PLUS',
     })
     expect(CreatorSurveySchema.parse(payload)).toEqual(payload)
@@ -117,7 +117,7 @@ describe('창작자 설문 문항', () => {
     expect(
       creatorSurveyAnswerLabels({
         ...EMPTY_CREATOR_SURVEY_ANSWERS,
-        exclusivePeriod: ['WEEKS_2'],
+        earlyAccessPeriod: ['WEEKS_2'],
         participation: ['CONTEST', 'PUBLISH'],
       }),
     ).toEqual([
@@ -127,25 +127,25 @@ describe('창작자 설문 문항', () => {
         labels: ['ilog에 작품 공개', '공모전 참가'],
       },
       {
-        key: 'exclusivePeriod',
-        title: '가능한 독점 기간',
+        key: 'earlyAccessPeriod',
+        title: '선공개 기간',
         labels: ['2주'],
       },
     ])
     expect(
       creatorSurveyAnswerLabels({
-        episodePrice: 'NO_PAID',
-        exclusiveConditions: ['NOT_POSSIBLE'],
+        seasonPrice: 'NO_PAID',
+        earlyAccessConditions: ['NOT_POSSIBLE'],
       }),
     ).toEqual([
       {
-        key: 'episodePrice',
-        title: '알맞은 회차 가격',
+        key: 'seasonPrice',
+        title: '완결 시즌 가격',
         labels: ['유료는 어렵다'],
       },
       {
-        key: 'exclusiveConditions',
-        title: '독점 공개 조건',
+        key: 'earlyAccessConditions',
+        title: '선공개 조건',
         labels: ['어떤 조건이어도 어렵다'],
       },
     ])

@@ -22,11 +22,11 @@ describe('summarizeCreatorSurveys', () => {
     const summary = summarizeCreatorSurveys([
       {
         participation: ['PUBLISH', 'CONTEST'],
-        episodePrice: 'KRW_300',
-        exclusivePeriod: 'NONE',
+        seasonPrice: 'KRW_4900',
+        earlyAccessPeriod: 'NONE',
       },
-      { participation: ['PUBLISH'], episodePrice: 'KRW_300' },
-      { episodePrice: 'NO_PAID', revenueShare: 'SHARE_70' },
+      { participation: ['PUBLISH'], seasonPrice: 'KRW_4900' },
+      { seasonPrice: 'NO_PAID', revenueShare: 'SHARE_70' },
     ])
 
     expect(summary.respondents).toBe(3)
@@ -34,14 +34,14 @@ describe('summarizeCreatorSurveys', () => {
       answered: 2,
       counts: { PUBLISH: 2, CONTEST: 1, EXCLUSIVE_TALKS: 0, PAID_EPISODES: 0 },
     })
-    expect(summary.questions.episodePrice.answered).toBe(3)
-    expect(summary.questions.episodePrice.counts).toMatchObject({
-      KRW_300: 2,
+    expect(summary.questions.seasonPrice.answered).toBe(3)
+    expect(summary.questions.seasonPrice.counts).toMatchObject({
+      KRW_4900: 2,
       NO_PAID: 1,
-      KRW_100: 0,
+      KRW_2900: 0,
     })
-    expect(summary.questions.exclusiveConditions.answered).toBe(0)
-    expect(summary.questions.exclusivePeriod).toMatchObject({
+    expect(summary.questions.earlyAccessConditions.answered).toBe(0)
+    expect(summary.questions.earlyAccessPeriod).toMatchObject({
       answered: 1,
       counts: { NONE: 1 },
     })
@@ -51,12 +51,12 @@ describe('summarizeCreatorSurveys', () => {
   it('답이 하나도 없는 설문은 응답자로 세지 않는다', () => {
     const summary = summarizeCreatorSurveys([
       {},
-      { participation: [], exclusiveConditions: [] },
-      { exclusiveConditions: ['NOT_POSSIBLE'] },
+      { participation: [], earlyAccessConditions: [] },
+      { earlyAccessConditions: ['NOT_POSSIBLE'] },
     ])
     expect(summary.respondents).toBe(1)
     expect(summary.questions.participation.answered).toBe(0)
-    expect(summary.questions.exclusiveConditions).toMatchObject({
+    expect(summary.questions.earlyAccessConditions).toMatchObject({
       answered: 1,
       counts: { NOT_POSSIBLE: 1, MINIMUM_GUARANTEE: 0 },
     })

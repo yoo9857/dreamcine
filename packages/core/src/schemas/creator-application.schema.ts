@@ -21,7 +21,11 @@ export const CREATOR_REFERRAL_SOURCES = [
   'OTHER',
 ] as const
 
-/** 지원서 설문(선택) 코드값. DB JSONB 에 그대로 저장되므로 값을 바꾸지 않는다. */
+/**
+ * 지원서 설문(선택) 코드값. DB JSONB 에 그대로 저장되므로 값을 바꾸지 않는다.
+ * 문항의 뜻이 달라지면 새 키를 쓴다. 2026-12-31 에 회차 가격·독점 문항(episodePrice,
+ * exclusiveConditions, exclusivePeriod)을 시즌 가격·선공개로 바꿨고, 옛 키의 답은 읽지 않는다.
+ */
 export const CREATOR_SURVEY_PARTICIPATION = [
   'PUBLISH',
   'CONTEST',
@@ -29,15 +33,15 @@ export const CREATOR_SURVEY_PARTICIPATION = [
   'PAID_EPISODES',
 ] as const
 
-export const CREATOR_SURVEY_EPISODE_PRICES = [
-  'KRW_100',
-  'KRW_300',
-  'KRW_500',
-  'KRW_700_PLUS',
+export const CREATOR_SURVEY_SEASON_PRICES = [
+  'KRW_2900',
+  'KRW_4900',
+  'KRW_6900',
+  'KRW_9900_PLUS',
   'NO_PAID',
 ] as const
 
-export const CREATOR_SURVEY_EXCLUSIVE_CONDITIONS = [
+export const CREATOR_SURVEY_EARLY_ACCESS_CONDITIONS = [
   'MINIMUM_GUARANTEE',
   'HIGHER_REVENUE_SHARE',
   'MAIN_EXPOSURE',
@@ -46,12 +50,12 @@ export const CREATOR_SURVEY_EXCLUSIVE_CONDITIONS = [
   'NOT_POSSIBLE',
 ] as const
 
-export const CREATOR_SURVEY_EXCLUSIVE_PERIODS = [
+export const CREATOR_SURVEY_EARLY_ACCESS_PERIODS = [
   'NONE',
+  'WEEKS_1',
   'WEEKS_2',
   'MONTHS_1',
-  'MONTHS_3',
-  'MONTHS_6_PLUS',
+  'MONTHS_3_PLUS',
 ] as const
 
 export const CREATOR_SURVEY_REVENUE_SHARES = [
@@ -65,9 +69,9 @@ export const CREATOR_SURVEY_REVENUE_SHARES = [
 /** 문항 키 → 선택지 코드값. 화면 라벨과 집계가 이 순서를 따른다. */
 export const CREATOR_SURVEY_OPTIONS = {
   participation: CREATOR_SURVEY_PARTICIPATION,
-  episodePrice: CREATOR_SURVEY_EPISODE_PRICES,
-  exclusiveConditions: CREATOR_SURVEY_EXCLUSIVE_CONDITIONS,
-  exclusivePeriod: CREATOR_SURVEY_EXCLUSIVE_PERIODS,
+  seasonPrice: CREATOR_SURVEY_SEASON_PRICES,
+  earlyAccessConditions: CREATOR_SURVEY_EARLY_ACCESS_CONDITIONS,
+  earlyAccessPeriod: CREATOR_SURVEY_EARLY_ACCESS_PERIODS,
   revenueShare: CREATOR_SURVEY_REVENUE_SHARES,
 } as const
 
@@ -89,11 +93,11 @@ function multipleChoice<const T extends readonly [string, ...string[]]>(
 
 const CreatorSurveyAnswersSchema = z.object({
   participation: multipleChoice(CREATOR_SURVEY_PARTICIPATION).optional(),
-  episodePrice: z.enum(CREATOR_SURVEY_EPISODE_PRICES).optional(),
-  exclusiveConditions: multipleChoice(
-    CREATOR_SURVEY_EXCLUSIVE_CONDITIONS,
+  seasonPrice: z.enum(CREATOR_SURVEY_SEASON_PRICES).optional(),
+  earlyAccessConditions: multipleChoice(
+    CREATOR_SURVEY_EARLY_ACCESS_CONDITIONS,
   ).optional(),
-  exclusivePeriod: z.enum(CREATOR_SURVEY_EXCLUSIVE_PERIODS).optional(),
+  earlyAccessPeriod: z.enum(CREATOR_SURVEY_EARLY_ACCESS_PERIODS).optional(),
   revenueShare: z.enum(CREATOR_SURVEY_REVENUE_SHARES).optional(),
 })
 
@@ -107,16 +111,16 @@ export const CreatorSurveySchema = CreatorSurveyAnswersSchema.transform(
       answers.participation.length === 0
         ? {}
         : { participation: answers.participation }),
-      ...(answers.episodePrice === undefined
+      ...(answers.seasonPrice === undefined
         ? {}
-        : { episodePrice: answers.episodePrice }),
-      ...(answers.exclusiveConditions === undefined ||
-      answers.exclusiveConditions.length === 0
+        : { seasonPrice: answers.seasonPrice }),
+      ...(answers.earlyAccessConditions === undefined ||
+      answers.earlyAccessConditions.length === 0
         ? {}
-        : { exclusiveConditions: answers.exclusiveConditions }),
-      ...(answers.exclusivePeriod === undefined
+        : { earlyAccessConditions: answers.earlyAccessConditions }),
+      ...(answers.earlyAccessPeriod === undefined
         ? {}
-        : { exclusivePeriod: answers.exclusivePeriod }),
+        : { earlyAccessPeriod: answers.earlyAccessPeriod }),
       ...(answers.revenueShare === undefined
         ? {}
         : { revenueShare: answers.revenueShare }),

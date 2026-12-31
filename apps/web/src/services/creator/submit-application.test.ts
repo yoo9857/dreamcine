@@ -18,7 +18,7 @@ const input = {
   experience: '시나리오 집필 / Premiere Pro',
   survey: {
     participation: ['PUBLISH', 'CONTEST'],
-    episodePrice: 'KRW_300',
+    seasonPrice: 'KRW_4900',
     revenueShare: 'SHARE_70',
   },
 } satisfies CreateCreatorApplicationInput

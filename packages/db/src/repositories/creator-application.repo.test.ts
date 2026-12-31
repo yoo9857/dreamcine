@@ -42,8 +42,8 @@ describe('saveCreatorApplication', () => {
   it('설문 답을 새 지원서와 같은 이메일·모집의 재제출에 함께 저장한다', async () => {
     const survey = {
       participation: ['PUBLISH', 'PAID_EPISODES'],
-      episodePrice: 'KRW_300',
-      exclusivePeriod: 'NONE',
+      seasonPrice: 'KRW_4900',
+      earlyAccessPeriod: 'NONE',
     } satisfies CreateCreatorApplicationInput['survey']
 
     await saveCreatorApplication({ ...input, survey }, now)

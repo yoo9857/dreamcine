@@ -20,9 +20,9 @@ describe('CreatorSurveySummaryPanel', () => {
       <CreatorSurveySummaryPanel
         total={5}
         summary={summarizeCreatorSurveys([
-          { participation: ['PUBLISH', 'CONTEST'], episodePrice: 'KRW_300' },
-          { participation: ['PUBLISH'], episodePrice: 'KRW_500' },
-          { episodePrice: 'KRW_300' },
+          { participation: ['PUBLISH', 'CONTEST'], seasonPrice: 'KRW_4900' },
+          { participation: ['PUBLISH'], seasonPrice: 'KRW_6900' },
+          { seasonPrice: 'KRW_4900' },
         ])}
       />,
     )
@@ -70,8 +70,8 @@ describe('CreatorSurveySummaryPanel', () => {
     expect(rows.map((row) => row.querySelector('span')?.textContent)).toEqual([
       'ilog에 작품 공개',
       '공모전 참가',
-      '선공개·단독 공개 협의',
-      '유료 회차 판매 참여',
+      'ilog 선공개 협의',
+      '완결 시즌 유료 판매',
     ])
     expect(rows.map((row) => row.getAttribute('data-zero'))).toEqual([
       'false',
@@ -80,15 +80,15 @@ describe('CreatorSurveySummaryPanel', () => {
       'true',
     ])
     expect(
-      within(participation).getByText('유료 회차 판매 참여').parentElement
+      within(participation).getByText('완결 시즌 유료 판매').parentElement
         ?.textContent,
-    ).toBe('유료 회차 판매 참여0건 0.0%')
+    ).toBe('완결 시즌 유료 판매0건 0.0%')
 
     const price = within(panel).getByRole('region', {
-      name: '알맞은 회차 가격 집계',
+      name: '완결 시즌 가격 집계',
     })
-    expect(within(price).getByText('300원').parentElement?.textContent).toBe(
-      '300원2건 66.7%',
+    expect(within(price).getByText('4,900원').parentElement?.textContent).toBe(
+      '4,900원2건 66.7%',
     )
     expect(
       within(panel)
@@ -125,7 +125,7 @@ describe('CreatorSurveyAnswerList', () => {
       <CreatorSurveyAnswerList
         survey={{
           participation: ['PUBLISH', 'PAID_EPISODES'],
-          exclusivePeriod: 'MONTHS_1',
+          earlyAccessPeriod: 'MONTHS_1',
         }}
       />,
     )
@@ -136,8 +136,8 @@ describe('CreatorSurveyAnswerList', () => {
       row.querySelector('dd')?.textContent,
     ])
     expect(rows).toEqual([
-      ['참여 의향', 'ilog에 작품 공개, 유료 회차 판매 참여'],
-      ['가능한 독점 기간', '1개월'],
+      ['참여 의향', 'ilog에 작품 공개, 완결 시즌 유료 판매'],
+      ['선공개 기간', '1개월'],
     ])
   })
 

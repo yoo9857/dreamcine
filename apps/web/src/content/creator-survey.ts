@@ -25,25 +25,25 @@ export const CREATOR_SURVEY_QUESTIONS = [
     options: [
       { value: 'PUBLISH', label: 'ilog에 작품 공개' },
       { value: 'CONTEST', label: '공모전 참가' },
-      { value: 'EXCLUSIVE_TALKS', label: '선공개·단독 공개 협의' },
-      { value: 'PAID_EPISODES', label: '유료 회차 판매 참여' },
+      { value: 'EXCLUSIVE_TALKS', label: 'ilog 선공개 협의' },
+      { value: 'PAID_EPISODES', label: '완결 시즌 유료 판매' },
     ],
   },
   {
-    key: 'episodePrice',
-    title: '알맞은 회차 가격',
+    key: 'seasonPrice',
+    title: '완결 시즌 가격',
     multiple: false,
     options: [
-      { value: 'KRW_100', label: '100원' },
-      { value: 'KRW_300', label: '300원' },
-      { value: 'KRW_500', label: '500원' },
-      { value: 'KRW_700_PLUS', label: '700원 이상' },
+      { value: 'KRW_2900', label: '2,900원' },
+      { value: 'KRW_4900', label: '4,900원' },
+      { value: 'KRW_6900', label: '6,900원' },
+      { value: 'KRW_9900_PLUS', label: '9,900원 이상' },
       { value: 'NO_PAID', label: '유료는 어렵다' },
     ],
   },
   {
-    key: 'exclusiveConditions',
-    title: '독점 공개 조건',
+    key: 'earlyAccessConditions',
+    title: '선공개 조건',
     multiple: true,
     exclusive: 'NOT_POSSIBLE',
     options: [
@@ -56,15 +56,15 @@ export const CREATOR_SURVEY_QUESTIONS = [
     ],
   },
   {
-    key: 'exclusivePeriod',
-    title: '가능한 독점 기간',
+    key: 'earlyAccessPeriod',
+    title: '선공개 기간',
     multiple: false,
     options: [
-      { value: 'NONE', label: '독점은 안 한다' },
+      { value: 'NONE', label: '선공개는 안 한다' },
+      { value: 'WEEKS_1', label: '1주' },
       { value: 'WEEKS_2', label: '2주' },
       { value: 'MONTHS_1', label: '1개월' },
-      { value: 'MONTHS_3', label: '3개월' },
-      { value: 'MONTHS_6_PLUS', label: '6개월 이상' },
+      { value: 'MONTHS_3_PLUS', label: '3개월 이상' },
     ],
   },
   {
@@ -88,9 +88,9 @@ export type CreatorSurveyAnswers = Readonly<
 
 export const EMPTY_CREATOR_SURVEY_ANSWERS: CreatorSurveyAnswers = {
   participation: [],
-  episodePrice: [],
-  exclusiveConditions: [],
-  exclusivePeriod: [],
+  seasonPrice: [],
+  earlyAccessConditions: [],
+  earlyAccessPeriod: [],
   revenueShare: [],
 }
 
