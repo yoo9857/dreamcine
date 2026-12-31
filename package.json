@@ -12,6 +12,9 @@
       "eslint": "9.32.0",
       "git-raw-commits": "4.0.0",
       "glob": "10.5.0"
+    },
+    "patchedDependencies": {
+      "next@15.5.23": "patches/next@15.5.23.patch"
     }
   },
   "scripts": {
