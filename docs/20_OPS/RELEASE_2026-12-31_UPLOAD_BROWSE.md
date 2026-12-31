@@ -1,5 +1,7 @@
 # 2026-12-31 — 올리기·스튜디오·작가 페이지·둘러보기
 
+**2026-12-31 배포 완료.** 웹·워커·스케줄러 SHA `d5f0917ef05335c329e1a95bf0a0d03097ed9882`, [이미지 빌드 52879200432](https://github.com/yoo9857/dreamcine/actions/runs/52879200432), [배포 52880449804](https://github.com/yoo9857/dreamcine/actions/runs/52880449804) 성공, `deploy_worker=true`. 직전 운영은 웹 `b60eb0f`, 워커 `2ecc037`이다. 배포 전 덤프는 배포 계정 백업 폴더의 `aidream-before-upload-browse-20261231-0131.dump`이고 목록이 읽히는 것까지 확인했다.
+
 ## 바뀐 것
 
 - **올리기**: `/upload` 카드 네 장(영상 → 제목 → AI 도구 → 공개)으로 끝난다. 변환을 기다리지 않고 공개를 누를 수 있다. `/studio/new`, `/studio/series/new`는 여기로 온다.
@@ -25,3 +27,11 @@
 - Playwright: `creator-application`의 배경 영상 2개는 번들 Chromium이 영상을 재생하지 못해 이 변경 전에도 실패한다. `upload-flow`는 화면이 준비되기 전에 파일을 고르면 가끔 실패한다(원본 보관함). 새 `/upload`에서는 나오지 않았다.
 - `catalog-navigation`은 `/works`의 정렬 링크가 가끔 넘어가지 않아 실패할 때가 있다. 이 변경 전 main을 같은 환경에서 빌드해도 나온다(main 40번 중 2번, 이 변경 40번 중 1번). 원인은 아직 모른다.
 - 실행하지 못한 것: 실제 휴대폰과 Safari.
+
+## 배포 뒤 확인
+
+- `/api/ready` 전부 ok, 웹·워커·스케줄러 healthy, 재시작 0번, 오류 로그 0건. 새 워커가 `episode.publishScheduled`를 처리했다.
+- 로그인하지 않은 방문자로 11개 주소를 1440×900과 390×844에서 열었다. 오류와 옆 넘침이 없고 `/upload`, `/studio/new`, `/browse`는 로그인으로 간다. 작품 재생도 확인했다.
+- 로그인한 화면에서 `/browse`, `/events`, `/upload`, `/studio`를 보기만 했다.
+- `/works` 정렬 링크는 운영에서 40번 모두 넘어갔다.
+- 하지 않은 것: 운영에서 실제 영상 올리기.
