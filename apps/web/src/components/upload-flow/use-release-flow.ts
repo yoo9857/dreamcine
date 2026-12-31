@@ -302,6 +302,9 @@ export function useReleaseFlow(
               ? {}
               : { description: draft.description.trim() }),
             ...(draft.tags.length === 0 ? {} : { tags: draft.tags }),
+            ...(draft.language === 'ko'
+              ? {}
+              : { subtitle: { sourceLanguage: draft.language } }),
             ...(image === undefined ? {} : { cover: image }),
           }),
         })

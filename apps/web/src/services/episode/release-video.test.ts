@@ -201,6 +201,20 @@ describe('releaseVideo', () => {
     )
   })
 
+  it('영상에서 말하는 언어를 골랐으면 회차에 함께 넘긴다', async () => {
+    const subtitle = { sourceLanguage: 'ja' } as const
+    await releaseVideo(session, { ...input, subtitle }, NOW)
+    expect(mocks.createEpisode).toHaveBeenCalledWith(
+      session,
+      expect.objectContaining({ subtitle }),
+    )
+    mocks.createEpisode.mockClear()
+    await releaseVideo(session, input, NOW)
+    expect(mocks.createEpisode.mock.calls[0]?.[1]).not.toHaveProperty(
+      'subtitle',
+    )
+  })
+
   it('시즌 2까지 간 시리즈에는 시즌 2의 다음 화로 붙인다', async () => {
     mocks.latestSeasonNumber.mockResolvedValue(2)
     await releaseVideo(

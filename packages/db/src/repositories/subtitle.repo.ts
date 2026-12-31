@@ -156,7 +156,8 @@ export function findSubtitleJob(
         ? await db.subtitleJob.count({
             where: {
               id: { not: row.id },
-              episode: { deletedAt: null },
+              // 아직 변환 중이거나 변환에 실패한 영상은 차례를 막지 않는다.
+              episode: { deletedAt: null, asset: { status: 'READY' } },
               OR: [
                 { status: 'RUNNING' },
                 { status: 'QUEUED', requestedAt: { lt: row.requestedAt } },

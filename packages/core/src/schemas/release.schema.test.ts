@@ -22,6 +22,7 @@ describe('ReleaseVideoSchema', () => {
     ['새 시리즈 이름이 없다', { target: { kind: 'NEW_SERIES', title: ' ' } }],
     ['시리즈를 고르지 않았다', { target: { kind: 'SERIES', seriesId: '' } }],
     ['모르는 공개 범위다', { visibility: 'UNLISTED' }],
+    ['모르는 언어다', { subtitle: { sourceLanguage: 'ko' } }],
   ])('%s → 거절', (_, patch) => {
     expect(ReleaseVideoSchema.safeParse({ ...base, ...patch }).success).toBe(
       false,

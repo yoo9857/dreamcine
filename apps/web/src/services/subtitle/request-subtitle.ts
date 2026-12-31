@@ -18,10 +18,21 @@ export async function requestSubtitle(
   input: RequestSubtitleInput,
 ): Promise<void> {
   const episode = await ownedSubtitleEpisode(session, episodeId)
-  const asset = readyAsset(episode)
+  await queueSubtitle(episode.id, readyAsset(episode).id, input)
+}
+
+/**
+ * 방금 만든 회차의 자막을 맡긴다. 변환을 기다리지 않는다 — 엔진은 변환이 끝난
+ * 영상의 일감만 가져가므로 변환이 끝나는 대로 시작된다.
+ */
+export async function queueSubtitle(
+  episodeId: string,
+  assetId: string,
+  input: RequestSubtitleInput,
+): Promise<void> {
   await requestSubtitleJob({
-    episodeId: episode.id,
-    assetId: asset.id,
+    episodeId,
+    assetId,
     sourceLanguage: input.sourceLanguage,
     targetLanguage: SUBTITLE_TARGET_LANGUAGE,
     now: new Date(),

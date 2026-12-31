@@ -283,6 +283,21 @@ describe.skipIf(testUrl === undefined)('PostgreSQL subtitles', () => {
     expect(await repo.listSubtitleTracks(episode.id, video.id)).toHaveLength(0)
   })
 
+  it('변환 중에 맡긴 일감은 변환이 끝난 뒤에 나가고, 그동안 남의 차례를 막지 않는다', async () => {
+    const early = await work()
+    const next = await work()
+    const setStatus = (status: 'TRANSCODING' | 'READY') =>
+      db.videoAsset.update({ where: { id: early.video.id }, data: { status } })
+    await setStatus('TRANSCODING')
+    await request(early.episode.id, early.video.id, start)
+    await request(next.episode.id, next.video.id, later(5))
+    expect((await repo.findSubtitleJob(next.episode.id))?.ahead).toBe(0)
+    expect((await claim(later(6)))?.assetId).toBe(next.video.id)
+    expect(await claim(later(7))).toBeNull()
+    await setStatus('READY')
+    expect((await claim(later(8)))?.assetId).toBe(early.video.id)
+  })
+
   it('앞에서 기다리는 수를 센다', async () => {
     const a = await work()
     const b = await work()

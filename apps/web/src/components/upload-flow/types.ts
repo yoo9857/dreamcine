@@ -1,4 +1,4 @@
-import type { AgeRating, WorkType } from '@aidream/core'
+import type { AgeRating, SubtitleSourceLanguage, WorkType } from '@aidream/core'
 
 export type Visibility = 'PUBLIC' | 'PRIVATE'
 
@@ -24,6 +24,8 @@ export interface DetailsDraft {
   readonly description: string
   readonly tags: readonly string[]
   readonly ageRating: AgeRating
+  /** 영상에서 말하는 언어. 한국어가 아니면 한국어 자막을 맡긴다. */
+  readonly language: 'ko' | SubtitleSourceLanguage
 }
 
 export const EMPTY_DETAILS: DetailsDraft = {
@@ -36,4 +38,5 @@ export const EMPTY_DETAILS: DetailsDraft = {
   description: '',
   tags: [],
   ageRating: 'ALL',
+  language: 'ko',
 }

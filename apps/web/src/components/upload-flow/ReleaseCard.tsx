@@ -1,4 +1,10 @@
-import { AgeRating, LIMITS, normalizeTag } from '@aidream/core'
+import {
+  AgeRating,
+  LIMITS,
+  normalizeTag,
+  SUBTITLE_SOURCE_LANGUAGES,
+  subtitleLanguageLabel,
+} from '@aidream/core'
 import Link from 'next/link'
 import React, { useRef, useState, type ReactNode } from 'react'
 
@@ -7,7 +13,7 @@ import { TAG_OPTIONS } from '@/src/lib/tag-options'
 import { ChipPicker } from './ChipPicker'
 import { CoverImage } from './CoverImage'
 import { DoneStage } from './DoneStage'
-import type { SeriesOption, Visibility } from './types'
+import type { DetailsDraft, SeriesOption, Visibility } from './types'
 import styles from './upload-flow.module.css'
 import type { ReleaseFlow } from './use-release-flow'
 import { EpisodeStrip, seriesOf, WorkPlace } from './WorkPlace'
@@ -19,7 +25,13 @@ const AGE_LABEL: Readonly<Record<AgeRating, string>> = {
   A19: '19세',
 }
 
-type Row = 'age' | 'tags'
+const LANGUAGES = ['ko', ...SUBTITLE_SOURCE_LANGUAGES] as const
+
+function languageLabel(language: DetailsDraft['language']): string {
+  return language === 'auto' ? '그 외' : subtitleLanguageLabel(language)
+}
+
+type Row = 'language' | 'age' | 'tags'
 
 /** 낮은 화면에서는 연 줄이 버튼 아래에 가려진다. 열릴 때 한 번 끌어올린다. */
 function reveal(node: HTMLElement | null): void {
@@ -35,30 +47,54 @@ function tagKey(tag: string): string {
   }
 }
 
-function Choices<T extends string>({
+/** 기본값이 보이는 한 줄. 누르면 고를 것이 펼쳐지고, 고르면 접힌다. */
+function ChoiceRow<T extends string>({
+  label,
+  shown,
+  open,
   options,
+  labelOf,
   value,
+  note,
+  onToggle,
   onChange,
 }: {
-  readonly options: readonly { readonly value: T; readonly label: string }[]
+  readonly label: string
+  readonly shown: string
+  readonly open: boolean
+  readonly options: readonly T[]
+  readonly labelOf: (value: T) => string
   readonly value: T
+  readonly note?: string
+  readonly onToggle: () => void
   readonly onChange: (value: T) => void
 }): ReactNode {
   return (
-    <div className={styles.choices}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          onClick={() => {
-            onChange(option.value)
-          }}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <li>
+      <button type="button" aria-expanded={open} onClick={onToggle}>
+        <span>{label}</span>
+        <strong>{shown}</strong>
+      </button>
+      {open ? (
+        <div ref={reveal}>
+          <div className={styles.choices}>
+            {options.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={option === value}
+                onClick={() => {
+                  onChange(option)
+                }}
+              >
+                {labelOf(option)}
+              </button>
+            ))}
+          </div>
+          {note === undefined ? null : <p>{note}</p>}
+        </div>
+      ) : null}
+    </li>
   )
 }
 
@@ -143,33 +179,41 @@ export function ReleaseCard({
               nameRef={nameRef}
             />
             <ul className={styles.rows}>
-              <li>
-                <button
-                  type="button"
-                  aria-expanded={open === 'age'}
-                  onClick={() => {
-                    toggle('age')
-                  }}
-                >
-                  <span>관람 등급</span>
-                  <strong>{AGE_LABEL[draft.ageRating]}</strong>
-                </button>
-                {open === 'age' ? (
-                  <div ref={reveal}>
-                    <Choices
-                      value={draft.ageRating}
-                      options={AgeRating.map((value) => ({
-                        value,
-                        label: AGE_LABEL[value],
-                      }))}
-                      onChange={(ageRating) => {
-                        setDraft({ ageRating })
-                        setOpen(undefined)
-                      }}
-                    />
-                  </div>
-                ) : null}
-              </li>
+              <ChoiceRow
+                label="영상 언어"
+                shown={
+                  draft.language === 'ko'
+                    ? languageLabel('ko')
+                    : `${languageLabel(draft.language)} · 한국어 자막 만들기`
+                }
+                note="외국어를 고르면 한국어 자막을 만들고, 완성되면 알려드려요."
+                open={open === 'language'}
+                options={LANGUAGES}
+                labelOf={languageLabel}
+                value={draft.language}
+                onToggle={() => {
+                  toggle('language')
+                }}
+                onChange={(language) => {
+                  setDraft({ language })
+                  setOpen(undefined)
+                }}
+              />
+              <ChoiceRow
+                label="관람 등급"
+                shown={AGE_LABEL[draft.ageRating]}
+                open={open === 'age'}
+                options={AgeRating}
+                labelOf={(value) => AGE_LABEL[value]}
+                value={draft.ageRating}
+                onToggle={() => {
+                  toggle('age')
+                }}
+                onChange={(ageRating) => {
+                  setDraft({ ageRating })
+                  setOpen(undefined)
+                }}
+              />
               <li>
                 <button
                   type="button"

@@ -141,6 +141,22 @@ Response: 200 {
 | POST | `/api/episodes/:id/views` | 선택 | 누적 30초 시청 조회수 집계 |
 
 ```ts
+// POST /api/releases
+Request: {
+  assetId: string, title: string(1-160), description?: string(max 2000),
+  target: { kind: 'SINGLE', workType } | { kind: 'SERIES', seriesId }
+        | { kind: 'NEW_SERIES', title: string(1-120) },
+  aiDisclosure: string(1-500), ageRating: AgeRating,
+  tags?: string[](max 10, 각 1-24자), cover?: string(data URL),
+  subtitle?: { sourceLanguage: SubtitleSourceLanguage },  // 변환 중이어도 맡겨 둔다
+  visibility: 'PUBLIC' | 'PRIVATE'
+}
+Response: 201 { episodeId, seriesId, number, status }
+Errors: E_ASSET_NOT_FOUND, E_MEDIA_TRANSCODE_FAILED, E_SERIES_NOT_FOUND,
+        E_PERM_NOT_OWNER, E_SERIES_LIMIT_EXCEEDED, E_VALIDATION
+```
+
+```ts
 // POST /api/episodes
 Request: {
   seriesId: string, seasonNumber?: number(int, >=1), number: number(int, >=1),

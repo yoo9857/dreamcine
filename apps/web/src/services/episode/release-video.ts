@@ -164,6 +164,7 @@ async function addEpisode(
         ? {}
         : { description: input.description }),
       ...(input.tags === undefined ? {} : { tags: input.tags }),
+      ...(input.subtitle === undefined ? {} : { subtitle: input.subtitle }),
     })
     return { id: episode.id, number: episode.number }
   }

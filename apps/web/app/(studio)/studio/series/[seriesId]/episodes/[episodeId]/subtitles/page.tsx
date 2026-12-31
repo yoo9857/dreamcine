@@ -54,7 +54,11 @@ export default async function StudioEpisodeSubtitlePage({
         <SubtitleFrame title={episode.title} backHref={backHref}>
           <section className="studio-subtitle-ask">
             <h2>영상을 준비하고 있습니다</h2>
-            <p>변환이 끝나면 이곳에서 자막을 만들 수 있습니다.</p>
+            <p>
+              {overview.job === null
+                ? '변환이 끝나면 이곳에서 자막을 만들 수 있습니다.'
+                : '변환이 끝나면 한국어 자막을 만들고, 완성되면 알림을 보냅니다.'}
+            </p>
           </section>
         </SubtitleFrame>
       )}

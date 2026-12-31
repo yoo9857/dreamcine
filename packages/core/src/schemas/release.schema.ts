@@ -31,6 +31,8 @@ export const ReleaseVideoSchema = z.object({
   aiDisclosure: CreateEpisodeSchema.shape.aiDisclosure,
   ageRating: z.enum(AgeRating),
   tags: CreateEpisodeSchema.shape.tags,
+  /** 외국어 영상이면 말하는 언어. 있으면 한국어 자막을 맡긴다. */
+  subtitle: CreateEpisodeSchema.shape.subtitle,
   /** 브라우저가 고른 대표 장면. 없으면 변환기가 뽑은 장면을 쓴다. */
   cover: z.string().max(1_400_000).optional(),
   visibility: z.enum(['PUBLIC', 'PRIVATE']),

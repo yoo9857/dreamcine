@@ -810,11 +810,21 @@
   .ask h2 + .line {
     margin-top: 10px;
   }
+  /* 형식 다섯 개가 한 줄에 선다. 아래 기본값 줄이 버튼 밑으로 숨지 않게 한다. */
+  .place .chips {
+    gap: 5px;
+  }
+  .place .chips button {
+    padding: 0 8px;
+  }
   .rows {
     margin-top: 8px;
   }
   .rows li > button {
     min-height: 46px;
+  }
+  .rows + p {
+    margin-top: 8px;
   }
   .ask {
     gap: 12px;
@@ -854,6 +864,9 @@
   .screen[data-portrait='true'] {
     height: 22dvh;
   }
+  .split[data-short='true'] .screen {
+    max-height: 14dvh;
+  }
   .frames {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 6px;
@@ -872,6 +885,28 @@
   }
   .done > div :is(a, button) {
     min-height: 46px;
+  }
+}
+/* 낮은 노트북: 마지막 카드의 간격만 줄여 기본값이 다 보이게 한다. */
+@media (width >= 900px) and (height < 760px) {
+  .place {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .place .chips {
+    gap: 6px;
+  }
+  .place .chips button {
+    padding: 0 11px;
+  }
+  .rows {
+    margin-top: 4px;
+  }
+  .rows li > button {
+    min-height: 42px;
+  }
+  .rows + p {
+    margin-top: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
