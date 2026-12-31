@@ -15,6 +15,8 @@ import { HELP_ENTRIES, HELP_SUGGESTIONS } from '@/src/content/help-qa'
 
 import '@/src/styles/help-chat.css'
 
+import { HelpMascot } from './HelpMascot'
+
 interface ChatMessage {
   readonly id: string
   readonly role: 'user' | 'assistant'
@@ -564,7 +566,7 @@ export function HelpChat({
           </svg>
         ) : (
           <span className="help-chat-launcher-face">
-            <img src="/brand/help-mascot.png" alt="" width={72} height={72} />
+            <HelpMascot />
           </span>
         )}
       </button>

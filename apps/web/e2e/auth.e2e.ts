@@ -50,7 +50,7 @@ test('US-01 가입한 사용자가 이메일을 인증하고 로그인한다', a
   await page.click('button[type="submit"]')
   await expect(page.getByTestId('signup-sent')).toBeVisible()
 
-  // 메일 전송은 SMTP 가 없으면 건너뛴다. 토큰은 DB 에서 읽는다.
+  // 메일은 mail-sink.mjs 가 받아 버린다. 토큰은 DB 에서 읽는다.
   const tokens = await findVerificationTokensFor(
     `${VERIFY_TOKEN_PREFIX}${user.email}`,
   )

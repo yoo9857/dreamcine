@@ -4,6 +4,8 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 
 import '@/src/styles/help-chat.css'
 
+import { HelpMascot } from './HelpMascot'
+
 /** Load the conversation and knowledge base only after the visitor opens it. */
 export function HelpWidget(): ReactNode {
   const [Panel, setPanel] = useState<ComponentType<{
@@ -46,7 +48,7 @@ export function HelpWidget(): ReactNode {
         }}
       >
         <span className="help-chat-launcher-face">
-          <img src="/brand/help-mascot.png" alt="" width={72} height={72} />
+          <HelpMascot />
         </span>
       </button>
     </div>

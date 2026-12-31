@@ -2,6 +2,9 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures'
 
+// 배경 영상은 H.264 다. Playwright 가 받는 Chromium 에는 그 코덱이 없어 재생하지 못한다.
+test.use({ channel: 'chrome' })
+
 const pitch =
   '기억을 사고파는 도시를 배경으로 한 SF 단편을 만들고 싶어요. 기억을 잃은 주인공이 자신의 과거를 찾는 이야기입니다.'
 async function advance(page: Page, step: number) {

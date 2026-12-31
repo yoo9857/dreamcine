@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { expect, test } from '@playwright/test'
 import { SearchResultSchema } from '@aidream/core'
 import { z } from 'zod'
@@ -86,11 +88,56 @@ test.beforeEach(async ({ page }, testInfo) => {
   })
 })
 
+/**
+ * 배포된 사이트를 볼 때는 이미 있는 작품을 찾는다. 이 PC 와 CI 의 DB 는 비어 있으므로
+ * 찾을 작품을 만든다. DB 모듈은 그때만 부른다 — 배포 확인에는 DB 주소가 없다.
+ */
+async function wordsToFind(
+  baseURL: string | undefined,
+): Promise<{ work: string; user: string }> {
+  const host = new URL(baseURL ?? 'http://127.0.0.1:3000').hostname
+  if (host !== '127.0.0.1' && host !== 'localhost')
+    return { work: 'fire', user: 'hanbin' }
+
+  const db = await import('@aidream/db')
+  const { createMember } = await import('./fixtures')
+  const word = `find${randomUUID().replaceAll('-', '').slice(0, 10)}`
+  const owner = await createMember({
+    email: `${word}@example.com`,
+    handle: word,
+    displayName: `${word} 스튜디오`,
+    role: 'CREATOR',
+  })
+  const series = await db.createSeries({
+    ownerId: owner.id,
+    slug: word,
+    title: `${word} 시리즈`,
+  })
+  const asset = await db.createAsset({
+    originalKey: `originals/${owner.id}/${word}.mp4`,
+    sizeBytes: 1000n,
+  })
+  await db.updateAssetStatus(asset.id, 'READY', { readyAt: new Date() })
+  const work = await db.createEpisode({
+    seriesId: series.id,
+    number: 1,
+    title: `${word} 첫 화`,
+    ageRating: 'ALL',
+  })
+  await db.updateEpisode(work.id, { assetId: asset.id })
+  await db.updateEpisodeStatus(work.id, 'PUBLISHED', {
+    publishedAt: new Date(),
+  })
+  return { work: word, user: word }
+}
+
 test('live production results satisfy their contract and render in each category', async ({
   page,
   request,
+  baseURL,
 }, testInfo) => {
   test.skip(process.env.SEARCH_QA_DEV === '1', 'Requires the deployed database')
+  const words = await wordsToFind(baseURL)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const schema = z.object({
@@ -98,7 +145,7 @@ test('live production results satisfy their contract and render in each category
     nextCursor: z.string().nullable(),
   })
   for (const type of ['episode', 'series', 'user']) {
-    const query = type === 'user' ? 'hanbin' : 'fire'
+    const query = type === 'user' ? words.user : words.work
     const response = await request.get(
       `/api/search?q=${query}&type=${type}&limit=20`,
     )

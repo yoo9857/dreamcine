@@ -56,7 +56,8 @@ function json(route: Route, body: unknown, status = 200): Promise<void> {
 
 interface MockUploadOptions {
   readonly totalParts: number
-  readonly partDelayMs?: number
+  /** 이것이 끝날 때까지 파트 응답을 붙잡는다. */
+  readonly hold?: Promise<void>
 }
 
 async function mockUpload(
@@ -95,9 +96,7 @@ async function mockUpload(
     }
     const match = /part-(\d+)$/u.exec(route.request().url())
     const partNumber = Number(match?.[1] ?? 0)
-    if (options.partDelayMs !== undefined) {
-      await new Promise((resolve) => setTimeout(resolve, options.partDelayMs))
-    }
+    await options.hold
     completed.add(partNumber)
     await route.fulfill({
       status: 200,
@@ -172,10 +171,12 @@ test('US-09 업로드를 멈췄다가 누락 파트만 이어서 올린다', asy
 }) => {
   const sessionToken = await creatorSession(context)
   try {
-    const completed = await mockUpload(page, {
-      totalParts: 4,
-      partDelayMs: 200,
+    // 파트가 저절로 끝나게 두면 느린 기계에서는 누르기 전에 업로드가 끝난다.
+    let release = (): void => undefined
+    const hold = new Promise<void>((resolve) => {
+      release = resolve
     })
+    const completed = await mockUpload(page, { totalParts: 4, hold })
     await page.goto('/studio/upload')
     await page.getByLabel('업로드할 영상 선택').setInputFiles({
       name: 'episode.mp4',
@@ -185,6 +186,7 @@ test('US-09 업로드를 멈췄다가 누락 파트만 이어서 올린다', asy
 
     await page.getByRole('button', { name: '일시정지' }).click()
     await expect(page.getByText('업로드가 일시정지되었습니다')).toBeVisible()
+    release()
     await expect
       .poll(() => completed.size, {
         message: '진행 중이던 세 파트가 끝나야 한다',
