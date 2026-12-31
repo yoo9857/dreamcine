@@ -9,7 +9,7 @@ import React, {
   type SyntheticEvent,
 } from 'react'
 
-import { WatchPlayer } from './player/HlsPlayer'
+import { WatchPlayer } from './player/WatchPlayer'
 
 export interface AgeGateProps {
   readonly episodeId: string
@@ -71,22 +71,7 @@ export function AgeGate(props: AgeGateProps): ReactNode {
   }
   if (playback !== null) {
     return (
-      <WatchPlayer
-        episodeId={playback.episodeId}
-        authenticated={props.authenticated}
-        masterUrl={playback.masterUrl}
-        {...(playback.posterUrl === undefined
-          ? {}
-          : { posterUrl: playback.posterUrl })}
-        {...(playback.spriteUrl === undefined
-          ? {}
-          : { spriteUrl: playback.spriteUrl })}
-        {...(playback.spriteVttUrl === undefined
-          ? {}
-          : { spriteVttUrl: playback.spriteVttUrl })}
-        startAtSec={playback.startAtSec}
-        durationSec={playback.durationSec}
-      />
+      <WatchPlayer playback={playback} authenticated={props.authenticated} />
     )
   }
 

@@ -82,8 +82,6 @@ const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6]
 
 const NO_CUES: readonly DraftCue[] = []
 
-const noop = (): void => undefined
-
 async function readDocument(url: string): Promise<SubtitleDocument> {
   const response = await fetch(url, { cache: 'no-store' })
   if (!response.ok) throw new Error('subtitle-unavailable')
@@ -633,9 +631,6 @@ export function SubtitleEditor({
             onVideo={onVideo}
             onSound={wave.receive}
             onProgress={onProgress}
-            onWatchedSeconds={noop}
-            onEnded={noop}
-            onError={noop}
           />
         </div>
         <SubtitleTimeline

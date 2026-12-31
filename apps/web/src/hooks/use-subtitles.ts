@@ -8,8 +8,16 @@ import {
   subtitleLanguageNative,
   type SubtitleCue,
 } from '@aidream/core'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
+import { readStored, writeStored } from '@/src/components/player/engine/stored'
 import { isEditable } from './use-player'
 
 export interface PlayerSubtitle {
@@ -33,9 +41,9 @@ export interface SubtitleController {
   /** 지금 화면에 띄울 문장. */
   readonly text: string | null
   readonly failed: boolean
-  select(language: string | null): void
-  toggle(): void
-  setSize(size: SubtitleSize): void
+  readonly select: (language: string | null) => void
+  readonly toggle: () => void
+  readonly setSize: (size: SubtitleSize) => void
 }
 
 const LANGUAGE_KEY = 'aidream.player.subtitle'
@@ -86,10 +94,29 @@ function bestSubtitle(tracks: readonly PlayerSubtitle[]): string | null {
   )
 }
 
+/** 자막이 다음에 나타나거나 사라지는 시각. 더 없으면 null. */
+export function nextChange(
+  cues: readonly SubtitleCue[],
+  positionMs: number,
+): number | null {
+  let low = 0
+  let high = cues.length
+  while (low < high) {
+    const middle = (low + high) >> 1
+    if ((cues[middle]?.endMs ?? 0) <= positionMs) low = middle + 1
+    else high = middle
+  }
+  const cue = cues[low]
+  if (cue === undefined) return null
+  return cue.startMs > positionMs ? cue.startMs : cue.endMs
+}
+
 function storedSize(): SubtitleSize {
-  const value = localStorage.getItem(SIZE_KEY)
+  const value = readStored(SIZE_KEY)
   return SUBTITLE_SIZES.find((size) => size === value) ?? 'medium'
 }
+
+const noSubscription = (): (() => void) => () => undefined
 
 /**
  * 자막을 직접 그린다. 브라우저 기본 자막은 컨트롤 막대에 가려지고 크기를 바꿀
@@ -101,17 +128,32 @@ export function useSubtitles(
   tracks: readonly PlayerSubtitle[],
   spokenLanguage?: string,
 ): SubtitleController {
-  const [language, setLanguage] = useState<string | null>(() =>
-    initialSubtitle(tracks, localStorage.getItem(LANGUAGE_KEY), {
-      languages: navigator.languages,
-      spoken: spokenLanguage,
-    }),
+  // 서버는 시청자의 언어를 모른다. 화면이 살아난 뒤에 고른다.
+  const awake = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
   )
-  const [size, setSizeState] = useState<SubtitleSize>(storedSize)
+  /** 이 영상에서 직접 고른 것. 아직 고르지 않았으면 undefined. */
+  const [picked, setPicked] = useState<string | null | undefined>(undefined)
+  const automatic = useMemo(
+    () =>
+      awake
+        ? initialSubtitle(tracks, readStored(LANGUAGE_KEY), {
+            languages: navigator.languages,
+            spoken: spokenLanguage,
+          })
+        : null,
+    [awake, spokenLanguage, tracks],
+  )
+  const language = picked === undefined ? automatic : picked
+  const [pickedSize, setPickedSize] = useState<SubtitleSize | null>(null)
+  const size = pickedSize ?? (awake ? storedSize() : 'medium')
   const [cues, setCues] = useState<readonly SubtitleCue[]>([])
   const [text, setText] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
-  const lastLanguage = useRef<string | null>(language)
+  const lastLanguage = useRef<string | null>(null)
+  if (language !== null) lastLanguage.current = language
   const active = useMemo(
     () => tracks.find((track) => track.language === language) ?? null,
     [language, tracks],
@@ -121,9 +163,8 @@ export function useSubtitles(
   const nativeTracks = useRef(new Map<string, TextTrack>())
 
   const select = useCallback((next: string | null): void => {
-    if (next !== null) lastLanguage.current = next
-    localStorage.setItem(LANGUAGE_KEY, next ?? OFF)
-    setLanguage(next)
+    writeStored(LANGUAGE_KEY, next ?? OFF)
+    setPicked(next)
   }, [])
 
   const toggle = useCallback((): void => {
@@ -138,8 +179,8 @@ export function useSubtitles(
   }, [language, select, tracks])
 
   const setSize = useCallback((next: SubtitleSize): void => {
-    localStorage.setItem(SIZE_KEY, next)
-    setSizeState(next)
+    writeStored(SIZE_KEY, next)
+    setPickedSize(next)
   }, [])
 
   useEffect(() => {
@@ -173,37 +214,34 @@ export function useSubtitles(
       setText(null)
       return
     }
-    let frame: number | null = null
+    // `timeupdate` 는 초당 네 번이라 자막이 입보다 늦는다. 다음에 바뀔 시각을 알고
+    // 있으므로 그때 한 번만 깨어난다. 화면을 그릴 때마다 볼 필요가 없다.
+    let timer: ReturnType<typeof setTimeout> | null = null
     const sync = (): void => {
-      setText(cueAt(cues, video.currentTime * 1000)?.text ?? null)
+      if (timer !== null) clearTimeout(timer)
+      timer = null
+      const nowMs = video.currentTime * 1000
+      setText(cueAt(cues, nowMs)?.text ?? null)
+      const nextMs = nextChange(cues, nowMs)
+      if (nextMs === null || video.paused || video.seeking) return
+      timer = setTimeout(
+        sync,
+        Math.max(4, (nextMs - nowMs) / video.playbackRate),
+      )
     }
-    // `timeupdate` 는 초당 네 번이라 자막이 입보다 늦는다. 재생 중에는 화면
-    // 갱신마다 본다. 같은 문장이면 React 가 다시 그리지 않는다.
-    const loop = (): void => {
-      sync()
-      frame = requestAnimationFrame(loop)
-    }
-    const stop = (): void => {
-      if (frame !== null) cancelAnimationFrame(frame)
-      frame = null
-    }
-    const start = (): void => {
-      if (frame === null) loop()
-    }
-    const pause = (): void => {
-      stop()
-      sync()
-    }
+    const events = [
+      'playing',
+      'pause',
+      'waiting',
+      'seeked',
+      'ratechange',
+      'timeupdate',
+    ] as const
     sync()
-    if (!video.paused) start()
-    video.addEventListener('playing', start)
-    video.addEventListener('pause', pause)
-    video.addEventListener('seeked', sync)
+    for (const name of events) video.addEventListener(name, sync)
     return () => {
-      stop()
-      video.removeEventListener('playing', start)
-      video.removeEventListener('pause', pause)
-      video.removeEventListener('seeked', sync)
+      if (timer !== null) clearTimeout(timer)
+      for (const name of events) video.removeEventListener(name, sync)
     }
   }, [cues, video])
 
@@ -260,7 +298,11 @@ export function useSubtitles(
         event.ctrlKey ||
         event.metaKey ||
         event.altKey ||
-        isEditable(event.target)
+        (isEditable(event.target) &&
+          !(
+            event.target instanceof HTMLInputElement &&
+            event.target.type === 'range'
+          ))
       )
         return
       event.preventDefault()

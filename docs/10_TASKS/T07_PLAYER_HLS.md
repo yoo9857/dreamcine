@@ -45,13 +45,19 @@
 | `apps/web/app/api/episodes/[id]/age-confirm/route.ts` | POST (인증 선택) | S3 |
 | `apps/web/app/api/episodes/[id]/progress/route.ts` | POST | S3 |
 | `apps/web/app/api/episodes/[id]/views/route.ts` | POST (인증 선택) | S3 |
-| `apps/web/src/components/player/HlsPlayer.tsx` | ★ 재생 엔진 컴포넌트 | S2→S3 |
+| `apps/web/src/components/player/engine/player-engine.ts` | ★ 재생 엔진 (React 밖의 상태·명령) | S3 |
+| `apps/web/src/components/player/engine/stream.ts` | hls.js/네이티브 분기, 재연결·복구 | S3 |
+| `apps/web/src/components/player/HlsPlayer.tsx` | 재생기 화면 (서버 렌더) | S2→S3 |
 | `apps/web/src/components/player/PlayerControls.tsx` | 컨트롤 UI (순수 표현) | S2→S3 |
-| `apps/web/src/components/player/QualityMenu.tsx` | 화질 선택 | S3 |
-| `apps/web/src/components/player/SeekPreview.tsx` | 스프라이트 프리뷰 | S3 |
-| `apps/web/src/components/player/NextEpisodeCard.tsx` | 다음화 카드 | S3 |
+| `apps/web/src/components/player/PlayerTimeline.tsx` | 재생 막대·시계·스프라이트 프리뷰 | S3 |
+| `apps/web/src/components/player/SettingsMenu.tsx` | 화질·속도 선택 | S3 |
+| `apps/web/src/components/player/SubtitleMenu.tsx` | 자막 언어·크기 선택 | S3 |
+| `apps/web/src/components/player/PlayerNotices.tsx` | 이어보기·다음화·끝·오류 안내 | S3 |
+| `apps/web/src/components/player/PlayerIcons.tsx` | 재생기 전용 아이콘 한 벌 | S3 |
 | `apps/web/src/components/AgeGate.tsx` | 연령 확인 인터스티셜 | S3 |
-| `apps/web/src/hooks/use-player.ts` | 플레이어 상태 관리 | S2→S3 |
+| `apps/web/src/hooks/use-player.ts` | 엔진을 화면에 잇는다 | S2→S3 |
+| `apps/web/src/hooks/use-player-chrome.ts` · `use-player-keys.ts` | 컨트롤 보이기·손가락 / 단축키 | S3 |
+| `apps/web/src/hooks/use-media-session.ts` · `use-player-reports.ts` | 잠금 화면 / 진행률·시청 시간 | S3 |
 | `apps/web/src/hooks/use-watch-progress.ts` | 진행률 전송 (스로틀 + beacon) | S2→S3 |
 | `apps/web/src/components/player/player.test.tsx` | HLS 분기·복구·컨트롤·AgeGate 컴포넌트 테스트 | S3 |
 | `apps/web/src/hooks/use-watch-progress.test.tsx` | 15초·일시정지·beacon·30초 조회수 호출 | S3 |

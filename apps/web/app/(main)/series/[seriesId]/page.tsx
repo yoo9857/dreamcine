@@ -17,7 +17,7 @@ import type { ReactNode } from 'react'
 import { getServerSession } from '@/src/auth/server-session'
 import { DiscoveryFooter } from '@/src/components/discovery/DiscoveryFooter'
 import { DiscoveryTopbar } from '@/src/components/discovery/DiscoveryTopbar'
-import { WatchPlayer } from '@/src/components/player/HlsPlayer'
+import { WatchPlayer } from '@/src/components/player/WatchPlayer'
 import { ProfileShareButton } from '@/src/components/profile/ProfileShareButton'
 import { JsonLd } from '@/src/components/seo/JsonLd'
 import { workTypeLabel } from '@/src/components/studio/work-types'
@@ -462,20 +462,10 @@ export default async function SeriesPage({
               </div>
             ) : (
               <WatchPlayer
-                episodeId={playback.episodeId}
+                playback={playback}
                 authenticated={session !== null}
-                masterUrl={playback.masterUrl}
-                {...(playback.posterUrl === undefined
-                  ? {}
-                  : { posterUrl: playback.posterUrl })}
-                {...(playback.spriteUrl === undefined
-                  ? {}
-                  : { spriteUrl: playback.spriteUrl })}
-                {...(playback.spriteVttUrl === undefined
-                  ? {}
-                  : { spriteVttUrl: playback.spriteVttUrl })}
-                startAtSec={playback.startAtSec}
-                durationSec={playback.durationSec}
+                title={series.title}
+                artist={creator.displayName}
               />
             )}
           </div>

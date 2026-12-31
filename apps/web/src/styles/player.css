@@ -1,15 +1,44 @@
+/*
+ * 재생기. 구조는 components/player/HlsPlayer.tsx 와 같은 순서다.
+ * 창이 넓어도 재생기는 좁을 수 있어 배치는 재생기 폭(@container)을 보고 정하고,
+ * 손가락인지 마우스인지는 기기(@media pointer)를 보고 정한다.
+ */
 .ilog-player {
+  --player-red: #ff3b4e;
+  --player-fill: #e3223a;
+  --player-panel: #12181b;
+  --player-button: 44px;
+  --player-glyph: 24px;
+  --player-edge: 16px;
   position: relative;
   width: 100%;
-  /* 창이 넓어도 재생기는 좁을 수 있다. 버튼 배치는 재생기 폭을 보고 정한다. */
   container: ilog-player / inline-size;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   isolation: isolate;
   color: #fff;
   background: #010304;
-  font-family: inherit;
+  font-family: 'Creator Sans', var(--aidream-font-sans, system-ui), sans-serif;
+  font-weight: 500;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ilog-player button {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ilog-player svg {
+  display: block;
+  width: var(--player-glyph);
+  height: var(--player-glyph);
+}
+
+.ilog-player :is(button, a, input, label):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .ilog-player-video {
@@ -30,25 +59,32 @@
   cursor: none;
 }
 
-.ilog-player-vignette {
+/* ── 아래 그늘 ─────────────────────────────────────────── */
+
+/* 두 색만 이으면 중간에 띠가 보인다. 여러 단으로 나눠 눈에 띄지 않게 푼다. */
+.ilog-player-shade {
   position: absolute;
   z-index: 1;
   inset: 0;
   pointer-events: none;
   opacity: 0;
   background: linear-gradient(
-    180deg,
-    rgb(0 0 0 / 18%) 0%,
-    transparent 30%,
-    transparent 56%,
-    rgb(0 0 0 / 82%) 100%
-  );
+      to top,
+      rgb(0 0 0 / 80%),
+      rgb(0 0 0 / 64%) 22%,
+      rgb(0 0 0 / 38%) 48%,
+      rgb(0 0 0 / 15%) 74%,
+      transparent
+    )
+    bottom / 100% min(56%, 230px) no-repeat;
   transition: opacity 220ms ease;
 }
 
-.ilog-player.is-controls-visible .ilog-player-vignette {
+.ilog-player.is-controls-visible .ilog-player-shade {
   opacity: 1;
 }
+
+/* ── 자막 ─────────────────────────────────────────────── */
 
 .ilog-player-subtitle {
   position: absolute;
@@ -63,7 +99,7 @@
 
 /* 컨트롤 막대가 올라오면 자막도 함께 비켜선다. */
 .ilog-player.is-controls-visible .ilog-player-subtitle {
-  bottom: max(5.5%, 84px);
+  bottom: max(5.5%, 92px);
 }
 
 .ilog-player-subtitle p {
@@ -125,185 +161,140 @@
     0 0.06em 0.32em rgb(0 0 0 / 75%);
 }
 
-.ilog-player-settings-note {
-  margin: 0;
-  padding: 6px 9px;
-  color: rgb(255 255 255 / 72%);
-  font-size: 12px;
-}
+/* ── 컨트롤 막대 ───────────────────────────────────────── */
 
 .ilog-player-controls {
   position: absolute;
   z-index: 4;
-  right: 16px;
-  bottom: 12px;
-  left: 16px;
+  right: var(--player-edge);
+  bottom: 8px;
+  left: var(--player-edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(8px);
+  transform: translateY(6px);
   transition:
     opacity 180ms ease,
-    transform 220ms ease;
+    transform 180ms ease;
 }
 
 .ilog-player.is-controls-visible .ilog-player-controls {
   opacity: 1;
+  transform: none;
+}
+
+.ilog-player.is-controls-visible
+  :is(.ilog-player-timeline, .ilog-player-row > *) {
   pointer-events: auto;
-  transform: translateY(0);
 }
 
-.ilog-player-timeline {
-  --player-progress: 0%;
-  --player-buffered: 0%;
-  position: relative;
-  display: flex;
-  height: 14px;
-  align-items: center;
-  cursor: pointer;
-}
-
-.ilog-player-seek-preview {
-  position: absolute;
-  bottom: 20px;
-  pointer-events: none;
-  transform: translateX(-50%);
-}
-
-.ilog-player-seek-tooltip {
-  min-width: 45px;
-  display: grid;
-  justify-items: center;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 8px;
-  color: #fff;
-  background: rgb(8 13 16 / 92%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(12px);
-}
-
-.ilog-player-seek-tooltip > span {
-  padding: 5px 8px;
-}
-
-.ilog-player-seek-image {
-  display: block;
-  max-width: 160px;
-  max-height: 90px;
-  background-repeat: no-repeat;
-}
-
-.ilog-player-timeline input {
-  width: 100%;
-  height: 4px;
-  margin: 0;
-  appearance: none;
-  border: 0;
-  border-radius: 999px;
-  outline: none;
-  background: linear-gradient(
-    90deg,
-    #ff4055 0 var(--player-progress),
-    rgb(255 255 255 / 42%) var(--player-progress) var(--player-buffered),
-    rgb(255 255 255 / 18%) var(--player-buffered) 100%
-  );
-  transition: height 120ms ease;
-}
-
-.ilog-player-timeline:hover input,
-.ilog-player-timeline input:focus-visible {
-  height: 6px;
-}
-
-.ilog-player-timeline input::-webkit-slider-thumb,
-.ilog-player-volume input::-webkit-slider-thumb {
-  width: 12px;
-  height: 12px;
-  appearance: none;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #ff4055;
-  box-shadow: 0 2px 10px rgb(0 0 0 / 36%);
-}
-
-.ilog-player-timeline input::-moz-range-thumb,
-.ilog-player-volume input::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #ff4055;
-}
-
-.ilog-player-control-row,
-.ilog-player-control-group {
+.ilog-player-row {
   display: flex;
   align-items: center;
 }
 
-.ilog-player-control-row {
-  min-height: 38px;
-  justify-content: space-between;
-  gap: 12px;
+.ilog-player-gap {
+  flex: 1;
 }
 
-.ilog-player-control-group {
-  gap: 3px;
+.ilog-player-tools {
+  display: flex;
+  align-items: center;
 }
 
-.ilog-player-control-end {
-  margin-left: auto;
-}
-
-.ilog-player-icon-button {
+.ilog-player-button {
   position: relative;
-  width: 36px;
-  height: 36px;
-  display: grid;
+  min-width: var(--player-button);
+  height: var(--player-button);
+  display: inline-flex;
   flex: 0 0 auto;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: 0;
   border: 0;
   border-radius: 10px;
-  color: #fff;
   background: transparent;
-  cursor: pointer;
+}
+
+.ilog-player-button svg,
+.ilog-player-center svg {
+  transition: transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+@media (hover: hover) {
+  .ilog-player-button:hover svg {
+    transform: scale(1.12);
+  }
+}
+
+.ilog-player-button:active svg,
+.ilog-player-center button:active svg {
+  transform: scale(0.88);
+}
+
+.ilog-player-button[aria-expanded='true'] {
+  background: rgb(255 255 255 / 16%);
+}
+
+/* 막대 맨 앞의 재생 버튼은 가장 많이 누른다. 다른 것보다 한 치수 크다. */
+.ilog-player-row > .ilog-player-button:first-child {
+  --player-glyph: 30px;
+  margin-left: -8px;
+}
+
+/* 안에 숫자가 들어 있어 같은 크기로는 읽히지 않는다. */
+.ilog-player-row > .ilog-player-skip {
+  --player-glyph: 28px;
+}
+
+.ilog-player-fullscreen {
+  margin-right: -10px;
+}
+
+.ilog-player-glyph {
+  display: grid;
+}
+
+.ilog-player-glyph svg {
+  grid-area: 1 / 1;
   transition:
-    color 150ms ease,
-    background 150ms ease,
-    transform 150ms ease;
+    opacity 120ms ease,
+    transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-.ilog-player-icon-button:hover,
-.ilog-player-icon-button:focus-visible,
-.ilog-player-settings[open] > summary {
-  background: rgb(255 255 255 / 12%);
+.ilog-player-glyph[data-running='true'] svg:first-child,
+.ilog-player-glyph[data-running='false'] svg:last-child {
+  opacity: 0;
+  transform: scale(0.5);
 }
 
-.ilog-player-icon-button:active {
-  transform: scale(0.91);
+/* 자막 버튼은 글자까지 보여 준다. 그림만으로는 무엇인지 모르는 사람이 많다. */
+.ilog-player-subtitle-button {
+  padding: 0 10px;
+  font-size: 0.875rem;
+  font-weight: 800;
 }
 
-.ilog-player-icon-button svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.8;
+.ilog-player-subtitle-button.is-empty {
+  color: rgb(255 255 255 / 66%);
 }
 
-.ilog-player-play-button svg {
-  width: 21px;
-  height: 21px;
+.ilog-player-time {
+  margin-left: 8px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.ilog-player-skip small {
-  position: absolute;
-  top: 13px;
-  font-size: 6px;
-  font-weight: 850;
-  letter-spacing: -0.04em;
+.ilog-player-time strong {
+  font-weight: 500;
+}
+
+.ilog-player-total {
+  color: rgb(255 255 255 / 62%);
 }
 
 .ilog-player-volume {
@@ -311,285 +302,956 @@
   align-items: center;
 }
 
-.ilog-player-volume > label {
+.ilog-player-volume input {
+  --level: 100%;
   width: 0;
-  overflow: hidden;
+  height: 24px;
+  margin: 0;
+  appearance: none;
   opacity: 0;
+  background: linear-gradient(
+      90deg,
+      #fff var(--level),
+      rgb(255 255 255 / 30%) var(--level)
+    )
+    center / 100% 4px no-repeat;
+  cursor: pointer;
   transition:
-    width 180ms ease,
+    width 200ms ease,
     opacity 150ms ease;
 }
 
-.ilog-player-volume:hover > label,
-.ilog-player-volume:focus-within > label {
-  width: 72px;
+.ilog-player-volume:hover input,
+.ilog-player-volume:focus-within input {
+  width: 84px;
+  margin-right: 8px;
   opacity: 1;
 }
 
-.ilog-player-volume input {
-  width: 62px;
-  height: 3px;
-  display: block;
+.ilog-player-volume input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
   appearance: none;
-  border-radius: 99px;
-  background: rgb(255 255 255 / 38%);
-  accent-color: #ff4055;
-}
-
-.ilog-player-time {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: 7px;
-  color: rgb(255 255 255 / 72%);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ilog-player-time strong {
-  color: #fff;
-  font-weight: 750;
-}
-
-.ilog-player-settings {
-  position: relative;
-}
-
-.ilog-player-settings > summary {
-  list-style: none;
-}
-
-.ilog-player-settings > summary::-webkit-details-marker {
-  display: none;
-}
-
-.ilog-player-settings-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 12px);
-  width: 226px;
-  display: grid;
-  gap: 3px;
-  padding: 8px;
-  border: 1px solid rgb(255 255 255 / 13%);
-  border-radius: 14px;
-  background: rgb(10 15 18 / 92%);
-  box-shadow: 0 20px 50px rgb(0 0 0 / 38%);
-  backdrop-filter: blur(18px) saturate(1.3);
-}
-
-.ilog-player-settings-menu label {
-  min-height: 39px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 9px;
-  border-radius: 9px;
-  color: rgb(255 255 255 / 82%);
-  font-size: 13px;
-}
-
-.ilog-player-settings-menu label:hover {
-  background: rgb(255 255 255 / 6%);
-}
-
-.ilog-player-settings-menu label > span {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.ilog-player-settings-menu label svg {
-  width: 15px;
-  height: 15px;
-  color: #ff6070;
-}
-
-.ilog-player-settings-menu select {
-  min-width: 66px;
   border: 0;
-  color: #fff;
-  background: transparent;
-  font: inherit;
-  font-weight: 750;
-  text-align: right;
-  cursor: pointer;
-}
-
-.ilog-player-settings-menu option {
-  color: #fff;
-  background: #10171b;
-}
-
-.ilog-player-center-action,
-.ilog-player-buffering {
-  position: absolute;
-  z-index: 3;
-  inset: 50% auto auto 50%;
-  width: 62px;
-  height: 62px;
-  display: grid;
-  place-items: center;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
+  background: #fff;
 }
 
-.ilog-player-center-action {
-  border: 1px solid rgb(255 255 255 / 28%);
-  color: #fff;
+.ilog-player-volume input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ── 재생 막대 ─────────────────────────────────────────── */
+
+.ilog-player-timeline {
+  position: relative;
+  height: 22px;
+  touch-action: none;
+}
+
+.ilog-player-timeline input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  background: rgb(6 12 15 / 55%);
-  box-shadow: 0 16px 42px rgb(0 0 0 / 30%);
-  backdrop-filter: blur(12px);
   cursor: pointer;
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease,
-    background 160ms ease;
 }
 
-.ilog-player:not(.is-playing) .ilog-player-center-action,
-.ilog-player.is-controls-visible:hover .ilog-player-center-action {
-  opacity: 1;
+.ilog-player-track {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 24%);
+  transform: translateY(-50%) scaleY(0.6);
+  transition: transform 140ms ease;
 }
 
-.ilog-player.is-playing .ilog-player-center-action {
-  width: 52px;
-  height: 52px;
+.ilog-player-timeline:hover .ilog-player-track,
+.ilog-player-timeline:has(input:focus-visible) .ilog-player-track,
+[data-scrubbing='true'] .ilog-player-track {
+  transform: translateY(-50%);
 }
 
-/* 숨어 있는 버튼이 손길을 가로채 영상을 멈추지 않게 한다. */
-.ilog-player:not(.is-controls-visible) .ilog-player-center-action {
+.ilog-player-track i,
+.ilog-player-thumb {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+}
+
+.ilog-player-buffered {
+  background: rgb(255 255 255 / 30%);
+}
+
+.ilog-player-played {
+  background: var(--player-red);
+}
+
+.ilog-player-thumb {
   pointer-events: none;
 }
 
-.ilog-player-center-action:hover {
-  background: rgb(255 64 85 / 88%);
-  transform: translate(-50%, -50%) scale(1.06);
+/* 손잡이는 만지려고 할 때만 나온다. 보기만 하는 동안에는 가는 줄 하나다. */
+.ilog-player-thumb::after {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--player-red);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 45%);
+  transform: scale(0);
+  transition: transform 140ms ease;
+  content: '';
 }
 
-.ilog-player-center-action svg,
-.ilog-player-buffering svg {
-  width: 23px;
-  height: 23px;
+.ilog-player-timeline:hover .ilog-player-thumb::after,
+.ilog-player-timeline:has(input:focus-visible) .ilog-player-thumb::after,
+[data-scrubbing='true'] .ilog-player-thumb::after {
+  transform: none;
+}
+
+/* 자판으로 막대에 왔을 때 어디에 있는지 보여 준다. 진짜 입력은 투명하다. */
+.ilog-player-timeline:has(input:focus-visible) .ilog-player-track {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.ilog-player-seek-preview {
+  --half: 26px;
+  position: absolute;
+  bottom: 28px;
+  left: clamp(var(--half), var(--at), 100% - var(--half));
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 90%);
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.ilog-player-seek-preview[data-pictured='true'] {
+  --half: 82px;
+}
+
+.ilog-player-seek-preview i {
+  display: block;
+  max-width: 160px;
+  border-radius: 8px;
+  outline: 2px solid #fff;
+  background-repeat: no-repeat;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 50%);
+}
+
+/* ── 자막·설정 메뉴 ────────────────────────────────────── */
+
+.ilog-player-panel {
+  overflow-y: auto;
+  border: 0;
+  color: #fff;
+  background: var(--player-panel);
+  overscroll-behavior: contain;
+}
+
+.ilog-player
+  :is(.ilog-player-panel, .ilog-player-choices > div)::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ilog-player
+  :is(.ilog-player-panel, .ilog-player-choices > div)::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgb(255 255 255 / 26%);
+}
+
+/* 파이어폭스는 위의 것을 모른다. 크롬에 이것을 주면 화살표 달린 막대로 돌아간다. */
+@supports not selector(::-webkit-scrollbar) {
+  .ilog-player :is(.ilog-player-panel, .ilog-player-choices > div) {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 26%) transparent;
+  }
+}
+
+.ilog-player-panel[open]:not(:modal) {
+  position: absolute;
+  inset: auto 0 calc(100% + 6px) auto;
+  width: min(312px, 100%);
+  max-height: var(--room, 320px);
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgb(0 0 0 / 50%);
+  animation: ilog-player-panel 150ms ease-out;
+}
+
+.ilog-player-panel:modal {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: min(78dvh, 560px);
+  margin: 0 auto;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border-radius: 18px 18px 0 0;
+  animation: ilog-player-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ilog-player-panel::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.ilog-player-panel > div {
+  display: grid;
+  gap: 14px;
+  padding: 16px 10px 12px;
+}
+
+.ilog-player-panel-note {
+  margin: 0;
+  padding: 0 8px 4px;
+  color: rgb(255 255 255 / 80%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.ilog-player-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ilog-player-choices legend {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  color: rgb(255 255 255 / 60%);
+  font-size: 0.8125rem;
+}
+
+.ilog-player-choices label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.ilog-player-choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ilog-player-choices span {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 82%);
+  font-size: 0.9375rem;
+}
+
+.ilog-player-choices input:checked + span {
+  color: #fff;
+  font-weight: 800;
+}
+
+.ilog-player-choices label:has(input:focus-visible) span {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* 언어가 많아도 글자 크기는 늘 보인다. 목록만 따로 밀어 올린다. */
+.ilog-player-choices[data-layout='list']:not(:last-child) > div {
+  max-height: calc(var(--room, min(78dvh, 560px)) - 148px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 이름이 있는 것은 줄로 세우고, 고른 것 앞에 표시한다. */
+.ilog-player-choices[data-layout='list'] span {
+  position: relative;
+  padding: 0 12px 0 36px;
+}
+
+.ilog-player-choices[data-layout='list'] input:checked + span::before {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: 14px;
+  width: 6px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  content: '';
+}
+
+/* 정도를 고르는 것은 한 줄 안에서 옮긴다. */
+.ilog-player-choices[data-layout='row'] > div {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0 8px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 9%);
+}
+
+.ilog-player-choices[data-layout='row'] span {
+  min-height: 34px;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+}
+
+.ilog-player-choices[data-layout='row'] input:checked + span {
+  color: #0a0f12;
+  background: #fff;
+}
+
+@media (hover: hover) {
+  .ilog-player-choices input:not(:checked):hover + span {
+    color: #fff;
+    background: rgb(255 255 255 / 10%);
+  }
+}
+
+/* ── 가운데 버튼 ───────────────────────────────────────── */
+
+.ilog-player-center {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(26px, 9cqi, 76px);
+  pointer-events: none;
+}
+
+.ilog-player-center button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+/* 시작하기 전. 화면에서 할 일은 이것 하나다. */
+.ilog-player-center-play {
+  --size: clamp(68px, 10cqi, 108px);
+  --player-glyph: calc(var(--size) * 0.5);
+  width: var(--size);
+  height: var(--size);
+  transition:
+    opacity 260ms ease,
+    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+
+.ilog-player[data-started='false'] .ilog-player-center-play {
+  background: var(--player-fill);
+  box-shadow: 0 10px 34px rgb(0 0 0 / 38%);
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .ilog-player[data-started='false']:has(.ilog-player-video:hover)
+    .ilog-player-center-play,
+  .ilog-player[data-started='false'] .ilog-player-center-play:hover {
+    transform: scale(1.07);
+  }
+}
+
+/* 표지에는 글을 얹지 않는다. */
+.ilog-player[data-started='false'] .ilog-player-subtitle {
+  display: none;
+}
+
+/* 시작한 뒤에는 멈춰도 장면을 가리지 않는다. 막대와 화면 누르기가 대신한다. */
+.ilog-player[data-started='true'] .ilog-player-center-play {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(1.45);
+  transition-delay: 0s, 0s, 260ms;
+}
+
+.ilog-player-center-side {
+  visibility: hidden;
+  opacity: 0;
 }
 
 .ilog-player-buffering {
-  color: #fff;
-  background: rgb(6 12 15 / 52%);
-  backdrop-filter: blur(10px);
-}
-
-.ilog-player-buffering svg {
-  animation: ilog-player-spin 900ms linear infinite;
-}
-
-.ilog-player-error {
   position: absolute;
-  z-index: 5;
-  inset: 50% auto auto 50%;
-  min-width: min(360px, 80%);
-  margin: 0;
-  padding: 14px 18px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 12px;
-  color: #fff;
-  background: rgb(18 10 13 / 88%);
-  font-size: 11px;
-  text-align: center;
-  transform: translate(-50%, -50%);
-  backdrop-filter: blur(14px);
-}
-
-.ilog-player-ended-card {
-  position: absolute;
-  z-index: 5;
+  z-index: 3;
   inset: 0;
   display: grid;
   align-content: center;
   justify-items: center;
-  padding: 28px;
-  color: #fff;
-  background:
-    radial-gradient(circle at 50% 42%, rgb(255 58 80 / 18%), transparent 34%),
-    rgb(2 6 8 / 82%);
-  text-align: center;
-  backdrop-filter: blur(9px);
+  gap: 14px;
+  pointer-events: none;
+  /* 금방 끝나는 기다림에는 아무것도 보이지 않는 편이 덜 거슬린다. */
+  animation: ilog-player-appear 160ms 260ms ease-out both;
 }
 
-.ilog-player-ended-card > span {
-  color: #ff6070;
-  font-size: 7px;
-  font-weight: 900;
-  letter-spacing: 0.16em;
+.ilog-player svg.ilog-player-ring {
+  width: clamp(48px, 7cqi, 68px);
+  height: clamp(48px, 7cqi, 68px);
+  fill: none;
+  stroke: rgb(255 255 255 / 22%);
+  stroke-width: 3.5;
+  animation: ilog-player-spin 850ms linear infinite;
 }
 
-.ilog-player-ended-card h2 {
-  margin: 8px 0 0;
-  font-size: clamp(20px, 3vw, 32px);
-  letter-spacing: -0.055em;
+.ilog-player-ring circle:last-child {
+  stroke: #fff;
+  stroke-dasharray: 28 72;
+  stroke-linecap: round;
 }
 
-.ilog-player-ended-card p {
-  margin: 7px 0 0;
-  color: rgb(255 255 255 / 60%);
-  font-size: 11px;
+.ilog-player-buffering p {
+  margin: 0;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 90%);
+  white-space: nowrap;
 }
 
-.ilog-player-ended-card > div {
-  display: flex;
-  gap: 8px;
-  margin-top: 22px;
+.ilog-player:is([data-status='loading'], [data-status='buffering'])
+  .ilog-player-center-play {
+  visibility: hidden;
+  opacity: 0;
 }
 
-.ilog-player-ended-card button,
-.ilog-player-ended-card a {
-  min-height: 39px;
+/* ── 알림 ─────────────────────────────────────────────── */
+
+.ilog-player-heading {
+  position: absolute;
+  z-index: 3;
+  top: max(clamp(18px, 3.4vh, 38px), env(safe-area-inset-top));
+  right: 25%;
+  left: max(var(--player-edge), env(safe-area-inset-left));
+  display: grid;
+  gap: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.ilog-player.is-controls-visible .ilog-player-heading {
+  opacity: 1;
+}
+
+.ilog-player-heading strong {
+  overflow: hidden;
+  font-size: clamp(1.125rem, 1.7vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ilog-player-heading span {
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.9375rem;
+}
+
+.ilog-player-echo {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 0 16px;
-  border: 1px solid rgb(255 255 255 / 15%);
-  border-radius: 999px;
-  color: #fff;
-  background: rgb(255 255 255 / 7%);
-  font-size: 9px;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 58%);
+  font-size: 1.0625rem;
   font-weight: 800;
-  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: ilog-player-echo 760ms ease-out both;
+  transform: translate(-50%, -50%);
 }
 
-.ilog-player-ended-card a {
-  border-color: #ff4055;
-  background: #ff4055;
+.ilog-player-echo[data-side='left'] {
+  left: 16%;
 }
 
-.ilog-player-ended-card svg {
-  width: 14px;
-  height: 14px;
+.ilog-player-echo[data-side='right'] {
+  left: 84%;
 }
+
+.ilog-player-bezel {
+  --player-glyph: 40px;
+  padding: 22px;
+  animation: ilog-player-bezel 520ms ease-out both;
+}
+
+.ilog-player-resume,
+.ilog-player-next {
+  position: absolute;
+  z-index: 4;
+  top: var(--player-edge);
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  background: rgb(12 17 20 / 90%);
+  font-size: 0.875rem;
+  animation: ilog-player-appear 220ms ease-out;
+}
+
+.ilog-player-resume {
+  left: var(--player-edge);
+  padding-left: 14px;
+}
+
+.ilog-player-resume button {
+  min-height: 42px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  background: transparent;
+  font-weight: 800;
+}
+
+.ilog-player-next {
+  right: var(--player-edge);
+  width: min(330px, 100% - var(--player-edge) * 2);
+}
+
+.ilog-player-next a {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0 7px 7px;
+  color: inherit;
+}
+
+.ilog-player-next a:not(:has(.ilog-player-next-picture)) {
+  padding-left: 15px;
+}
+
+.ilog-player-next a > span {
+  min-width: 0;
+  display: grid;
+  flex: 1;
+  gap: 2px;
+}
+
+.ilog-player-next-picture {
+  background: #0b1114 center / cover no-repeat;
+}
+
+.ilog-player-next .ilog-player-next-picture {
+  width: 104px;
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 7px;
+}
+
+.ilog-player-next small {
+  color: rgb(255 255 255 / 64%);
+  font-size: 0.75rem;
+}
+
+.ilog-player-next strong {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ilog-player-next button {
+  --player-glyph: 20px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: rgb(255 255 255 / 70%);
+  background: transparent;
+}
+
+.ilog-player-ended,
+.ilog-player-failure {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 16px 16px 72px;
+  isolation: isolate;
+  background: rgb(2 6 8 / 80%);
+  text-align: center;
+  animation: ilog-player-appear 260ms ease-out;
+}
+
+/* 다음 화의 장면을 화면 가득 깔아 무엇이 이어지는지 먼저 보여 준다. */
+.ilog-player-ended:has(.ilog-player-next-picture) {
+  background: #04080a;
+}
+
+.ilog-player-ended .ilog-player-next-picture {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.42;
+}
+
+.ilog-player-failure {
+  z-index: 5;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+
+.ilog-player-ended small {
+  color: rgb(255 255 255 / 78%);
+  font-size: clamp(0.8125rem, 1.7cqi, 1rem);
+}
+
+.ilog-player-ended h2 {
+  max-width: 100%;
+  overflow: hidden;
+  margin: 4px 0 clamp(14px, 3cqi, 28px);
+  font-size: clamp(1.25rem, 4.2cqi, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ilog-player-ended > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ilog-player-ended :is(button, a),
+.ilog-player-failure button {
+  --player-glyph: 20px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 99px;
+  color: #fff;
+  background: rgb(255 255 255 / 18%);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  transition: background 150ms ease;
+}
+
+.ilog-player-ended a {
+  background: var(--player-fill);
+}
+
+@media (hover: hover) {
+  .ilog-player-ended button:hover,
+  .ilog-player-failure button:hover {
+    background: rgb(255 255 255 / 28%);
+  }
+  .ilog-player-ended a:hover {
+    background: #f03048;
+  }
+}
+
+.ilog-player-failure p {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.ilog-player-failure small {
+  color: rgb(255 255 255 / 50%);
+  font-size: 0.6875rem;
+}
+
+/* ── 전체 화면 ─────────────────────────────────────────── */
 
 .ilog-player:fullscreen {
+  --player-button: 52px;
+  --player-glyph: 28px;
+  --player-edge: clamp(16px, 2.6vw, 44px);
   width: 100vw;
   height: 100vh;
+  max-height: none;
   aspect-ratio: auto;
   border-radius: 0;
   background: #000;
 }
 
-/* Fullscreen must remain independent of any page-level media constraints. */
+/* 페이지가 영상에 건 제한은 전체 화면까지 따라오지 않는다. */
 .ilog-player:fullscreen .ilog-player-video {
   max-width: none;
   max-height: none;
   border-radius: 0;
 }
 
+.ilog-player:fullscreen .ilog-player-shade {
+  background:
+    linear-gradient(
+        to top,
+        rgb(0 0 0 / 80%),
+        rgb(0 0 0 / 60%) 24%,
+        rgb(0 0 0 / 34%) 50%,
+        rgb(0 0 0 / 13%) 76%,
+        transparent
+      )
+      bottom / 100% min(56%, 280px) no-repeat,
+    linear-gradient(rgb(0 0 0 / 62%), rgb(0 0 0 / 26%) 50%, transparent) top /
+      100% min(34%, 190px) no-repeat;
+}
+
 .ilog-player:fullscreen .ilog-player-controls {
-  right: clamp(20px, 3vw, 52px);
-  bottom: clamp(18px, 3vh, 36px);
-  left: clamp(20px, 3vw, 52px);
+  right: max(var(--player-edge), env(safe-area-inset-right));
+  bottom: max(clamp(8px, 2vh, 26px), env(safe-area-inset-bottom));
+  left: max(var(--player-edge), env(safe-area-inset-left));
+}
+
+/* 왼쪽 위는 제목 자리다. */
+.ilog-player:fullscreen .ilog-player-resume {
+  right: max(var(--player-edge), env(safe-area-inset-right));
+  left: auto;
+}
+
+.ilog-player:fullscreen :is(.ilog-player-time, .ilog-player-subtitle-button) {
+  font-size: 1rem;
+}
+
+/* ── 손가락 ───────────────────────────────────────────── */
+
+@media (pointer: coarse) {
+  .ilog-player-timeline {
+    height: 30px;
+  }
+  .ilog-player-thumb::after {
+    transform: scale(0.88);
+  }
+  .ilog-player-choices span,
+  .ilog-player-choices[data-layout='row'] span {
+    min-height: 46px;
+  }
+  /* 재생과 건너뛰기는 엄지가 닿는 가운데에 둔다. 아래에 또 두지 않는다. */
+  .ilog-player-bar-only {
+    display: none;
+  }
+  /* 흰 그림이 어떤 장면 위에서도 또렷하게 화면 전체를 한 겹 눌러 준다. */
+  .ilog-player[data-started='true'] .ilog-player-shade {
+    background-color: rgb(0 0 0 / 46%);
+  }
+  .ilog-player-center-side {
+    --player-glyph: clamp(34px, 5.4cqi, 46px);
+    width: 60px;
+    height: 60px;
+    transition: opacity 180ms ease;
+  }
+  .ilog-player[data-started='true'] .ilog-player-center-play {
+    --size: clamp(64px, 9cqi, 88px);
+    --player-glyph: clamp(44px, 6.6cqi, 62px);
+    transform: none;
+    transition: opacity 180ms ease;
+  }
+  .ilog-player[data-started='true'].is-controls-visible
+    .ilog-player-center
+    button {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .ilog-player[data-started='true']:is(
+      [data-status='loading'],
+      [data-status='buffering']
+    )
+    .ilog-player-center
+    .ilog-player-center-play {
+    visibility: hidden;
+  }
+  /* 막대를 끄는 동안에는 장면이 주인공이다. */
+  .ilog-player:has([data-scrubbing='true'])
+    :is(.ilog-player-center, .ilog-player-tools) {
+    opacity: 0;
+  }
+  .ilog-player-bezel {
+    display: none;
+  }
+  /* 음량은 기기의 단추로 맞춘다. */
+  .ilog-player-volume input {
+    display: none;
+  }
+}
+
+/* 누운 휴대폰은 키가 작다. 언어와 글자 크기를 옆으로 나란히 둔다. */
+@media (max-height: 520px) {
+  .ilog-player-panel:modal {
+    max-width: 680px;
+  }
+  .ilog-player-panel:modal > div:has(fieldset + fieldset) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ilog-player-panel:modal
+    .ilog-player-choices[data-layout='list']:not(:last-child)
+    > div {
+    max-height: calc(78dvh - 62px);
+  }
+}
+
+/* ── 좁은 재생기 ───────────────────────────────────────── */
+
+/*
+ * 한 줄에 다 넣으면 버튼이 장면의 절반을 덮는다. 자막과 설정은 위로 올리고,
+ * 아래에는 시간과 전체 화면, 그 밑에 막대만 남긴다.
+ */
+@container ilog-player (max-width: 640px) {
+  .ilog-player-controls {
+    inset: 0 12px 0;
+  }
+  /* 위로 올린 버튼이 밝은 하늘 위에서도 읽히게 한다. */
+  .ilog-player-shade::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 84px;
+    background: linear-gradient(
+      rgb(0 0 0 / 62%),
+      rgb(0 0 0 / 30%) 52%,
+      transparent
+    );
+    content: '';
+  }
+  .ilog-player-row {
+    order: -1;
+    height: 34px;
+  }
+  .ilog-player-row > .ilog-player-button:first-child {
+    --player-glyph: 26px;
+  }
+  .ilog-player-timeline {
+    margin-bottom: 2px;
+  }
+  .ilog-player-tools {
+    position: absolute;
+    top: 4px;
+    right: -8px;
+  }
+  .ilog-player-panel[open]:not(:modal) {
+    inset: calc(100% + 2px) 8px auto auto;
+    width: min(300px, 100cqw - 24px);
+  }
+  .ilog-player-volume {
+    order: 1;
+  }
+  .ilog-player-fullscreen {
+    order: 2;
+  }
+  .ilog-player-float {
+    display: none;
+  }
+  .ilog-player-time {
+    margin-left: 0;
+    font-size: 0.8125rem;
+  }
+  .ilog-player-seek-preview {
+    bottom: 66px;
+  }
+  .ilog-player.is-controls-visible .ilog-player-subtitle {
+    bottom: 57px;
+  }
+  /* 가운데 버튼이 자막 줄과 겹친다. 자막이 떠 있으면 위로 비킨다. */
+  .ilog-player.is-controls-visible:has(.ilog-player-subtitle)
+    .ilog-player-center {
+    bottom: min(35%, 66px);
+  }
+  .ilog-player-resume,
+  .ilog-player-next {
+    top: 8px;
+    right: auto;
+    left: 8px;
+    font-size: 0.8125rem;
+  }
+  .ilog-player-resume {
+    padding-left: 11px;
+    font-size: 0.75rem;
+  }
+  .ilog-player-resume button {
+    min-height: 36px;
+    padding: 0 11px 0 9px;
+  }
+  .ilog-player-next {
+    width: min(236px, 100% - 132px);
+  }
+  .ilog-player-next .ilog-player-next-picture {
+    display: none;
+  }
+  .ilog-player-next a {
+    padding-left: 12px;
+  }
+  .ilog-player-echo[data-side] {
+    padding: 0;
+    background: none;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 90%);
+  }
+  .ilog-player-echo[data-side='left'] {
+    left: 11%;
+  }
+  .ilog-player-echo[data-side='right'] {
+    left: 89%;
+  }
+  /* 끝난 뒤에는 고를 것만 남긴다. 전체 화면에서 나가는 길은 남겨 둔다. */
+  .ilog-player-ended {
+    padding-bottom: 16px;
+  }
+  .ilog-player[data-status='ended']:not(:fullscreen) .ilog-player-fullscreen {
+    visibility: hidden;
+  }
+  .ilog-player[data-status='ended']
+    :is(
+      .ilog-player-timeline,
+      .ilog-player-time,
+      .ilog-player-tools,
+      .ilog-player-volume
+    ) {
+    visibility: hidden;
+  }
+  .ilog-player-ended :is(button, a) {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+}
+
+@container ilog-player (max-width: 400px) {
+  .ilog-player[data-started='true'] .ilog-player-center-play {
+    --player-glyph: 40px;
+  }
+  /* 세로 영상은 재생기도 좁다. 건너뛰기는 화살표 키와 두 번 두드리기가 맡는다. */
+  .ilog-player-row > .ilog-player-skip {
+    display: none;
+  }
 }
 
 @keyframes ilog-player-spin {
@@ -598,74 +1260,64 @@
   }
 }
 
-@container ilog-player (max-width: 640px) {
-  /* 작은 화면에서는 가운데 버튼이 자막 줄과 겹친다. 자막이 떠 있으면 위로 비킨다. */
-  .ilog-player.is-controls-visible:has(.ilog-player-subtitle)
-    .ilog-player-center-action {
-    top: 32%;
+@keyframes ilog-player-appear {
+  from {
+    opacity: 0;
   }
 }
 
-@container ilog-player (max-width: 480px) {
-  .ilog-player-controls {
-    right: 10px;
-    bottom: 7px;
-    left: 10px;
-  }
-  .ilog-player-icon-button {
-    width: 38px;
-    height: 38px;
-  }
-  .ilog-player-skip,
-  .ilog-player-volume > label,
-  .ilog-player-pip {
-    display: none;
-  }
-  .ilog-player-time {
-    margin-left: 3px;
-  }
-  .ilog-player-center-action {
-    width: 52px;
-    height: 52px;
-  }
-  .ilog-player.is-controls-visible .ilog-player-subtitle {
-    bottom: 64px;
-  }
-  /* 설정 줄이 늘어도 영상 밖으로 잘리지 않게 줄을 낮추고, 모자라면 안에서 넘긴다. */
-  .ilog-player-settings-menu {
-    bottom: calc(100% + 4px);
-    max-height: calc(56.25cqi - 50px);
-    gap: 1px;
-    padding: 5px;
-    overflow-y: auto;
-  }
-  .ilog-player-settings-menu label {
-    min-height: 34px;
+@keyframes ilog-player-panel {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }
 
-/* 손가락으로 잡는 재생 막대는 넉넉해야 한다. 보이는 굵기는 그대로다. */
-@media (pointer: coarse) {
-  .ilog-player-timeline {
-    height: 24px;
+@keyframes ilog-player-rise {
+  from {
+    transform: translateY(100%);
   }
-  .ilog-player-timeline input::-webkit-slider-thumb {
-    width: 16px;
-    height: 16px;
+}
+
+@keyframes ilog-player-echo {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.86);
   }
-  @container ilog-player (max-width: 480px) {
-    .ilog-player.is-controls-visible .ilog-player-subtitle {
-      bottom: 74px;
-    }
-    .ilog-player.is-controls-visible:has(.ilog-player-subtitle)
-      .ilog-player-center-action {
-      top: 27%;
-    }
+  14%,
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes ilog-player-bezel {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ilog-player-buffering svg {
+  .ilog-player svg.ilog-player-ring {
     animation-duration: 1.8s;
+  }
+  .ilog-player-panel,
+  .ilog-player-bezel {
+    animation: none !important;
+  }
+  .ilog-player-bezel {
+    display: none;
+  }
+  .ilog-player :is(button, svg, .ilog-player-controls) {
+    transition-property: opacity;
   }
 }

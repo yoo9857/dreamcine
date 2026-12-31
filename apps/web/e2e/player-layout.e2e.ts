@@ -64,7 +64,7 @@ test('live watch playback stays aligned in normal and fullscreen modes', async (
   }
   const video = page.locator('.ilog-player-video')
   if (await video.evaluate((element: HTMLVideoElement) => element.paused))
-    await page.locator('.ilog-player-center-action').click()
+    await page.locator('.ilog-player-center-play').click()
   const time = await video.evaluate(
     (element: HTMLVideoElement) => element.currentTime,
   )

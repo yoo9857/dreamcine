@@ -21,11 +21,7 @@ export function HiggsfieldPlayer({
       posterUrl={poster}
       startAtSec={0}
       durationSec={durationSec}
-      {...(next === null ? {} : { nextEpisode: next })}
-      onProgress={() => undefined}
-      onWatchedSeconds={() => undefined}
-      onEnded={() => undefined}
-      onError={() => undefined}
+      nextEpisode={next ?? undefined}
     />
   )
 }

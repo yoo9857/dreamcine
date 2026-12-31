@@ -39,6 +39,13 @@
     display: none;
   }
 }
+/* 휴대폰에서 세로 영상을 가로 틀에 넣으면 우표만 해진다. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .watch-player-shell .ilog-player[data-upright='true'] {
+    max-height: 72dvh;
+    aspect-ratio: 9 / 16;
+  }
+}
 .watch-now-playing {
   min-width: 0;
   padding: 4px 0 18px;

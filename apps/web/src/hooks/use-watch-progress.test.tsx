@@ -97,6 +97,50 @@ describe('useWatchProgress', () => {
     )
   })
 
+  it('saves the last position when the viewer moves to another video inside the site', () => {
+    const { result, rerender, unmount } = renderHook(
+      ({ episodeId }) => useWatchProgress({ episodeId, authenticated: true }),
+      { initialProps: { episodeId: 'episode_1' } },
+    )
+    act(() => {
+      result.current.report(37)
+    })
+    rerender({ episodeId: 'episode_2' })
+    expect(beacon).toHaveBeenCalledOnce()
+    expect(beacon).toHaveBeenLastCalledWith(
+      '/api/episodes/episode_1/progress',
+      expect.any(Blob),
+    )
+    act(() => {
+      result.current.report(12)
+    })
+    unmount()
+    expect(beacon).toHaveBeenCalledTimes(2)
+    expect(beacon).toHaveBeenLastCalledWith(
+      '/api/episodes/episode_2/progress',
+      expect.any(Blob),
+    )
+  })
+
+  it('keeps a finished video finished until it is watched again', () => {
+    const { result } = renderHook(() =>
+      useWatchProgress({ episodeId: 'episode_1', authenticated: true }),
+    )
+    act(() => {
+      result.current.reportEnded(103)
+      result.current.report(102.6)
+      vi.advanceTimersByTime(15_000)
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(beacon).not.toHaveBeenCalled()
+    act(() => {
+      result.current.report(4)
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    expect(beacon).toHaveBeenCalledOnce()
+  })
+
   it('counts a view once after 30 cumulative watched seconds for anonymous viewers', () => {
     const { result } = renderHook(() =>
       useWatchProgress({ episodeId: 'episode_1', authenticated: false }),

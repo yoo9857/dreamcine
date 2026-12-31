@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 
-import type { SoundChunk } from '@/src/components/player/HlsPlayer'
+import type { SoundChunk } from '@/src/components/player/engine/stream'
 
 export const PEAKS_PER_SEC = 50
 /** 말소리의 크기만 보면 되므로 가장 낮은 음질로 푼다. */

@@ -1,38 +1,57 @@
 'use client'
 
-import type HlsType from 'hls.js'
-import { LoaderCircle, Pause, Play } from 'lucide-react'
-import dynamic from 'next/dynamic'
-import React, {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
-import { usePlayer } from '@/src/hooks/use-player'
-import { useSubtitles, type PlayerSubtitle } from '@/src/hooks/use-subtitles'
-import { useWatchProgress } from '@/src/hooks/use-watch-progress'
-import { NextEpisodeCard } from './NextEpisodeCard'
-import { PlayerControls } from './PlayerControls'
-import { SubtitleOverlay } from './SubtitleOverlay'
+import React, { useCallback, useState, type ReactNode } from 'react'
+import { preload } from 'react-dom'
 
-/** 혼자서도 풀 수 있는 소리 한 조각. */
-export interface SoundChunk {
-  readonly bytes: Uint8Array<ArrayBuffer>
-  readonly startSec: number
-}
+import type { ErrorCode } from '@aidream/core'
+import '@/src/components/creator/creator-fonts.css'
+import { useMediaSession } from '@/src/hooks/use-media-session'
+import { usePlayer, type PlayerController } from '@/src/hooks/use-player'
+import { usePlayerChrome } from '@/src/hooks/use-player-chrome'
+import {
+  SKIP_SEC,
+  usePlayerKeys,
+  type PlayerDeed,
+} from '@/src/hooks/use-player-keys'
+import { usePlayerReports } from '@/src/hooks/use-player-reports'
+import {
+  useSubtitles,
+  type PlayerSubtitle,
+  type SubtitleController,
+} from '@/src/hooks/use-subtitles'
+import { warmUp, type SoundChunk } from './engine/stream'
+import {
+  isRunning,
+  PlayButton,
+  PlayerControls,
+  SkipButton,
+} from './PlayerControls'
+import { WaitingRing } from './PlayerIcons'
+import {
+  EndedCard,
+  NextEpisodeCard,
+  PlayerEcho,
+  PlayerFailure,
+  ResumeNotice,
+  type NextEpisode,
+} from './PlayerNotices'
+import { SubtitleOverlay } from './SubtitleOverlay'
 
 export interface HlsPlayerProps {
   readonly masterUrl: string
-  readonly posterUrl?: string
+  readonly posterUrl?: string | undefined
   readonly startAtSec: number
   readonly durationSec: number
-  readonly spriteVttUrl?: string
-  readonly spriteUrl?: string
-  readonly subtitles?: readonly PlayerSubtitle[]
+  /** 세로로 찍은 영상. 휴대폰에서는 틀도 세로로 세운다. */
+  readonly upright?: boolean
+  readonly spriteVttUrl?: string | undefined
+  readonly spriteUrl?: string | undefined
+  readonly subtitles?: readonly PlayerSubtitle[] | undefined
   /** 영상에서 말하는 언어. 알아듣는 시청자에게는 자막을 켜 두지 않는다. */
-  readonly spokenLanguage?: string
+  readonly spokenLanguage?: string | undefined
+  /** 잠금 화면에 보일 제목과 만든 사람. */
+  readonly title?: string | undefined
+  readonly artist?: string | undefined
   /** 자막 편집기가 한 문장씩 들려주려고 영상을 직접 다룬다. */
   readonly onVideo?: (video: HTMLVideoElement | null) => void
   /** 재생하려고 이미 받은 소리. 파형을 그리는 데 다시 내려받지 않는다. */
@@ -40,495 +59,256 @@ export interface HlsPlayerProps {
   /** 그림과 자막만 보여 준다. 재생은 바깥의 시간표가 맡는다. */
   readonly bare?: boolean
   readonly autoPlay?: boolean
-  readonly onProgress: (positionSec: number) => void
-  readonly onWatchedSeconds: (total: number) => void
-  readonly onEnded: () => void
-  readonly onError: (code: string) => void
+  readonly onProgress?: (positionSec: number) => void
+  readonly onWatchedSeconds?: (total: number) => void
+  readonly onEnded?: () => void
+  readonly onError?: (code: ErrorCode) => void
   readonly onPause?: (positionSec: number) => void
-  readonly nextEpisode?: {
-    readonly id: string
-    readonly title: string
-  }
+  readonly nextEpisode?: NextEpisode | undefined
+  /** 다음 화로 넘어가기 직전에 부른다. */
+  readonly onNext?: () => void
 }
 
 const NO_SUBTITLES: readonly PlayerSubtitle[] = []
+/** 이 시간 안에 이어서 누르면 -10초, -20초로 더해 보여 준다. */
+const ECHO_CHAIN_MS = 900
 
-interface SeekFrame {
-  readonly startSec: number
-  readonly endSec: number
-  readonly x: number
-  readonly y: number
-  readonly width: number
-  readonly height: number
+type Echo = PlayerDeed & { readonly at: number }
+
+if (typeof window !== 'undefined') warmUp()
+
+function addDeed(previous: Echo | null, deed: PlayerDeed): Echo {
+  const at = performance.now()
+  if (
+    deed.kind === 'skip' &&
+    previous?.kind === 'skip' &&
+    Math.sign(previous.seconds) === Math.sign(deed.seconds) &&
+    at - previous.at < ECHO_CHAIN_MS
+  )
+    return { ...deed, seconds: previous.seconds + deed.seconds, at }
+  return { ...deed, at }
 }
 
-function vttTime(value: string): number {
-  const parts = value.split(':').map(Number)
-  if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part)))
-    return 0
-  return (parts[0] ?? 0) * 3600 + (parts[1] ?? 0) * 60 + (parts[2] ?? 0)
-}
+export function HlsPlayer(props: HlsPlayerProps): ReactNode {
+  const { masterUrl, posterUrl, onVideo } = props
+  if (posterUrl !== undefined)
+    preload(posterUrl, { as: 'image', fetchPriority: 'high' })
+  preload(masterUrl, { as: 'fetch', crossOrigin: 'anonymous' })
 
-function parseSeekFrames(vtt: string): readonly SeekFrame[] {
-  const pattern =
-    /(\d{2}:\d{2}:\d{2}\.\d{3})\s+-->\s+(\d{2}:\d{2}:\d{2}\.\d{3})[\s\S]*?#xywh=(\d+),(\d+),(\d+),(\d+)/gu
-  return [...vtt.matchAll(pattern)].map((match) => ({
-    startSec: vttTime(match[1] ?? '0:0:0'),
-    endSec: vttTime(match[2] ?? '0:0:0'),
-    x: Number(match[3]),
-    y: Number(match[4]),
-    width: Number(match[5]),
-    height: Number(match[6]),
-  }))
-}
-
-/** 소리 조각은 머리말과 붙어 있어야 풀린다. 머리말은 'ftyp' 으로 시작한다. */
-function isInitSegment(data: Uint8Array): boolean {
-  return String.fromCharCode(...data.subarray(4, 8)) === 'ftyp'
-}
-
-function HlsPlayerEngine(props: HlsPlayerProps): ReactNode {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
-  const [controlsVisible, setControlsVisible] = useState(true)
-  const [seekFrames, setSeekFrames] = useState<readonly SeekFrame[]>([])
-  const bare = props.bare === true
-  const controller = usePlayer(video, !bare)
+  const holdVideo = useCallback(
+    (element: HTMLVideoElement | null): void => {
+      setVideo(element)
+      onVideo?.(element)
+    },
+    [onVideo],
+  )
+  const controller = usePlayer(video, {
+    url: masterUrl,
+    startAtSec: props.startAtSec,
+    autoPlay: props.autoPlay === true,
+    onError: (code) => props.onError?.(code),
+    onSound: props.onSound,
+  })
   const subtitles = useSubtitles(
     video,
     props.subtitles ?? NO_SUBTITLES,
     props.spokenLanguage,
   )
-  const callbacks = useRef(props)
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  /** 마지막으로 누르기 시작한 순간의 사정. */
-  const press = useRef({ byTouch: false, controlsVisible: true })
-  callbacks.current = props
-
-  const onVideo = props.onVideo
-  useEffect(() => {
-    onVideo?.(video)
-  }, [onVideo, video])
-
-  const clearHideTimer = useCallback((): void => {
-    if (hideTimer.current !== null) clearTimeout(hideTimer.current)
-    hideTimer.current = null
-  }, [])
-
-  const revealControls = useCallback((): void => {
-    setControlsVisible(true)
-    clearHideTimer()
-    if (controller.state.status === 'playing')
-      hideTimer.current = setTimeout(() => {
-        setControlsVisible(false)
-      }, 2600)
-  }, [clearHideTimer, controller.state.status])
-
-  useEffect(() => {
-    revealControls()
-    return clearHideTimer
-  }, [clearHideTimer, controller.state.status, revealControls])
-
-  useEffect(() => {
-    if (props.spriteVttUrl === undefined) {
-      setSeekFrames([])
-      return
-    }
-    const abort = new AbortController()
-    void fetch(props.spriteVttUrl, { signal: abort.signal })
-      .then(async (response) => (response.ok ? response.text() : ''))
-      .then((vtt) => {
-        if (!abort.signal.aborted) setSeekFrames(parseSeekFrames(vtt))
-      })
-      .catch(() => undefined)
-    return () => {
-      abort.abort()
-    }
-  }, [props.spriteVttUrl])
-
-  useEffect(() => {
-    if (video === null) return
-    let cancelled = false
-    let hls: HlsType | null = null
-    let networkRetries = 0
-    let mediaRetries = 0
-    const fail = (code: string): void => {
-      video.dispatchEvent(
-        new CustomEvent('aidream:player-error', { detail: code }),
-      )
-      callbacks.current.onError(code)
-    }
-    const initialize = async (): Promise<void> => {
-      const module = await import('hls.js')
-      if (cancelled) return
-      const Hls = module.default
-      if (!Hls.isSupported()) {
-        if (video.canPlayType('application/vnd.apple.mpegurl') !== '') {
-          video.src = props.masterUrl
-          return
-        }
-        fail('E_PLAYER_UNSUPPORTED')
-        return
-      }
-      hls = new Hls({
-        startLevel: -1,
-        maxBufferLength: 30,
-        maxMaxBufferLength: 60,
-        backBufferLength: 30,
-        enableWorker: true,
-        lowLatencyMode: false,
-        fragLoadingMaxRetry: 4,
-        manifestLoadingMaxRetry: 3,
-      })
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        const levels =
-          hls?.levels.map((level, index) => ({
-            index,
-            height: level.height,
-            bitrate: level.bitrate,
-          })) ?? []
-        video.dispatchEvent(
-          new CustomEvent('aidream:levels', { detail: levels }),
-        )
-      })
-      let head: Uint8Array | null = null
-      hls.on(Hls.Events.BUFFER_APPENDING, (_event, { type, data, frag }) => {
-        const receive = callbacks.current.onSound
-        if (receive === undefined || type !== 'audio') return
-        if (isInitSegment(data)) {
-          head = data.slice()
-          return
-        }
-        if (head === null) return
-        const bytes = new Uint8Array(head.length + data.length)
-        bytes.set(head)
-        bytes.set(data, head.length)
-        receive({
-          bytes,
-          startSec: frag.elementaryStreams.audio?.startPTS ?? frag.start,
-        })
-      })
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (!data.fatal || hls === null) return
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 3) {
-          networkRetries += 1
-          hls.startLoad()
-          return
-        }
-        if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
-          mediaRetries += 1
-          hls.recoverMediaError()
-          return
-        }
-        hls.destroy()
-        hls = null
-        fail(
-          data.type === Hls.ErrorTypes.NETWORK_ERROR
-            ? 'E_PLAYER_NETWORK'
-            : 'E_PLAYER_MEDIA',
-        )
-      })
-      hls.attachMedia(video)
-      hls.loadSource(props.masterUrl)
-    }
-    const onLevel = (event: Event): void => {
-      if (hls !== null) hls.currentLevel = (event as CustomEvent<number>).detail
-    }
-    video.addEventListener('aidream:set-level', onLevel)
-    void initialize().catch(() => {
-      fail('E_PLAYER_LOAD')
-    })
-    return () => {
-      cancelled = true
-      video.removeEventListener('aidream:set-level', onLevel)
-      hls?.destroy()
-      video.removeAttribute('src')
-      video.load()
-    }
-  }, [props.masterUrl, video])
-
-  useEffect(() => {
-    if (video === null) return
-    let watched = 0
-    let previous = video.currentTime
-    const onMetadata = (): void => {
-      if (props.startAtSec > 0 && props.startAtSec < video.duration)
-        video.currentTime = props.startAtSec
-      if (props.autoPlay === true)
-        void video.play().catch(() => {
-          video.muted = true
-          return video.play()
-        })
-    }
-    const onTime = (): void => {
-      const delta = video.currentTime - previous
-      if (!video.paused && delta > 0 && delta < 3) {
-        watched += delta
-        props.onWatchedSeconds(watched)
-      }
-      previous = video.currentTime
-      props.onProgress(video.currentTime)
-    }
-    const onPause = (): void => {
-      if (!video.ended) props.onPause?.(video.currentTime)
-    }
-    const onEnded = (): void => {
-      props.onEnded()
-    }
-    video.addEventListener('loadedmetadata', onMetadata)
-    video.addEventListener('timeupdate', onTime)
-    video.addEventListener('pause', onPause)
-    video.addEventListener('ended', onEnded)
-    return () => {
-      video.removeEventListener('loadedmetadata', onMetadata)
-      video.removeEventListener('timeupdate', onTime)
-      video.removeEventListener('pause', onPause)
-      video.removeEventListener('ended', onEnded)
-    }
-  }, [
-    props.autoPlay,
-    props.onEnded,
-    props.onPause,
-    props.onProgress,
-    props.onWatchedSeconds,
-    props.startAtSec,
-    video,
-  ])
-
-  const pictureInPictureSupported =
-    video !== null &&
-    typeof document !== 'undefined' &&
-    document.pictureInPictureEnabled &&
-    typeof video.requestPictureInPicture === 'function'
-  const togglePictureInPicture = async (): Promise<void> => {
-    if (video === null || !pictureInPictureSupported) return
-    if (document.pictureInPictureElement === video)
-      await document.exitPictureInPicture()
-    else await video.requestPictureInPicture()
-  }
-  const playing = controller.state.status === 'playing'
-  const busy =
-    controller.state.status === 'loading' ||
-    controller.state.status === 'buffering'
-
-  const buffering = busy ? (
-    <div
-      className="ilog-player-buffering"
-      role="status"
-      aria-label="영상을 불러오는 중"
-    >
-      <LoaderCircle />
-    </div>
-  ) : null
-  const failure =
-    controller.state.status === 'error' ? (
-      <p role="alert" className="ilog-player-error">
-        영상을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.
-      </p>
-    ) : null
-
-  if (bare)
-    return (
-      <div className="ilog-player">
-        <video
-          ref={setVideo}
-          className="ilog-player-video"
-          poster={props.posterUrl}
-          playsInline
-          preload="metadata"
-          aria-label="에피소드 동영상"
-          onClick={() => {
-            void controller.togglePlayback()
-          }}
-        />
-        <SubtitleOverlay
-          language={subtitles.language}
-          size={subtitles.size}
-          text={subtitles.text}
-        />
-        {buffering}
-        {failure}
-      </div>
-    )
-
+  usePlayerReports(video, {
+    onProgress: (positionSec) => props.onProgress?.(positionSec),
+    onWatchedSeconds: (total) => props.onWatchedSeconds?.(total),
+    onEnded: () => props.onEnded?.(),
+    onPause: props.onPause,
+  })
+  const View = props.bare === true ? BarePlayer : FullPlayer
   return (
-    <div
-      className={`ilog-player${controlsVisible ? ' is-controls-visible' : ''}${playing ? ' is-playing' : ''}`}
-      data-sprite-vtt={props.spriteVttUrl}
-      onPointerDownCapture={(event) => {
-        press.current = {
-          byTouch: event.pointerType === 'touch',
-          controlsVisible,
-        }
-      }}
-      onClickCapture={(event) => {
-        // 손가락에는 '올려놓기' 가 없다. 재생 중의 첫 손길은 컨트롤을 부르는
-        // 것이지, 방금 나타난 버튼을 누르거나 영상을 멈추라는 뜻이 아니다.
-        const { byTouch, controlsVisible: wasVisible } = press.current
-        if (!byTouch || wasVisible || !playing) return
-        event.preventDefault()
-        event.stopPropagation()
-      }}
-      onPointerMove={revealControls}
-      onPointerDown={revealControls}
-      onPointerLeave={(event) => {
-        // 손가락은 떼는 순간 '나갔다' 고 알린다. 그때 숨기면 누를 틈이 없다.
-        if (playing && event.pointerType !== 'touch') setControlsVisible(false)
-      }}
-      onFocusCapture={revealControls}
-    >
+    <View
+      {...props}
+      controller={controller}
+      subtitleControl={subtitles}
+      video={video}
+      holdVideo={holdVideo}
+    />
+  )
+}
+
+interface ViewProps extends HlsPlayerProps {
+  readonly controller: PlayerController
+  readonly subtitleControl: SubtitleController
+  readonly video: HTMLVideoElement | null
+  readonly holdVideo: (element: HTMLVideoElement | null) => void
+}
+
+function Screen({
+  view,
+  onClick,
+  onDoubleClick,
+}: {
+  readonly view: ViewProps
+  readonly onClick: () => void
+  readonly onDoubleClick?: () => void
+}): ReactNode {
+  const { controller, subtitleControl } = view
+  const { status, reconnecting } = controller.state
+  return (
+    <>
       <video
-        ref={setVideo}
+        ref={view.holdVideo}
         className="ilog-player-video"
-        poster={props.posterUrl}
+        poster={view.posterUrl}
         playsInline
         preload="metadata"
         aria-label="에피소드 동영상"
-        onClick={() => {
-          if (press.current.byTouch && playing) setControlsVisible(false)
-          else void controller.togglePlayback()
-        }}
-        onDoubleClick={() => {
-          void controller.toggleFullscreen()
-        }}
+        onClick={onClick}
+        onDoubleClick={onDoubleClick}
       />
-      <div className="ilog-player-vignette" aria-hidden="true" />
       <SubtitleOverlay
-        language={subtitles.language}
-        size={subtitles.size}
-        text={subtitles.text}
+        language={subtitleControl.language}
+        size={subtitleControl.size}
+        text={subtitleControl.text}
       />
-      {buffering ?? (
-        <button
-          type="button"
-          className="ilog-player-center-action"
-          aria-label={playing ? '일시정지' : '재생'}
-          onClick={() => {
-            void controller.togglePlayback()
-          }}
+      {status === 'loading' || status === 'buffering' ? (
+        <div
+          className="ilog-player-buffering"
+          role="status"
+          aria-label="영상을 불러오는 중"
         >
-          {playing ? (
-            <Pause fill="currentColor" />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-        </button>
-      )}
-      <PlayerControls
-        state={controller.state}
-        durationSec={props.durationSec}
-        {...(props.spriteUrl === undefined
-          ? {}
-          : { spriteUrl: props.spriteUrl })}
-        seekFrames={seekFrames}
-        subtitles={subtitles}
-        onTogglePlayback={() => {
-          void controller.togglePlayback()
-        }}
-        onSeek={(position) => {
-          controller.seek(position)
-        }}
-        onSeekBy={(delta) => {
-          controller.seekBy(delta)
-        }}
-        onVolumeChange={(volume) => {
-          controller.setVolume(volume)
-        }}
-        onToggleMuted={() => {
-          controller.toggleMuted()
-        }}
-        onPlaybackRateChange={(rate) => {
-          controller.setPlaybackRate(rate)
-        }}
-        onToggleFullscreen={() => {
-          void controller.toggleFullscreen()
-        }}
-        {...(pictureInPictureSupported
-          ? {
-              onTogglePictureInPicture: () => {
-                void togglePictureInPicture()
-              },
-            }
-          : {})}
-        onLevelChange={(level) => {
-          controller.setLevel(level)
+          <WaitingRing />
+          {reconnecting ? <p>연결이 끊겨 다시 잇고 있습니다</p> : null}
+        </div>
+      ) : null}
+      <PlayerFailure engine={controller.engine} state={controller.state} />
+    </>
+  )
+}
+
+/** 자막 편집기의 화면. 글쇠와 시간표는 편집기의 것이다. */
+function BarePlayer(view: ViewProps): ReactNode {
+  return (
+    <div className="ilog-player">
+      <Screen
+        view={view}
+        onClick={() => {
+          void view.controller.engine.togglePlayback()
         }}
       />
-      {controller.state.status === 'ended' ? (
-        <NextEpisodeCard
-          {...(props.nextEpisode === undefined
-            ? {}
-            : {
-                episodeId: props.nextEpisode.id,
-                title: props.nextEpisode.title,
-              })}
-          onReplay={() => {
-            controller.seek(0)
-            void controller.togglePlayback()
-          }}
-        />
-      ) : null}
-      {failure}
     </div>
   )
 }
 
-export const HlsPlayer = dynamic(async () => Promise.resolve(HlsPlayerEngine), {
-  ssr: false,
-})
-
-export interface WatchPlayerProps {
-  readonly episodeId: string
-  readonly authenticated: boolean
-  readonly masterUrl: string
-  readonly posterUrl?: string
-  readonly spriteUrl?: string
-  readonly spriteVttUrl?: string
-  readonly subtitles?: readonly PlayerSubtitle[]
-  /** 영상에서 말하는 언어. 알아듣는 시청자에게는 자막을 켜 두지 않는다. */
-  readonly spokenLanguage?: string
-  readonly startAtSec: number
-  readonly durationSec: number
-  readonly nextEpisode?: {
-    readonly id: string
-    readonly title: string
-  }
-}
-
-export function WatchPlayer(props: WatchPlayerProps): ReactNode {
-  const progress = useWatchProgress({
-    episodeId: props.episodeId,
-    authenticated: props.authenticated,
+function FullPlayer(view: ViewProps): ReactNode {
+  const { controller, video, durationSec, nextEpisode } = view
+  const { engine, state } = controller
+  const [held, setHeld] = useState(false)
+  const [echo, setEcho] = useState<Echo | null>(null)
+  const [started, setStarted] = useState(false)
+  if (!started && state.status === 'playing') setStarted(true)
+  const onDeed = useCallback(
+    (deed: PlayerDeed): void => {
+      // 첫 재생은 큰 버튼이 커지며 사라지는 것으로 충분하다.
+      if (started || deed.kind !== 'play')
+        setEcho((previous) => addDeed(previous, deed))
+    },
+    [started],
+  )
+  usePlayerKeys(engine, video, onDeed)
+  useMediaSession(engine, video, {
+    title: view.title,
+    artist: view.artist,
+    posterUrl: view.posterUrl,
   })
+  const running = isRunning(state)
+  const togglePlayback = (): void => {
+    void engine.togglePlayback()
+    onDeed({ kind: running ? 'pause' : 'play' })
+  }
+  const chrome = usePlayerChrome({
+    playing: running,
+    held,
+    onTogglePlayback: togglePlayback,
+    onSkip: (direction) => {
+      engine.seekBy(direction * SKIP_SEC)
+      onDeed({ kind: 'skip', seconds: direction * SKIP_SEC })
+    },
+  })
+  const failed = state.status === 'error'
+  const ended = state.status === 'ended'
+  const goNext = (): void => view.onNext?.()
   return (
-    <HlsPlayer
-      masterUrl={props.masterUrl}
-      {...(props.posterUrl === undefined ? {} : { posterUrl: props.posterUrl })}
-      {...(props.spriteUrl === undefined ? {} : { spriteUrl: props.spriteUrl })}
-      {...(props.spriteVttUrl === undefined
-        ? {}
-        : { spriteVttUrl: props.spriteVttUrl })}
-      {...(props.subtitles === undefined ? {} : { subtitles: props.subtitles })}
-      {...(props.spokenLanguage === undefined
-        ? {}
-        : { spokenLanguage: props.spokenLanguage })}
-      startAtSec={props.startAtSec}
-      durationSec={props.durationSec}
-      {...(props.nextEpisode === undefined
-        ? {}
-        : { nextEpisode: props.nextEpisode })}
-      onProgress={(position) => {
-        progress.report(position)
-      }}
-      onPause={(position) => {
-        progress.reportPause(position)
-      }}
-      onWatchedSeconds={(total) => {
-        progress.reportWatchedSeconds(total)
-      }}
-      onEnded={() => {
-        progress.reportEnded(props.durationSec)
-      }}
-      onError={() => undefined}
-    />
+    <div
+      className={`ilog-player${chrome.visible ? ' is-controls-visible' : ''}${running ? ' is-playing' : ''}`}
+      data-status={state.status}
+      data-started={started}
+      data-upright={view.upright === true}
+      {...chrome.shell}
+    >
+      <Screen
+        view={view}
+        onClick={togglePlayback}
+        onDoubleClick={() => {
+          void engine.toggleFullscreen().catch(() => undefined)
+        }}
+      />
+      <div className="ilog-player-shade" aria-hidden="true" />
+      {state.isFullscreen && view.title !== undefined ? (
+        <header className="ilog-player-heading">
+          <strong>{view.title}</strong>
+          {view.artist === undefined ? null : <span>{view.artist}</span>}
+        </header>
+      ) : null}
+      <PlayerEcho deed={echo} state={state} />
+      {failed || ended ? null : (
+        <div className="ilog-player-center">
+          <SkipButton
+            engine={engine}
+            direction={-1}
+            className="ilog-player-center-side"
+          />
+          <PlayButton
+            engine={engine}
+            state={state}
+            className="ilog-player-center-play"
+          />
+          <SkipButton
+            engine={engine}
+            direction={1}
+            className="ilog-player-center-side"
+          />
+        </div>
+      )}
+      {ended ? (
+        <EndedCard engine={engine} next={nextEpisode} onGo={goNext} />
+      ) : (
+        <>
+          <ResumeNotice
+            engine={engine}
+            startAtSec={view.startAtSec}
+            started={started}
+            playing={state.status === 'playing'}
+          />
+          {nextEpisode === undefined ? null : (
+            <NextEpisodeCard
+              video={video}
+              durationSec={durationSec}
+              next={nextEpisode}
+              onGo={goNext}
+            />
+          )}
+        </>
+      )}
+      <PlayerControls
+        engine={engine}
+        state={state}
+        video={video}
+        startAtSec={view.startAtSec}
+        durationSec={durationSec}
+        subtitles={view.subtitleControl}
+        visible={chrome.visible}
+        spriteUrl={view.spriteUrl}
+        spriteVttUrl={view.spriteVttUrl}
+        onHold={setHeld}
+      />
+    </div>
   )
 }

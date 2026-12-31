@@ -15,8 +15,6 @@ import {
   type SubtitleChoice,
 } from './SubtitleLanguageField'
 
-const noop = (): void => undefined
-
 /** 고르는 화면의 틀. 고르는 동안에도 영상과 자막을 시청자처럼 볼 수 있다. */
 export function SubtitleIntro({
   title,
@@ -43,10 +41,6 @@ export function SubtitleIntro({
             startAtSec={0}
             durationSec={media.durationSec}
             subtitles={subtitles}
-            onProgress={noop}
-            onWatchedSeconds={noop}
-            onEnded={noop}
-            onError={noop}
           />
         </div>
         {children}

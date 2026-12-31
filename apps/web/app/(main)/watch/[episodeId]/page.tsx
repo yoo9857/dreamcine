@@ -6,6 +6,7 @@ import {
   findPlaybackEpisode,
   getEpisodeSocialState,
 } from '@aidream/db'
+import { thumbUrl } from '@aidream/storage'
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
@@ -16,7 +17,7 @@ import { getServerSession } from '@/src/auth/server-session'
 import { AgeGate } from '@/src/components/AgeGate'
 import { CommentThread } from '@/src/components/comment/CommentThread'
 import { DiscoveryTopbar } from '@/src/components/discovery/DiscoveryTopbar'
-import { WatchPlayer } from '@/src/components/player/HlsPlayer'
+import { WatchPlayer } from '@/src/components/player/WatchPlayer'
 import { ReportDialog } from '@/src/components/ReportDialog'
 import { JsonLd } from '@/src/components/seo/JsonLd'
 import { LikeButton } from '@/src/components/social/LikeButton'
@@ -277,30 +278,24 @@ export default async function WatchPage(
         <WatchExperience
           player={
             <WatchPlayer
-              episodeId={playback.episodeId}
+              playback={playback}
               authenticated={session !== null}
-              masterUrl={playback.masterUrl}
-              {...(playback.posterUrl === undefined
-                ? {}
-                : { posterUrl: playback.posterUrl })}
-              {...(playback.spriteUrl === undefined
-                ? {}
-                : { spriteUrl: playback.spriteUrl })}
-              {...(playback.spriteVttUrl === undefined
-                ? {}
-                : { spriteVttUrl: playback.spriteVttUrl })}
-              subtitles={playback.subtitles}
-              spokenLanguage={playback.spokenLanguage}
-              startAtSec={playback.startAtSec}
-              durationSec={playback.durationSec}
-              {...(nextEpisode === undefined
-                ? {}
-                : {
-                    nextEpisode: {
+              title={episode.title}
+              artist={creator.displayName}
+              nextEpisode={
+                nextEpisode === undefined
+                  ? undefined
+                  : {
                       id: nextEpisode.id,
                       title: nextEpisode.title,
-                    },
-                  })}
+                      // 표지를 따로 올리지 않은 회차는 영상의 한 장면을 쓴다.
+                      thumbUrl:
+                        nextEpisode.thumbUrl ??
+                        (nextEpisode.assetId === null
+                          ? undefined
+                          : thumbUrl(nextEpisode.assetId)),
+                    }
+              }
             />
           }
           title={episode.title}
