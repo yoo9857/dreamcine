@@ -37,6 +37,7 @@ usage() {
   REGISTRY        기본 ghcr.io/yoo9857/dreamcine
   DEPLOY_WORKER   1 이면 워커·스케줄러(media 프로파일)까지 배포한다.
                   apps/worker 가 생긴 뒤(T06)에만 의미가 있다.
+  BACKUP_DIR      기본 $HOME/backups. 마이그레이션 직전 DB 덤프를 두는 곳.
 USAGE
   exit 2
 }
@@ -70,6 +71,7 @@ readonly REGISTRY="${REGISTRY:-ghcr.io/yoo9857/dreamcine}"
 readonly WEB_IMAGE="${REGISTRY}/web:${SHA}"
 readonly WORKER_IMAGE="${REGISTRY}/worker:${SHA}"
 readonly DEPLOY_WORKER="${DEPLOY_WORKER:-0}"
+readonly BACKUP_DIR="${BACKUP_DIR:-${HOME}/backups}"
 
 capacity_overlay() {
   local tier
@@ -179,14 +181,44 @@ pull_images() {
 # 2. 마이그레이션 — O01 §3-1. 앱 교체 **전에**, 1회성 컨테이너로.
 #    컨테이너 여러 개가 동시에 마이그레이션하면 충돌한다.
 # ─────────────────────────────────────────────────────────────────────────────
-migrate() {
-  log '마이그레이션'
-  compose up -d --wait postgres redis
+prisma_migrate() {
   docker run --rm \
     --env-file "${ENV_FILE}" \
     --network 'aidream_default' \
     "${WEB_IMAGE}" \
-    node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma ||
+    node_modules/.bin/prisma migrate "$1" --schema prisma/schema.prisma </dev/null
+}
+
+# 적용할 마이그레이션이 있을 때만 DB 를 덤프한다. 덤프에는 개인정보가 들어 있어
+# 필요 없는 배포에서는 만들지 않는다. 덤프가 없거나 읽히지 않으면 배포를 멈춘다.
+backup_before_migration() {
+  if prisma_migrate status; then
+    printf 'PASS: 적용할 마이그레이션이 없어 덤프를 건너뜁니다\n'
+    return 0
+  fi
+
+  log 'DB 덤프'
+  local file
+  file="${BACKUP_DIR}/aidream-before-${SHA:0:7}-$(date -u +%Y%m%d-%H%M%S).dump"
+  mkdir -p "${BACKUP_DIR}"
+  (
+    umask 077
+    compose exec -T postgres sh -c \
+      'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' </dev/null >"${file}"
+  ) || fail "DB 덤프 실패 — 배포를 중단합니다: ${file}"
+  # 표준 입력으로 넘기면 pg_restore 가 목록만 읽고 닫아 파이프가 끊길 수 있다. 파일로 연다.
+  docker run --rm --entrypoint pg_restore -v "${file}:/backup.dump:ro" \
+    "$(docker inspect -f '{{.Config.Image}}' "$(compose ps -q postgres)")" \
+    --list /backup.dump | grep 'TABLE DATA' >/dev/null ||
+    fail "DB 덤프를 읽을 수 없습니다 — 배포를 중단합니다: ${file}"
+  printf 'PASS: %s (%s bytes)\n' "${file}" "$(wc -c <"${file}" | tr -d ' ')"
+}
+
+migrate() {
+  log '마이그레이션'
+  compose up -d --wait postgres redis
+  backup_before_migration
+  prisma_migrate deploy ||
     fail '마이그레이션 실패 — 배포를 중단합니다. 구 코드는 구 스키마로 계속 동작합니다.'
 }
 
