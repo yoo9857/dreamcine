@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   next@15.5.23:
-    hash: depibr3vpie7npoa3qp6poguze
+    hash: pnhanamtjyu7zlw6ohavmbblxm
     path: patches/next@15.5.23.patch
 
 importers:
@@ -126,10 +126,10 @@ importers:
         version: 6.6.0
       next:
         specifier: 15.5.23
-        version: 15.5.23(patch_hash=depibr3vpie7npoa3qp6poguze)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 15.5.23(patch_hash=pnhanamtjyu7zlw6ohavmbblxm)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       next-auth:
         specifier: 5.0.0-beta.32
-        version: 5.0.0-beta.32(next@15.5.23(patch_hash=depibr3vpie7npoa3qp6poguze)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(nodemailer@8.0.11)(react@19.2.8)
+        version: 5.0.0-beta.32(next@15.5.23(patch_hash=pnhanamtjyu7zlw6ohavmbblxm)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(nodemailer@8.0.11)(react@19.2.8)
       nodemailer:
         specifier: 8.0.11
         version: 8.0.11
@@ -8834,15 +8834,15 @@ snapshots:
 
   netmask@2.1.1: {}
 
-  next-auth@5.0.0-beta.32(next@15.5.23(patch_hash=depibr3vpie7npoa3qp6poguze)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(nodemailer@8.0.11)(react@19.2.8):
+  next-auth@5.0.0-beta.32(next@15.5.23(patch_hash=pnhanamtjyu7zlw6ohavmbblxm)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(nodemailer@8.0.11)(react@19.2.8):
     dependencies:
       '@auth/core': 0.41.3(nodemailer@8.0.11)
-      next: 15.5.23(patch_hash=depibr3vpie7npoa3qp6poguze)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      next: 15.5.23(patch_hash=pnhanamtjyu7zlw6ohavmbblxm)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8
     optionalDependencies:
       nodemailer: 8.0.11
 
-  next@15.5.23(patch_hash=depibr3vpie7npoa3qp6poguze)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
+  next@15.5.23(patch_hash=pnhanamtjyu7zlw6ohavmbblxm)(@opentelemetry/api@1.9.1)(@playwright/test@1.54.2)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@next/env': 15.5.23
       '@swc/helpers': 0.5.15
