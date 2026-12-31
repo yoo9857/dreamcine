@@ -1,28 +1,32 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import React, { type ReactNode } from 'react'
 
-import type { FeedItem } from '@aidream/core'
+import { LIMITS, type FeedItem } from '@aidream/core'
 
 import type { RouteSession } from '@/src/auth/types'
 import { getFeed } from '@/src/services/feed/get-feed'
 import { getSeries } from '@/src/services/series/get-series'
+import { browseAdOn, koreanDate, openCallsOn } from '@/src/lib/listing-dates'
 
-import { DiscoveryBackdrop } from './DiscoveryBackdrop'
+import { heroStories } from './browse-lineup'
+import { BrowseHero, type HeroSlide } from './BrowseHero'
+import { DiscoveryAd } from './DiscoveryAd'
 import { DiscoveryCreatorCta } from './DiscoveryCreatorCta'
 import { DiscoveryFooter } from './DiscoveryFooter'
+import { DiscoveryOpenCalls } from './DiscoveryOpenCalls'
 import { DiscoveryStoryShelves } from './DiscoveryStoryShelves'
 import { DiscoveryTopbar } from './DiscoveryTopbar'
-import { HeroLikeButton } from './HeroLikeButton'
+import styles from './browse-home.module.css'
 
 const discoveryTabs = [
-  { href: '/browse', label: '전체', active: true },
+  { href: '/browse', label: '전체' },
   { href: '/works?sort=latest', label: '새로 올라온' },
   { href: '/following', label: '팔로잉' },
   { href: '/works?sort=popular', label: '인기 작품' },
   { href: '/works?format=long', label: '롱폼' },
   { href: '/works?format=short', label: '숏폼' },
   { href: '/u/higgsfield', label: '큐레이션' },
+  { href: '/events', label: '공모전·영화제' },
 ] as const
 
 const developmentBrowseItem = {
@@ -89,17 +93,32 @@ const developmentBrowseItems: readonly FeedItem[] = [
 
 function DiscoveryTabs(): ReactNode {
   return (
-    <nav className="discovery-tabs" aria-label="콘텐츠 탐색">
+    <nav className={styles.tabs} aria-label="콘텐츠 탐색">
       {discoveryTabs.map((tab) => (
         <Link
           href={tab.href}
-          className={'active' in tab ? 'is-active' : undefined}
+          {...(tab.href === '/browse' ? { 'aria-current': 'page' } : {})}
           key={tab.label}
         >
           {tab.label}
         </Link>
       ))}
     </nav>
+  )
+}
+
+async function heroSlides(
+  items: readonly FeedItem[],
+  isDevelopmentPreview: boolean,
+): Promise<readonly HeroSlide[]> {
+  return Promise.all(
+    heroStories(items).map(async (story) => {
+      const detail = isDevelopmentPreview
+        ? null
+        : await getSeries(story.seriesId).catch(() => null)
+      const synopsis = detail?.series.synopsis?.trim() ?? ''
+      return { ...story, synopsis: synopsis === '' ? null : synopsis }
+    }),
   )
 }
 
@@ -117,80 +136,46 @@ async function PopularDiscovery({
       ]
     : await Promise.all([
         getFeed({ type: 'popular', limit: 20 }, session),
-        getFeed({ type: 'latest', limit: 20 }, session),
+        getFeed({ type: 'latest', limit: LIMITS.FEED_PAGE_MAX }, session),
       ])
-  const lead = page.items[0]
-  if (lead === undefined) {
-    return (
-      <>
-        <section
-          className="discovery-empty-hero"
-          aria-labelledby="empty-discovery-title"
-        >
-          <div>
-            <h1 id="empty-discovery-title">아직 공개된 작품이 없습니다</h1>
-            <p>새로운 작품이 공개되면 이곳에서 가장 먼저 소개합니다.</p>
-            <Link href="/creators">크리에이터 둘러보기</Link>
-          </div>
-        </section>
-        <DiscoveryTabs />
-        <DiscoveryStoryShelves items={[]} latestItems={latest.items} />
-      </>
-    )
-  }
-
-  const featuredSeries = isDevelopmentPreview
-    ? null
-    : await getSeries(lead.series.id).catch(() => null)
-  const synopsis =
-    featuredSeries?.series.synopsis ??
-    (isDevelopmentPreview
-      ? '끝없이 비가 내리는 도시, 한 사람이 붉은 빛의 근원을 찾아 경계 너머로 향합니다.'
-      : '작품 소개가 아직 등록되지 않았습니다.')
+  const today = koreanDate(new Date())
+  const slides = await heroSlides(page.items, isDevelopmentPreview)
 
   return (
     <>
-      <section
-        className="discovery-hero"
-        aria-labelledby="discovery-title"
-        data-cinematic-hero
-      >
-        {lead.thumbUrl === null ? (
-          <div className="discovery-hero-art" aria-hidden="true" />
+      <div className={styles.lead}>
+        <DiscoveryTabs />
+        {slides.length === 0 ? (
+          <section
+            className={styles.empty}
+            aria-labelledby="empty-discovery-title"
+          >
+            <h1 id="empty-discovery-title">아직 공개된 작품이 없습니다</h1>
+            <p>새로운 작품이 공개되면 이곳에서 가장 먼저 소개합니다.</p>
+            <Link href="/creators">크리에이터 둘러보기</Link>
+          </section>
         ) : (
-          <Image
-            src={lead.thumbUrl}
-            alt=""
-            fill
-            priority
-            unoptimized
-            sizes="(max-width: 640px) 100vw, (max-width: 1536px) 92vw, 1400px"
-            className="discovery-hero-image"
-          />
+          <BrowseHero slides={slides} />
         )}
-        <DiscoveryBackdrop episodeId={lead.episodeId} />
-        <div className="discovery-hero-shade" />
-        <div className="discovery-hero-copy">
-          <h1 id="discovery-title">{lead.series.title}</h1>
-          <p className="discovery-hero-subtitle">{lead.title}</p>
-          <p className="discovery-hero-synopsis">{synopsis}</p>
-          <div className="discovery-hero-actions">
-            <Link href={`/watch/${lead.episodeId}`}>
-              <span aria-hidden="true">▶</span> 지금 재생
-            </Link>
-            <HeroLikeButton
-              episodeId={lead.episodeId}
-              initialLiked={lead.isLiked}
-              initialCount={lead.likeCount}
-              authenticated
-            />
-          </div>
-        </div>
-      </section>
-
-      <DiscoveryTabs />
-
-      <DiscoveryStoryShelves items={page.items} latestItems={latest.items} />
+      </div>
+      <div className={styles.sections}>
+        <DiscoveryStoryShelves
+          items={page.items}
+          latestItems={latest.items}
+          after={{
+            trending: (
+              <div className={styles.inset} key="open-calls">
+                <DiscoveryOpenCalls calls={openCallsOn(today)} />
+              </div>
+            ),
+            latest: (
+              <div className={styles.inset} key="ad">
+                <DiscoveryAd ad={browseAdOn(today)} />
+              </div>
+            ),
+          }}
+        />
+      </div>
     </>
   )
 }
@@ -204,7 +189,7 @@ export async function AuthenticatedDiscoveryHome({
   // Streaming another fallback here flashes a promotional hero before the feed.
   const content = await PopularDiscovery({ session })
   return (
-    <div className="discovery-home" id="discovery-top">
+    <div className={`discovery-home ${styles.page ?? ''}`} id="discovery-top">
       <DiscoveryTopbar user={session.user} />
       {content}
       <DiscoveryCreatorCta />

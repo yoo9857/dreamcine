@@ -1,73 +1,19 @@
 'use client'
 
-import { useMemo, useState, type ReactNode } from 'react'
+import React, { useState, type ReactNode } from 'react'
 
-type Category = '전체' | '공모전' | '이벤트' | '워크숍'
-interface EventItem {
-  id: string
-  category: Exclude<Category, '전체'>
-  title: string
-  description: string
-  organizer: string
-  deadline: string
-  dday: string
-  accent: string
-  image?: string
+import {
+  daysLeftLabel,
+  monthDayLabel,
+  type OpenCallToday,
+} from '@/src/lib/listing-dates'
+
+type Category = '전체' | OpenCallToday['kind']
+
+const KIND_COLOR: Readonly<Record<OpenCallToday['kind'], string>> = {
+  공모전: 'var(--event-coral)',
+  영화제: 'var(--event-cyan)',
 }
-
-const EVENTS: readonly EventItem[] = [
-  {
-    id: '1',
-    category: '공모전',
-    title: 'AI 미디어 창작자 모집',
-    description: '당신의 스토리가 세상을 움직이는 콘텐츠가 됩니다.',
-    organizer: 'iLog × CinePixo',
-    deadline: '2026. 10. 18',
-    dday: 'D-51',
-    accent: 'var(--event-coral)',
-    image: '/brand/event.png',
-  },
-  {
-    id: '2',
-    category: '공모전',
-    title: '60초 세로영상 챌린지',
-    description: '짧고 강렬한 한 장면을 세로 화면에 담아보세요.',
-    organizer: 'iLog Shorts',
-    deadline: '2026. 09. 30',
-    dday: 'D-33',
-    accent: 'var(--event-violet)',
-  },
-  {
-    id: '3',
-    category: '이벤트',
-    title: '나의 첫 시리즈, 첫 공개',
-    description: '새 시리즈를 공개하고 관객들의 응원을 받아보세요.',
-    organizer: 'iLog',
-    deadline: '2026. 09. 12',
-    dday: 'D-15',
-    accent: 'var(--event-orange)',
-  },
-  {
-    id: '4',
-    category: '워크숍',
-    title: '스토리텔링 랩 : 장면을 쓰는 법',
-    description: '현업 크리에이터와 한 장면의 시작과 끝을 설계합니다.',
-    organizer: 'iLog Creator Lab',
-    deadline: '2026. 09. 06',
-    dday: '마감 임박',
-    accent: 'var(--event-cyan)',
-  },
-  {
-    id: '5',
-    category: '이벤트',
-    title: '크리에이터 커넥트 : 부산',
-    description: '만들고 있는 이야기를 들고 와 서로의 다음 장면을 만나보세요.',
-    organizer: 'iLog Community',
-    deadline: '2026. 09. 20',
-    dday: 'D-23',
-    accent: 'var(--event-green)',
-  },
-]
 
 /** 띠에 보일 AI 제작 도구. `fullBleed` 는 앱 아이콘처럼 칸을 꽉 채우는 로고. */
 const AI_TOOLS: readonly {
@@ -89,19 +35,16 @@ const AI_TOOLS: readonly {
   { name: 'Pika', logo: '/brand/ai-tools/pika.svg' },
 ]
 
-export function EventsBoard(): ReactNode {
+export function EventsBoard({
+  calls,
+}: {
+  /** 오늘 낼 수 있는 것. 마감이 가까운 순서다. */
+  readonly calls: readonly OpenCallToday[]
+}): ReactNode {
   const [category, setCategory] = useState<Category>('전체')
-  const featured = EVENTS[0]
-  if (!featured) return null
-  const visible = useMemo(() => {
-    const filtered =
-      category === '전체'
-        ? EVENTS.slice(1)
-        : EVENTS.filter(
-            (event) => event.category === category && event.id !== featured.id,
-          )
-    return [...filtered].sort((a, b) => b.deadline.localeCompare(a.deadline))
-  }, [category, featured.id])
+  const visible = calls.filter(
+    (call) => category === '전체' || call.kind === category,
+  )
   return (
     <section className="events-board events-board-modern">
       {/* 작품·작가 목록과 같은 머리 카드. 페이지마다 첫 화면 구성이 같아야 길을 잃지 않는다. */}
@@ -109,10 +52,10 @@ export function EventsBoard(): ReactNode {
         <div>
           <span>EVENTS &amp; OPEN CALLS</span>
           <h1>이벤트</h1>
-          <p>공모전·이벤트·워크숍에 참여하고 다음 장면을 함께 만드세요.</p>
+          <p>AI 영상을 낼 수 있는 공모전과 영화제를 모았습니다.</p>
         </div>
         <p className="events-page-count">
-          지금 참여할 수 있는 소식 <strong>{EVENTS.length}</strong>
+          지금 낼 수 있는 곳 <strong>{calls.length + 1}</strong>
         </p>
       </header>
       {/* 작품 제작에 쓰이는 AI 도구. 제휴 표시가 아니다 — 회사 로고를 "제휴 브랜드"
@@ -144,22 +87,24 @@ export function EventsBoard(): ReactNode {
       </div>
       <article
         className="events-feature-modern"
-        style={{ '--event-accent': featured.accent } as React.CSSProperties}
+        style={
+          { '--event-accent': 'var(--event-coral)' } as React.CSSProperties
+        }
       >
         <div className="events-feature-modern-image">
-          <img src={featured.image ?? ''} alt="AI 미디어 창작자 모집 공모전" />
+          <img src="/brand/event.png" alt="AI 미디어 창작자 모집" />
         </div>
         <div className="events-feature-modern-copy">
           <div className="event-card-top">
-            <span className="event-category">{featured.category}</span>
-            <span className="event-deadline">{featured.dday}</span>
+            <span className="event-category">크리에이터 모집</span>
+            <span className="event-deadline">상시 모집</span>
           </div>
           <p className="events-feature-kicker">CO-HOSTED BY ILOG × CINEPIXO</p>
-          <h2>{featured.title}</h2>
-          <p>{featured.description}</p>
+          <h2>AI 미디어 창작자 모집</h2>
+          <p>당신의 스토리가 세상을 움직이는 콘텐츠가 됩니다.</p>
           <div className="events-card-line">
-            <span>{featured.deadline} 마감</span>
-            <span>{featured.organizer}</span>
+            <span>마감 없이 받습니다</span>
+            <span>iLog × CinePixo</span>
           </div>
           <a href="/creator-apply">
             지금 지원하기 <span aria-hidden="true">↗</span>
@@ -169,10 +114,10 @@ export function EventsBoard(): ReactNode {
       <div className="events-list-head events-modern-list-head">
         <div>
           <p className="events-eyebrow">OPEN CALLS &amp; MORE</p>
-          <h2>지금 참여할 수 있어요</h2>
+          <h2>지금 낼 수 있어요</h2>
         </div>
-        <div className="events-tabs" role="tablist" aria-label="이벤트 종류">
-          {(['전체', '공모전', '이벤트', '워크숍'] as const).map((item) => (
+        <div className="events-tabs" role="tablist" aria-label="종류">
+          {(['전체', '공모전', '영화제'] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -189,34 +134,41 @@ export function EventsBoard(): ReactNode {
         </div>
       </div>
       <div className="events-grid events-modern-grid">
-        {visible.map((event) => (
+        {visible.map((call) => (
           <article
             className="event-card event-card-modern"
-            key={event.id}
-            style={{ '--event-accent': event.accent } as React.CSSProperties}
+            key={call.id}
+            style={
+              { '--event-accent': KIND_COLOR[call.kind] } as React.CSSProperties
+            }
           >
-            <div className="event-card-top">
-              <span className="event-category">{event.category}</span>
-              <span className="event-deadline">{event.dday}</span>
-            </div>
-            <div className="event-art">
-              <span>
-                {event.category === '공모전'
-                  ? '✦'
-                  : event.category === '워크숍'
-                    ? '◌'
-                    : '＋'}
-              </span>
-            </div>
-            <h3>{event.title}</h3>
-            <p>{event.description}</p>
-            <div className="event-card-meta">
-              <span>{event.organizer}</span>
-              <strong>{event.deadline}</strong>
-            </div>
+            <a href={call.href} target="_blank" rel="noopener noreferrer">
+              <div className="event-card-top">
+                <span className="event-category">{call.kind}</span>
+                <span className="event-deadline">{call.highlight}</span>
+              </div>
+              <div className="event-art">
+                <span>{daysLeftLabel(call.daysLeft)}</span>
+              </div>
+              <h3>{call.title}</h3>
+              <p>{call.detail}</p>
+              <div className="event-card-meta">
+                <span>{call.organizer}</span>
+                <strong>{monthDayLabel(call.closesOn)} 마감</strong>
+              </div>
+              <span className="sr-only">(새 창)</span>
+            </a>
           </article>
         ))}
       </div>
+      {visible.length === 0 ? (
+        <p className="events-empty">지금 접수 중인 곳이 없습니다.</p>
+      ) : (
+        <p className="events-note">
+          주최 측 공식 페이지에서 확인한 내용입니다. 내기 전에 조건을 다시
+          확인해 주세요.
+        </p>
+      )}
     </section>
   )
 }

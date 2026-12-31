@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { getServerSession } from '@/src/auth/server-session'
 import type { RouteSession } from '@/src/auth/types'
+import '@/src/components/creator/creator-fonts.css'
 import { AuthenticatedDiscoveryHome } from '@/src/components/discovery/AuthenticatedDiscoveryHome'
 import type { Metadata } from 'next'
 

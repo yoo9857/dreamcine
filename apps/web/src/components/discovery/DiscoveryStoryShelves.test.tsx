@@ -1,10 +1,28 @@
 // @vitest-environment jsdom
 import type { FeedItem } from '@aidream/core'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import React from 'react'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+
 import { DiscoveryStoryShelves } from './DiscoveryStoryShelves'
-afterEach(cleanup)
+
+vi.mock('./DiscoveryBackdrop', () => ({
+  DiscoveryBackdrop: ({ episodeId }: { readonly episodeId: string }) => (
+    <i data-testid="preview">{episodeId}</i>
+  ),
+}))
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+
 const item: FeedItem = {
   episodeId: 'live',
   title: '공개 작품',
@@ -14,7 +32,8 @@ const item: FeedItem = {
   viewCount: '1200',
   likeCount: 3,
   publishedAt: '2026-08-27T00:00:00.000Z',
-  series: { id: 'series', title: '시리즈', slug: 'series' },
+  series: { id: 'series', title: '시리즈', slug: 'series', workType: 'SERIES' },
+  aspectRatio: 16 / 9,
   creator: {
     handle: 'creator',
     displayName: '작가',
@@ -24,69 +43,74 @@ const item: FeedItem = {
   },
   isLiked: false,
 }
+const many = [false, true].flatMap((vertical) =>
+  Array.from(
+    { length: 20 },
+    (_, index): FeedItem => ({
+      ...item,
+      episodeId: `${vertical ? 'tall' : 'wide'}-${String(index)}`,
+      title: `${vertical ? '세로' : '가로'} ${String(index)}`,
+      viewCount: String(vertical ? 1 : 100 - index),
+      aspectRatio: vertical ? 9 / 16 : 16 / 9,
+    }),
+  ),
+)
+const hrefs = (): readonly (string | null)[] =>
+  screen
+    .getAllByRole('link', { name: /모두 보기/u })
+    .map((link) => link.getAttribute('href'))
+
 it('opens real collections instead of empty keyword searches', () => {
-  render(
-    <DiscoveryStoryShelves
-      items={[item]}
-      latestItems={[
-        item,
-        {
-          ...item,
-          episodeId: 'short',
-          title: '숏폼 작품',
-          aspectRatio: 9 / 16,
-        },
-      ]}
-    />,
-  )
-  expect(
-    screen
-      .getAllByRole('link', { name: /모두 보기/u })
-      .map((link) => link.getAttribute('href')),
-  ).toEqual([
+  render(<DiscoveryStoryShelves items={many} />)
+  expect(hrefs()).toEqual([
     '/works?sort=popular',
     '/works?sort=latest',
     '/works?format=long',
     '/works?format=short',
     '/u/higgsfield',
   ])
-  expect(screen.queryByText('마음이 머무는 로맨스')).toBeNull()
+  expect(
+    within(
+      screen.getByRole('region', { name: '짧게 발견하는 숏폼' }),
+    ).queryByRole('link', { name: /가로/u }),
+  ).toBeNull()
 })
-it('keeps latest separate from popularity and excludes festival films from rankings', () => {
+
+it('작품이 적으면 같은 작품을 되풀이하지 않고 한 줄만 보여준다', () => {
   render(
     <DiscoveryStoryShelves
       items={[item]}
-      latestItems={[{ ...item, episodeId: 'new', title: '새 작품' }]}
+      latestItems={[item, { ...item, episodeId: 'new', title: '새 작품' }]}
     />,
   )
+  expect(hrefs()).toEqual(['/works?sort=popular', '/u/higgsfield'])
+  expect(screen.getAllByRole('link', { name: '공개 작품 보기' })).toHaveLength(
+    1,
+  )
+  expect(screen.getByRole('link', { name: '새 작품 보기' })).toBeTruthy()
+})
+
+it('keeps festival films out of the rankings', () => {
+  render(<DiscoveryStoryShelves items={[item]} />)
   const popular = screen.getByRole('region', {
     name: '지금 가장 많이 보는 이야기',
   })
   expect(
-    within(popular).getByRole('link', { name: '공개 작품 보기' }),
-  ).toBeTruthy()
-  expect(
-    within(popular).queryByRole('link', { name: '새 작품 보기' }),
-  ).toBeNull()
-  expect(
     within(popular).queryByRole('link', { name: 'THREAD 보기' }),
   ).toBeNull()
   expect(
-    within(
-      screen.getByRole('region', { name: '새로 올라온 이야기' }),
-    ).getByRole('link', { name: '새 작품 보기' }),
-  ).toBeTruthy()
-})
-it('shows only real festival works when no episodes exist', () => {
-  const view = render(<DiscoveryStoryShelves items={[]} />)
-  expect(view.container.querySelectorAll('.discovery-shelf')).toHaveLength(1)
-  expect(
     screen.getByRole('link', { name: 'THREAD 보기' }).getAttribute('href'),
   ).toBe('/watch/higgsfield/thread')
-  expect(screen.queryByRole('link', { name: '내일의 기억 보기' })).toBeNull()
 })
-it('ranks before limiting and keeps works without thumbnails available', () => {
-  const view = render(
+
+it('shows only real festival works when no episodes exist', () => {
+  render(<DiscoveryStoryShelves items={[]} />)
+  expect(screen.getAllByRole('region')).toHaveLength(1)
+  expect(screen.getByRole('link', { name: 'THREAD 보기' })).toBeTruthy()
+})
+
+it('ranks by views and keeps works without thumbnails available', () => {
+  render(
     <DiscoveryStoryShelves
       items={[
         item,
@@ -100,37 +124,32 @@ it('ranks before limiting and keeps works without thumbnails available', () => {
       ]}
     />,
   )
-  const first = view.container.querySelector(
-    '#shelf-track-trending .discovery-shelf-card a',
-  )
+  const [first] = within(
+    screen.getByRole('region', { name: '지금 가장 많이 보는 이야기' }),
+  ).getAllByRole('link', { name: /작품 보기$/u })
   expect(first?.getAttribute('aria-label')).toBe('인기 작품 보기')
-  expect(first?.querySelector('.discovery-shelf-rank')?.textContent).toBe('1')
-  expect(first?.querySelector('.discovery-shelf-no-image')).not.toBeNull()
+  expect(first?.textContent).toContain('1')
+  expect(first?.querySelector('img')).toBeNull()
 })
-it('keeps short and long collections consistent with the selected work type', () => {
-  render(
-    <DiscoveryStoryShelves
-      items={[
-        item,
-        {
-          ...item,
-          episodeId: 'short',
-          title: '선언된 숏폼',
-          series: { ...item.series, workType: 'SHORT_FORM' },
-        },
-      ]}
-    />,
-  )
-  const short = screen.getByRole('region', { name: '짧게 발견하는 숏폼' })
-  expect(
-    within(short).getByRole('link', { name: '선언된 숏폼 보기' }),
-  ).toBeTruthy()
-  expect(
-    within(short).queryByRole('link', { name: '공개 작품 보기' }),
-  ).toBeNull()
-  expect(
-    within(
-      screen.getByRole('region', { name: '깊이 몰입하는 롱폼' }),
-    ).queryByRole('link', { name: '선언된 숏폼 보기' }),
-  ).toBeNull()
+
+it('마우스가 머물 때만 영상을 부르고, 떠나면 지운다', () => {
+  vi.useFakeTimers()
+  render(<DiscoveryStoryShelves items={[item]} />)
+  const card = screen.getByRole('link', { name: '공개 작품 보기' })
+  fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+  act(() => {
+    vi.advanceTimersByTime(300)
+  })
+  fireEvent.pointerLeave(card)
+  act(() => {
+    vi.advanceTimersByTime(1000)
+  })
+  expect(screen.queryByTestId('preview')).toBeNull()
+  fireEvent.pointerEnter(card, { pointerType: 'mouse' })
+  act(() => {
+    vi.advanceTimersByTime(600)
+  })
+  expect(screen.getByTestId('preview').textContent).toBe('live')
+  fireEvent.pointerLeave(card)
+  expect(screen.queryByTestId('preview')).toBeNull()
 })

@@ -1,0 +1,376 @@
+/* 둘러보기 첫 화면. 그림은 화면 끝까지, 글은 왼쪽 아래, 차림표는 오른쪽 아래. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  height: clamp(560px, 88svh, 1080px);
+  overflow: hidden;
+  background: #050d12;
+  touch-action: pan-y;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  transition: opacity 1100ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.scene[data-active] {
+  z-index: -1;
+  opacity: 1;
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.picture img {
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+.scene[data-active] .picture > img {
+  animation: drift 16s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+}
+.picture :global(.discovery-hero-video),
+.portrait :global(.discovery-hero-video) {
+  z-index: 1;
+}
+/* 세로 작품은 넓은 화면에 억지로 늘리지 않는다. 뒤는 흐리게, 앞에 온전한 한 장. */
+.scene[data-portrait] .picture > img {
+  filter: blur(46px) brightness(0.62) saturate(1.15);
+  transform: scale(1.2);
+  animation: none;
+}
+.portrait {
+  position: absolute;
+  top: calc(var(--bar) + 58px);
+  right: calc(var(--edge-r) + clamp(0px, 8vw, 190px));
+  bottom: calc(var(--strip) + 88px);
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 12px;
+  box-shadow: 0 40px 90px rgb(0 0 0 / 55%);
+}
+.portrait img {
+  object-fit: cover;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(5 13 18 / 78%), transparent 24%),
+    linear-gradient(0deg, #07131a 1%, rgb(7 19 26 / 62%) 24%, transparent 56%),
+    linear-gradient(90deg, rgb(5 13 18 / 74%), transparent 58%);
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(32px, 4vw, 88px);
+  padding: 0 var(--edge-r) clamp(36px, 5svh, 60px) var(--edge-l);
+}
+.copy[hidden] {
+  display: none;
+}
+.copy > * {
+  animation: rise 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.copy > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.copy > :nth-child(3) {
+  animation-delay: 130ms;
+}
+.copy > :nth-child(4) {
+  animation-delay: 190ms;
+}
+.copy h1 {
+  max-width: 13em;
+  margin: 0;
+  color: white;
+  font-size: clamp(44px, 5.3vw, 108px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1.06;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.copy h1[data-long] {
+  font-size: clamp(36px, 3.9vw, 78px);
+  line-height: 1.12;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: clamp(14px, 1.3vw, 24px) 0 0;
+  color: white;
+  font-size: clamp(14px, 0.95vw, 18px);
+  font-weight: 500;
+}
+.meta span + span::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 11px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 58%);
+  vertical-align: middle;
+}
+.synopsis {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 36em;
+  margin: 10px 0 0;
+  color: rgb(255 255 255 / 80%);
+  font-size: clamp(14px, 0.92vw, 17px);
+  font-weight: 500;
+  line-height: 1.65;
+  word-break: keep-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: clamp(22px, 1.9vw, 34px);
+}
+.actions > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 26px 0 21px;
+  border-radius: 999px;
+  background: white;
+  color: #07131a;
+  font-size: 15px;
+  font-weight: 800;
+  transition: background-color 160ms ease;
+}
+.actions > a:hover {
+  background: #dfe6ea;
+}
+.actions > a svg {
+  width: 17px;
+  height: 17px;
+  fill: currentcolor;
+}
+.actions :global(.discovery-reaction-button) {
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* 오른쪽 아래에 늘 떠 있는 도우미 버튼과 겹치지 않게 그만큼 비켜선다. */
+.lineup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-right: max(0px, 122px - var(--edge-r));
+}
+.lineup ul {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lineup li button {
+  display: grid;
+  width: clamp(112px, 8.4vw, 176px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  cursor: pointer;
+  text-align: left;
+}
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #16242d;
+  opacity: 0.62;
+  transition: opacity 220ms ease;
+}
+.frame img {
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.lineup li button:hover .frame,
+.lineup li button[aria-current='true'] .frame {
+  opacity: 1;
+}
+.name {
+  overflow: hidden;
+  margin-top: 9px;
+  color: rgb(255 255 255 / 72%);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lineup li button[aria-current='true'] .name {
+  color: white;
+}
+.progress {
+  height: 2px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 24%);
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: white;
+}
+.lineup[data-playing] .progress i {
+  transform-origin: 0 50%;
+  animation: fill 10s linear both;
+}
+/* 읽거나 고르는 동안에는 넘어가지 않는다. */
+.stage:has(.copy:hover, .lineup:hover, :focus-visible) .progress i {
+  animation-play-state: paused;
+}
+.pause {
+  flex: none;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: 50%;
+  background: rgb(5 13 18 / 34%);
+  color: white;
+  cursor: pointer;
+}
+.pause:hover {
+  border-color: white;
+}
+.pause svg {
+  width: 14px;
+  height: 14px;
+  fill: currentcolor;
+  stroke-width: 1.5;
+}
+.hero :is(a, button):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+@media (max-width: 1240px) {
+  .hero {
+    height: clamp(560px, 90svh, 1080px);
+  }
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    gap: 34px;
+  }
+}
+@media (max-width: 767px) {
+  .hero {
+    height: clamp(520px, 84svh, 760px);
+  }
+  .portrait {
+    display: none;
+  }
+  /* 세로 작품은 폰에서 화면을 그대로 채운다. */
+  .scene[data-portrait] .picture > img {
+    filter: none;
+    transform: none;
+  }
+  .picture img {
+    object-position: 50% 24%;
+  }
+  .shade {
+    background:
+      linear-gradient(180deg, rgb(5 13 18 / 84%), transparent 34%),
+      linear-gradient(0deg, #07131a 2%, rgb(7 19 26 / 80%) 32%, transparent 66%);
+  }
+  .stage {
+    gap: 20px;
+    padding-bottom: 22px;
+  }
+  .copy h1 {
+    font-size: clamp(36px, 11vw, 48px);
+  }
+  .copy h1[data-long] {
+    font-size: clamp(28px, 8.2vw, 36px);
+  }
+  .actions > a {
+    flex: 1;
+    justify-content: center;
+  }
+  .frame,
+  .name {
+    display: none;
+  }
+  .lineup {
+    margin-right: 64px;
+  }
+  .pause {
+    width: 32px;
+    height: 32px;
+  }
+  .lineup ul {
+    flex: 1;
+    gap: 6px;
+  }
+  .lineup li {
+    flex: 1;
+  }
+  .lineup li button {
+    width: 100%;
+    padding: 14px 0;
+  }
+  .progress {
+    margin: 0;
+  }
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .hero {
+    height: 520px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .frame {
+    transition: none;
+  }
+  .scene[data-active] .picture > img,
+  .copy > *,
+  .lineup[data-playing] .progress i {
+    animation: none;
+  }
+  .pause {
+    display: none;
+  }
+}
+@keyframes drift {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}

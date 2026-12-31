@@ -1,0 +1,224 @@
+/* 둘러보기의 공모전·영화제. 머리글과 모서리는 위아래 선반과 같다. */
+.section {
+  min-width: 0;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 40px;
+  margin-bottom: clamp(16px, 1.3vw, 26px);
+}
+.header h2 {
+  margin: 0;
+  color: white;
+  font-size: var(--heading, 26px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.header a {
+  flex: none;
+  color: #b3bec6;
+  font-size: 14px;
+  font-weight: 500;
+}
+.header a:hover {
+  color: white;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: clamp(12px, 1vw, 20px);
+}
+.body[data-alone] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.feature {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(360px, 23vw, 500px);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 14px;
+  background: #101c25;
+  color: white;
+}
+.feature img {
+  object-fit: cover;
+  object-position: 78% 50%;
+  transition: transform 380ms ease;
+}
+.feature:hover img {
+  transform: scale(1.03);
+}
+.feature::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(4 11 16 / 72%), transparent 74%),
+    linear-gradient(transparent 38%, rgb(4 11 16 / 82%));
+}
+.featureCopy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  padding: clamp(24px, 2vw, 40px);
+  word-break: keep-all;
+}
+.featureCopy small {
+  color: rgb(255 255 255 / 78%);
+  font-size: 13px;
+}
+.featureCopy strong {
+  font-size: clamp(23px, 2.2vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.25;
+}
+.featureCopy > span {
+  color: rgb(255 255 255 / 78%);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.featureCopy b {
+  margin-top: 9px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: white;
+  color: #07131a;
+  font-size: 13px;
+  font-weight: 800;
+}
+.list {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  margin: 0;
+  padding: 0 clamp(20px, 1.7vw, 34px);
+  border: 1px solid rgb(255 255 255 / 8%);
+  border-radius: 14px;
+  background: #0d1a22;
+  list-style: none;
+}
+.list li + li {
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+.list a {
+  display: grid;
+  grid-template-columns: clamp(74px, 5.6vw, 116px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  height: 100%;
+  min-height: 65px;
+  color: white;
+}
+.list a:hover .name strong {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.feature:focus-visible,
+.list a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.days {
+  font-size: clamp(20px, 1.55vw, 30px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.name,
+.terms {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.name strong,
+.name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name strong {
+  font-size: clamp(15px, 0.98vw, 19px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.name small,
+.terms small {
+  color: #93a1ab;
+  font-size: 13px;
+}
+.detail {
+  display: none;
+}
+.terms {
+  text-align: right;
+}
+.terms span {
+  font-size: 14px;
+}
+@media (min-width: 1760px) {
+  .list a {
+    grid-template-columns: 96px minmax(0, 5fr) minmax(0, 6fr) 160px;
+    gap: 26px;
+  }
+  .detail {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #b3bec6;
+    font-size: 14px;
+    line-height: 1.55;
+    word-break: keep-all;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (max-width: 1050px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .feature {
+    min-height: 280px;
+  }
+}
+@media (max-width: 767px) {
+  .feature {
+    min-height: 270px;
+  }
+  .featureCopy {
+    padding: 20px;
+  }
+  .list {
+    padding: 0 16px;
+  }
+  .list a {
+    grid-template-columns: 62px minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+  }
+  .days {
+    align-self: start;
+    font-size: 17px;
+  }
+  /* 폰에서는 조건을 이름 아래 한 줄로 잇는다. */
+  .terms {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    margin-top: -8px;
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature img {
+    transition: none;
+  }
+}

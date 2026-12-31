@@ -80,16 +80,19 @@ test('every browse shelf opens its actual collection', async ({ page }) => {
     'Uses the local authenticated preview',
   )
   for (const [label, destination] of [
-    ['지금 가장 많이 보는 이야기', '/works?sort=popular'],
-    ['새로 올라온 이야기', '/works?sort=latest'],
-    ['깊이 몰입하는 롱폼', '/works?format=long'],
-    ['짧게 발견하는 숏폼', '/works?format=short'],
-    ['Higgsfield 영화제 큐레이션', '/u/higgsfield'],
+    // 미리보기 작품은 몇 편뿐이라 선반을 나누지 않는다. 형식별 목록은 위쪽 탭이 맡는다.
+    ['지금 가장 많이 보는 이야기 모두 보기', '/works?sort=popular'],
+    ['새로 올라온', '/works?sort=latest'],
+    ['롱폼', '/works?format=long'],
+    ['숏폼', '/works?format=short'],
+    ['Higgsfield 영화제 큐레이션 모두 보기', '/u/higgsfield'],
   ] as const) {
     const response = await page.goto('/browse')
     expect(await response?.text()).not.toContain('취향이 열리는 순간')
     await page
-      .getByRole('link', { name: `${label} 모두 보기`, exact: true })
+      .getByRole('main')
+      .getByRole('link', { name: label, exact: true })
+      .first()
       .click()
     await expect(page).toHaveURL(
       new RegExp(`${destination.replace(/[?]/gu, '\\?')}$`, 'u'),
