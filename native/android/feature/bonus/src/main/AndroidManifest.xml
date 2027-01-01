@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 보너스 탭에서 "알림 켜기" 를 누른 사람에게만 묻는다. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 휴대폰을 껐다 켜면 맞춰 둔 알림이 사라지므로 다시 맞춘다. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <receiver android:name=".ReminderReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

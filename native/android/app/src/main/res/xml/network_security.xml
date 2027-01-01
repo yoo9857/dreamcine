@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 암호화하지 않은 연결은 어디에도 허용하지 않는다. -->
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- 개발용 앱만 이 PC 의 연습 서버(10.0.2.2)를 볼 수 있다. src/debug 의 같은 이름 파일이 이것을 덮는다. -->
+</network-security-config>

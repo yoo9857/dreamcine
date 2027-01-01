@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0B0B10</color>
+    <color name="icon_background">#050506</color>
+
+    <style name="Theme.Ilog" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+
+    <!-- 켜는 동안 보이는 화면. 첫 내용이 준비되면 Theme.Ilog 로 바뀐다. -->
+    <style name="Theme.Ilog.Start" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/icon_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launcher_front</item>
+        <item name="postSplashScreenTheme">@style/Theme.Ilog</item>
+    </style>
+</resources>
