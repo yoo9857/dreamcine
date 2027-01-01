@@ -41,10 +41,10 @@ export const metadata: Metadata = {
   ...(metadataBase() === undefined ? {} : { metadataBase: metadataBase() }),
   title: {
     default: SITE_TITLE,
-    template: '%s | ilog',
+    template: '%s | 드림픽소',
   },
   description: SITE_DESCRIPTION,
-  applicationName: 'ilog',
+  applicationName: '드림픽소',
   other: {
     'naver-site-verification': '11bc2d88416b0daf74f2d77993bddeff9b94bb92',
   },
@@ -64,9 +64,9 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    siteName: 'ilog',
+    siteName: '드림픽소',
     locale: 'ko_KR',
-    title: 'ilog',
+    title: '드림픽소',
     description: SITE_DESCRIPTION,
     images: [
       { url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: DEFAULT_OG_ALT },
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ilog',
+    title: '드림픽소',
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },

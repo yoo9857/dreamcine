@@ -316,7 +316,7 @@ export function WatchExperience({
         <aside className="watch-side" aria-label="다음 콘텐츠">
           <Link href="/works" className="watch-brand-banner">
             <span>
-              <Sparkles /> ILOG CURATED
+              <Sparkles /> DREAMFIXO CURATED
             </span>
             <h2>
               다음 장면을

@@ -9,7 +9,7 @@ import '@/src/styles/notices.css'
 
 export const metadata: Metadata = {
   title: '공지사항',
-  description: 'ilog의 공지, 업데이트, 점검 소식을 확인하세요.',
+  description: '드림픽소의 공지, 업데이트, 점검 소식을 확인하세요.',
 }
 
 const DATE = new Intl.DateTimeFormat('ko-KR', {

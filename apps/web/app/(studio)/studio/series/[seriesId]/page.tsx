@@ -20,7 +20,7 @@ import {
   getStudioSeriesAnalytics,
 } from '@/src/services/studio/get-studio-dashboard'
 
-export const metadata: Metadata = { title: '작품 관리 · ILOG' }
+export const metadata: Metadata = { title: '작품 관리' }
 
 type Tab = 'episodes' | 'stats' | 'settings'
 

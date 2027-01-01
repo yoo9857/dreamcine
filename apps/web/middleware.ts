@@ -40,7 +40,7 @@ export function contentSecurityPolicy(nonce: string): string {
   */
   const cdn = cdnOrigin()
   const storage = objectStorageOrigin()
-  // THREAD(Higgsfield × ilog) 임베드. 세그먼트는 cdn, 포스터는 CloudFront.
+  // THREAD(Higgsfield × Dreamfixo) 임베드. 세그먼트는 cdn, 포스터는 CloudFront.
   // Safari 는 m3u8 을 media 로 직접 열고, 그 외는 hls.js 가 connect 로 받는다.
   const higgsfieldHls = 'https://cdn.higgsfield.ai'
   const higgsfieldImage = 'https://d2ol7oe51mr4n9.cloudfront.net'

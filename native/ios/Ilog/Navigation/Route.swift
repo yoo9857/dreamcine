@@ -42,12 +42,14 @@ enum Route: Hashable, Sendable {
     case tierGuide
     case pointHistory
 
-    /// `ilog://watch/<id>`, `https://ilog.info/series/<id>` 를 화면으로 바꾼다.
+    private static let siteHosts: Set<String> = ["dreamfixo.com", "www.dreamfixo.com"]
+
+    /// `ilog://watch/<id>`, `https://dreamfixo.com/series/<id>`를 화면으로 바꾼다.
     init?(url: URL) {
         var parts = url.pathComponents.filter { $0 != "/" }
         switch url.scheme {
         case "ilog": if let host = url.host() { parts.insert(host, at: 0) }
-        case "https" where url.host() == "ilog.info": break
+        case "https" where Self.siteHosts.contains(url.host() ?? ""): break
         default: return nil
         }
         if url.scheme == "ilog", parts == ["inbox"] { self = .inbox; return }

@@ -10,7 +10,7 @@ import { countLabel } from '@/src/components/studio/studio-format'
 import styles from '@/src/components/studio/works.module.css'
 import { getStudioSeriesAnalytics } from '@/src/services/studio/get-studio-dashboard'
 
-export const metadata: Metadata = { title: '회차 분석 · ILOG' }
+export const metadata: Metadata = { title: '회차 분석' }
 
 export default async function StudioEpisodeAnalyticsPage({
   params,

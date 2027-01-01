@@ -39,7 +39,7 @@ export function TierOverview({
     <main className="account-page tier-page">
       <header className="account-hero">
         <div>
-          <span>ILOG MEMBERSHIP</span>
+          <span>DREAMFIXO MEMBERSHIP</span>
           <h1>나의 크리에이터 등급</h1>
           <p>활동 점수로 정해지는 등급과 혜택을 확인하세요.</p>
         </div>

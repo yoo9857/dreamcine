@@ -13,14 +13,14 @@ const CANONICAL = absoluteUrlOrNull('/browse')
 
 export const metadata: Metadata = {
   title: '탐색',
-  description: '장르·태그·인기순으로 ilog의 AI 드라마를 찾아보세요.',
+  description: '장르·태그·인기순으로 드림픽소의 AI 드라마를 찾아보세요.',
   ...(CANONICAL === null ? {} : { alternates: { canonical: CANONICAL } }),
   robots: { index: false, follow: true },
   openGraph: {
     type: 'website',
-    title: '탐색 · ilog',
-    description: '장르·태그·인기순으로 ilog의 AI 드라마를 찾아보세요.',
-    siteName: 'ilog',
+    title: '탐색 · 드림픽소',
+    description: '장르·태그·인기순으로 드림픽소의 AI 드라마를 찾아보세요.',
+    siteName: '드림픽소',
     ...(CANONICAL === null ? {} : { url: CANONICAL }),
   },
 }

@@ -70,7 +70,7 @@ function artwork(caption, monthValue = 0) {
       ? '<rect x="74" y="221" width="92" height="23" rx="5" fill="#101820" stroke="#b59860" stroke-opacity=".5"/><text x="120" y="237" text-anchor="middle" fill="#e5ce9c" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">SEASON</text>'
       : `<rect x="68" y="221" width="66" height="23" rx="5" fill="#101820" stroke="${style.accent}" stroke-opacity=".5"/><text x="101" y="237" text-anchor="middle" fill="${style.accent}" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="1">${year}</text><rect x="139" y="221" width="33" height="23" rx="5" fill="${style.accent}"/><text x="155.5" y="237" text-anchor="middle" fill="#101820" font-family="Arial,sans-serif" font-size="14" font-weight="700">${String(monthValue).padStart(2, '0')}</text>`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="0 0 240 280" role="img" aria-labelledby="title desc">
-  <title id="title">ILOG Creator Season ${caption}</title>
+  <title id="title">Dreamfixo Creator Season ${caption}</title>
   <desc id="desc">A ${style.name.toLowerCase()} creator emblem with a seasonal symbol, twelve month markers, an engraved year and a highlighted month stamp.</desc>
   <defs>
     <linearGradient id="metal" x1="24" y1="12" x2="215" y2="250" gradientUnits="userSpaceOnUse">
@@ -91,7 +91,7 @@ function artwork(caption, monthValue = 0) {
     <path d="M120 27 195 55 209 119 189 191 120 237 51 191 31 119 45 55Z" fill="none" stroke="url(#metal)" stroke-width="1.4"/>
     <path d="M39 73 57 47 120 24 181 47 81 164 42 178 27 119Z" fill="url(#shine)"/>
     <path d="M50 77 43 113M190 77 197 113M48 160 62 185M192 160 178 185" fill="none" stroke="#c7a569" stroke-width="2" stroke-linecap="round"/>
-    <text x="120" y="58" text-anchor="middle" fill="#d6bd88" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="4">ILOG</text>
+    <text x="120" y="58" text-anchor="middle" fill="#d6bd88" font-family="Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="2.2">DREAMFIXO</text>
     <circle cx="120" cy="124" r="53" fill="#101820" stroke="#bd9d60" stroke-opacity=".45"/>
     ${markers}
     <path d="M145 96A36 36 0 1 0 145 152" fill="none" stroke="#e6c379" stroke-width="13" stroke-linecap="square" opacity=".32" filter="url(#glow)"/>

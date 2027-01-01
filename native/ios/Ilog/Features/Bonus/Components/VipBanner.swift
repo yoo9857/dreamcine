@@ -12,7 +12,7 @@ struct VipBanner: View {
                 HStack(spacing: 12) {
                     Image(systemName: "crown.fill").font(.title3).foregroundStyle(.black).frame(width: 44, height: 44).background(Theme.vipGradient, in: .circle)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(vip.isActive ? "VIP 이용 중" : "ilog VIP").font(.title3.weight(.heavy)).foregroundStyle(Theme.vipGradient)
+                        Text(vip.isActive ? "VIP 이용 중" : "드림픽소 VIP").font(.title3.weight(.heavy)).foregroundStyle(Theme.vipGradient)
                         Text(detail).font(.footnote).foregroundStyle(Theme.secondary).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 0)

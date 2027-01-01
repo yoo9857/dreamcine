@@ -27,7 +27,11 @@ export function DiscoveryTopbar({
 }): ReactNode {
   return (
     <header className="discovery-topbar">
-      <Link href="/browse" className="discovery-wordmark" aria-label="ilog 홈">
+      <Link
+        href="/browse"
+        className="discovery-wordmark"
+        aria-label="드림픽소 홈"
+      >
         <LeftBrandLogo priority />
       </Link>
       {search ?? (

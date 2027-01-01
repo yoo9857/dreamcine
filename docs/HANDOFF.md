@@ -3,6 +3,14 @@
 이어받는 사람이 **먼저 읽어야 할 한 장**이다.
 전체 규칙은 `HARNESS.md`, 미해결 항목은 `_ISSUES.md`, 순서는 `INDEX.md`.
 
+## 2027-01-01 서비스 이름 변경: ilog → 드림픽소(Dreamfixo)
+
+- 화면, 메일, 앱에 보이는 이름은 한국어 `드림픽소`, 영어 `Dreamfixo`, 대문자 장식 `DREAMFIXO`로 쓴다. 12월 31일에 정했던 젠피소드(Genpisode)는 다른 곳이 쓰고 있어 쓰지 않는다. 공식 문의 메일은 `dreamfixo365@gmail.com`이며, 값은 `apps/web/src/content/contact.ts`에 있다.
+- 사이트 주소는 `https://dreamfixo.com`이다. `ilog.info`는 더 이상 쓰지 않는다.
+- **아직 옛 값인 것.** 메일 발신 주소 `noreply@ilog.info`는 dreamfixo.com을 Resend에 등록한 뒤 바꾼다. 그때까지 `ilog.info`의 메일 DNS 값을 지우지 않는다. 로고, 아이콘, 공유 그림은 새 로고가 정해지면 바꾼다.
+- **바꾸지 않는 것.** 브라우저 저장 키(`ilog:*`), 스타일 이름과 파일 이름, 앱 번들 ID `kr.signpost.ilog`와 URL 스킴 `ilog://`. 바꾸면 임시 저장, 구독, 로그인이 끊긴다.
+- 아래 기록의 ilog는 당시 이름이다.
+
 ## 2026-12-31 자막 편집 화면 개편, 첫 방문 무음 수정 배포 완료
 
 - **현재 운영 웹 SHA:** `3887f0acbf3195fcfde4e6f0fc0985a0ba86beff`. 이미지 빌드 gate #292, 웹 배포 #120 성공. 웹만 배포했고 마이그레이션은 없다. 워커·스케줄러는 `2ecc037` 유지.

@@ -6,7 +6,7 @@ import { WorkCreateFlow } from '@/src/components/studio/WorkCreateFlow'
 import { listStudioSeries } from '@/src/services/series/get-studio-series'
 import { getAvailableStudioAssets } from '@/src/services/studio/get-studio-dashboard'
 
-export const metadata: Metadata = { title: '시리즈 등록 · ILOG' }
+export const metadata: Metadata = { title: '시리즈 등록' }
 
 export default async function StudioCreatePage(): Promise<ReactNode> {
   const session = await requireCapability('series.create', '/studio/new')

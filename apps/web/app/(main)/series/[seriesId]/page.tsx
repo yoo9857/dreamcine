@@ -288,7 +288,7 @@ export async function generateMetadata({
   ])
   return buildSeriesMetadata(series, {
     publishedEpisodeCount: episodes?.items.length ?? 0,
-    creatorDisplayName: creator?.displayName ?? 'ilog',
+    creatorDisplayName: creator?.displayName ?? '드림픽소',
   })
 }
 
@@ -420,7 +420,7 @@ export default async function SeriesPage({
                   회차 보기
                 </a>
               )}
-              <ProfileShareButton title={`${series.title} · ilog`} />
+              <ProfileShareButton title={`${series.title} · 드림픽소`} />
             </div>
 
             <Link href={`/u/${creator.handle}`} className="sp-creator">

@@ -13,7 +13,7 @@ import styles from './open-calls.module.css'
 const SHOWN = 5
 
 /**
- * 둘러보기의 공모전·영화제. 왼쪽은 ilog 의 상시 모집, 오른쪽은 밖에서 열린 것을
+ * 둘러보기의 공모전·영화제. 왼쪽은 드림픽소의 상시 모집, 오른쪽은 밖에서 열린 것을
  * 마감이 가까운 순서로 보여준다. 줄을 누르면 주최 측 공식 페이지가 새 창에 열린다.
  */
 export function DiscoveryOpenCalls({
@@ -38,7 +38,7 @@ export function DiscoveryOpenCalls({
             sizes="(max-width: 1050px) 100vw, 480px"
           />
           <span className={styles.featureCopy}>
-            <small>ilog · 상시 모집</small>
+            <small>드림픽소 · 상시 모집</small>
             <strong>AI 영화·드라마 크리에이터 모집</strong>
             <span>경력·학력·국적 제한 없이, 작품 링크 하나로 지원합니다.</span>
             <b>지원하기</b>

@@ -11,7 +11,7 @@ import { getFeed } from '@/src/services/feed/get-feed'
 export const metadata = publicPageMetadata({
   title: 'AI 영화·드라마 작품 목록',
   description:
-    'ilog에 공개된 AI 영화와 드라마, 영상 시리즈를 둘러보세요. 새로운 작품과 크리에이터를 발견하고 에피소드별로 감상할 수 있습니다.',
+    '드림픽소에 공개된 AI 영화와 드라마, 영상 시리즈를 둘러보세요. 새로운 작품과 크리에이터를 발견하고 에피소드별로 감상할 수 있습니다.',
   path: '/works',
 })
 
@@ -50,7 +50,7 @@ const developmentPreviewItems: FeedItem[] = [
     '사라지는 도시의 밤',
     '/brand/posters/city.png',
     1028,
-    'ILOG ORIGINAL',
+    'DREAMFIXO ORIGINAL',
     'ilog-original',
     '8921',
     641,
@@ -91,7 +91,7 @@ const developmentPreviewItems: FeedItem[] = [
     '네온이 꺼지기 전',
     '/brand/posters/city.png',
     72,
-    'ILOG ORIGINAL',
+    'DREAMFIXO ORIGINAL',
     'ilog-original',
     '18800',
     1407,

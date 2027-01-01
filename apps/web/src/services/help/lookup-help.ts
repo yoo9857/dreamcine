@@ -71,7 +71,7 @@ export function catalogQuestion(message: string): string | null {
   if (
     query.length < 2 ||
     query.length > 80 ||
-    /^(?:ilog|아이로그|어떻게|방법|목록|최신|인기|모든|전체|해주세요)$/i.test(
+    /^(?:드림픽소|dreamfixo|ilog|아이로그|어떻게|방법|목록|최신|인기|모든|전체|해주세요)$/i.test(
       query,
     )
   )

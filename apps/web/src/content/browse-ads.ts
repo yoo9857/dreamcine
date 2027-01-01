@@ -27,6 +27,6 @@ export const AD_INQUIRY = {
   title: '이 자리에 브랜드를 소개하세요',
   body: 'AI 영화와 드라마를 보러 온 분들이 둘러보는 자리입니다.',
   cta: '광고 문의',
-  href: `${CONTACT_MAILTO}?subject=${encodeURIComponent('ilog 광고 문의')}`,
+  href: `${CONTACT_MAILTO}?subject=${encodeURIComponent('드림픽소 광고 문의')}`,
   image: '/brand/creator/cinematic-silk-poster.jpg',
 } as const

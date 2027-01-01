@@ -121,7 +121,7 @@ async function send(
     throw new AppError('E_INTERNAL', { reason: 'mail-from-missing' })
   try {
     await transport().sendMail({
-      from: { name: 'ILOG', address: from },
+      from: { name: 'Dreamfixo', address: from },
       to,
       subject: message.subject,
       text: message.text,

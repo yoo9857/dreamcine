@@ -23,15 +23,15 @@ export async function generateMetadata({
   const canonical = absoluteUrlOrNull(`/tags/${encodeURIComponent(decoded)}`)
   return {
     title: `#${decoded}`,
-    description: `#${decoded} 태그가 붙은 ilog 작품 모음`,
+    description: `#${decoded} 태그가 붙은 드림픽소 작품 모음`,
     keywords: [decoded],
     ...(canonical === null ? {} : { alternates: { canonical } }),
     robots: { index: true, follow: true },
     openGraph: {
       type: 'website',
-      title: `#${decoded} · ilog`,
-      description: `#${decoded} 태그가 붙은 ilog 작품 모음`,
-      siteName: 'ilog',
+      title: `#${decoded} · 드림픽소`,
+      description: `#${decoded} 태그가 붙은 드림픽소 작품 모음`,
+      siteName: '드림픽소',
       ...(canonical === null ? {} : { url: canonical }),
     },
   }

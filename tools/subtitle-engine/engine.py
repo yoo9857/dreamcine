@@ -1,4 +1,4 @@
-"""ilog subtitle engine.
+"""Dreamfixo subtitle engine.
 
 Runs on a PC with a GPU, outside the web server. It asks the site for work, so the PC needs no open port:
 claim a job -> read the sound of the video -> recognise speech -> translate to Korean -> send the cues back.
@@ -46,7 +46,7 @@ class JobGone(RuntimeError):
 
 def load_settings() -> dict[str, str]:
     settings = {
-        "SITE_URL": "https://ilog.info",
+        "SITE_URL": "https://dreamfixo.com",
         "ENGINE_NAME": "home-pc",
         "WHISPER_MODEL": str(HERE / "models" / "faster-whisper-large-v3"),
         "WHISPER_COMPUTE": "int8_float16",

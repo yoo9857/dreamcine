@@ -13,7 +13,7 @@ struct OnboardingView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 28) {
-                Image("Logo").resizable().scaledToFit().frame(height: 74).accessibilityLabel("ilog").padding(.top, 34)
+                Image("Logo").resizable().scaledToFit().frame(height: 74).accessibilityLabel("드림픽소").padding(.top, 34)
                 Group {
                     switch step {
                     case .audience: AudienceStep(selection: $audience)

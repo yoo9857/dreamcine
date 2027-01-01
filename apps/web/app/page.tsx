@@ -26,35 +26,35 @@ const landingPreviewItems = [
     episodeId: 'preview-memory',
     href: '/signup',
     title: '기억의 온도',
-    creatorName: 'AI DRAMA · ILOG PREVIEW',
+    creatorName: 'AI DRAMA · DREAMFIXO PREVIEW',
     thumbnailUrl: '/brand/posters/memory.png',
   },
   {
     episodeId: 'preview-city',
     href: '/signup',
     title: '사라진 도시의 밤',
-    creatorName: 'AI CINEMA · ILOG PREVIEW',
+    creatorName: 'AI CINEMA · DREAMFIXO PREVIEW',
     thumbnailUrl: '/brand/posters/city.png',
   },
   {
     episodeId: 'preview-moon',
     href: '/signup',
     title: '달 너머의 편지',
-    creatorName: 'AI SHORT · ILOG PREVIEW',
+    creatorName: 'AI SHORT · DREAMFIXO PREVIEW',
     thumbnailUrl: '/brand/posters/moon-letter.png',
   },
   {
     episodeId: 'preview-frame',
     href: '/signup',
     title: '마지막 프레임',
-    creatorName: 'AI FILM · ILOG PREVIEW',
+    creatorName: 'AI FILM · DREAMFIXO PREVIEW',
     thumbnailUrl: '/brand/posters/last-frame.png',
   },
   {
     episodeId: 'preview-tomorrow',
     href: '/signup',
     title: '우리가 만든 내일',
-    creatorName: 'AI SERIES · ILOG PREVIEW',
+    creatorName: 'AI SERIES · DREAMFIXO PREVIEW',
     thumbnailUrl: '/brand/posters/tomorrow.png',
   },
 ] as const
@@ -111,7 +111,7 @@ function GuestLanding({
         )}
         <div className="guest-hero-shade" />
         <header className="guest-header">
-          <Link href="/" className="guest-wordmark" aria-label="ilog 홈">
+          <Link href="/" className="guest-wordmark" aria-label="드림픽소 홈">
             <LeftBrandLogo priority />
           </Link>
           <nav aria-label="회원 메뉴">
@@ -127,8 +127,8 @@ function GuestLanding({
             감상은 즐겁게.
           </h1>
           <p>
-            AI 영화와 드라마를 발견하고, 크리에이터와 연결되는 영상 플랫폼 ilog.
-            <br />
+            AI 영화와 드라마를 발견하고, 크리에이터와 연결되는 영상 플랫폼
+            드림픽소. <br />
             당신만의 이야기도 세상에 공개하세요.
           </p>
           <div className="guest-hero-actions">
@@ -146,7 +146,7 @@ function GuestLanding({
         aria-labelledby="guest-benefits-title"
       >
         <div className="guest-section-heading">
-          <p>WHY ILOG</p>
+          <p>WHY DREAMFIXO</p>
           <h2 id="guest-benefits-title">
             보는 사람과 만드는 사람이 함께 자랍니다.
           </h2>
@@ -178,7 +178,7 @@ function GuestLanding({
             <p>당신의 첫 번째 에피소드를 업로드하고 팬을 만나보세요.</p>
           </article>
         </div>
-        <Link href="/signup">ilog 시작하기 →</Link>
+        <Link href="/signup">드림픽소 시작하기 →</Link>
       </section>
 
       <section
@@ -187,7 +187,7 @@ function GuestLanding({
       >
         <div className="guest-section-heading">
           <p>EXPLORE BEFORE YOU JOIN</p>
-          <h2 id="guest-trending-title">지금 ilog에서 주목받는 이야기</h2>
+          <h2 id="guest-trending-title">드림픽소에서 주목받는 이야기</h2>
           <p>
             새로운 취향을 발견하는 가장 빠른 방법, 지금 많이 보는 장면부터
             만나보세요.
@@ -200,16 +200,16 @@ function GuestLanding({
 
       <section className="guest-faq" aria-labelledby="guest-faq-title">
         <div className="guest-section-heading">
-          <p>ABOUT ILOG</p>
-          <h2 id="guest-faq-title">ilog 이용 안내</h2>
+          <p>ABOUT DREAMFIXO</p>
+          <h2 id="guest-faq-title">드림픽소 이용 안내</h2>
           <p>{SITE_DESCRIPTION}</p>
         </div>
         <nav aria-label="공개 콘텐츠 둘러보기">
           <Link href="/works">작품 둘러보기</Link>
           <Link href="/creators">크리에이터 만나기</Link>
-          <Link href="/about">ilog 소개</Link>
+          <Link href="/about">드림픽소 소개</Link>
           <Link href="/creator-apply">크리에이터 참여 안내</Link>
-          <Link href="/ads-plan">멤버십 안내</Link>
+          <Link href="/ads-plan">이용 요금</Link>
         </nav>
         {HOME_FAQ.map(({ question, answer }) => (
           <details key={question}>
@@ -222,7 +222,7 @@ function GuestLanding({
       <section className="guest-final-cta" aria-labelledby="guest-cta-title">
         <p>YOUR NEXT SCENE STARTS HERE</p>
         <h2 id="guest-cta-title">다음 장면의 주인공은 당신입니다.</h2>
-        <p>보고, 남기고, 만드는 모든 순간을 ilog에서 시작하세요.</p>
+        <p>보고, 남기고, 만드는 모든 순간을 드림픽소에서 시작하세요.</p>
         <div>
           <Link href="/signup">
             무료로 시작하기 <span aria-hidden="true">→</span>
@@ -233,8 +233,8 @@ function GuestLanding({
 
       <footer className="guest-footer" aria-label="사이트 푸터">
         <div className="guest-footer-main">
-          <section className="guest-footer-brand" aria-label="ilog 소개">
-            <Link href="/" className="guest-wordmark" aria-label="ilog 홈">
+          <section className="guest-footer-brand" aria-label="드림픽소 소개">
+            <Link href="/" className="guest-wordmark" aria-label="드림픽소 홈">
               <LeftBrandLogo />
             </Link>
             <h2>창작은 자유롭게. 감상은 즐겁게.</h2>
@@ -256,12 +256,12 @@ function GuestLanding({
             </section>
             <section>
               <h3>크리에이터</h3>
-              <Link href="/about">About ilog</Link>
+              <Link href="/about">About Dreamfixo</Link>
               <Link href="/creator-apply">크리에이터 모집</Link>
               <Link href="/studio">스튜디오</Link>
               <Link href="/studio/new">작품 등록하기</Link>
               <Link href="/studio/upload">미디어 보관함</Link>
-              <Link href="/ads-plan">광고형 멤버십</Link>
+              <Link href="/ads-plan">이용 요금</Link>
             </section>
             <section>
               <h3>계정 · 지원</h3>
@@ -274,7 +274,7 @@ function GuestLanding({
         </div>
 
         <div className="guest-footer-bottom">
-          <p>© 2026 ilog. All rights reserved.</p>
+          <p>© 2026 Dreamfixo. All rights reserved.</p>
           <p>AI-native video community for watchers and creators.</p>
           <a href="#guest-top">
             처음으로 <span aria-hidden="true">↑</span>

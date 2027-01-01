@@ -10,11 +10,11 @@ export function DiscoveryFooter({
   readonly handle: string | null
 }): ReactNode {
   return (
-    <footer className="discovery-footer" aria-label="ilog 푸터">
+    <footer className="discovery-footer" aria-label="드림픽소 푸터">
       <div className="discovery-footer-orbit" aria-hidden="true" />
       <div className="discovery-footer-main">
-        <section className="discovery-footer-brand" aria-label="ilog 소개">
-          <Link href="/browse" aria-label="ilog 홈">
+        <section className="discovery-footer-brand" aria-label="드림픽소 소개">
+          <Link href="/browse" aria-label="드림픽소 홈">
             <LeftBrandLogo />
           </Link>
           <p>WATCH · CREATE · CONNECT</p>
@@ -47,10 +47,10 @@ export function DiscoveryFooter({
             <Link href="/studio/new">작품 등록하기</Link>
             <Link href="/studio/upload">미디어 보관함</Link>
             <Link href="/creator-apply">크리에이터 모집</Link>
-            <Link href="/about">About ilog</Link>
+            <Link href="/about">About Dreamfixo</Link>
           </section>
           <section>
-            <h3>MY ILOG</h3>
+            <h3>MY DREAMFIXO</h3>
             <Link
               href={
                 handle === null
@@ -69,13 +69,13 @@ export function DiscoveryFooter({
             <h3>SUPPORT</h3>
             <a href={SUPPORT_MAILTO}>고객센터</a>
             <a href={PRIVACY_MAILTO}>개인정보 문의</a>
-            <Link href="/ads-plan">광고형 멤버십</Link>
+            <Link href="/ads-plan">이용 요금</Link>
           </section>
         </nav>
       </div>
 
       <div className="discovery-footer-bottom">
-        <p>© 2026 ILOG. ALL RIGHTS RESERVED.</p>
+        <p>© 2026 DREAMFIXO. ALL RIGHTS RESERVED.</p>
         <p>AI-NATIVE VIDEO COMMUNITY FOR WATCHERS AND CREATORS.</p>
         <a href="#discovery-top">
           맨 위로 <span aria-hidden="true">↑</span>

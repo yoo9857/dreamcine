@@ -231,6 +231,14 @@ body:has(.guest-landing) .aidream-theme-control {
   letter-spacing: -0.06em;
 }
 
+/* 새 이름이 길어 마지막 글자만 다음 줄로 넘어가던 곳. 낱말 단위로 고르게 나눈다. */
+.guest-trending h2,
+.guest-hero-copy > p:nth-of-type(2),
+.guest-faq .guest-section-heading > p:last-child {
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
 .guest-section-heading {
   max-width: 880px;
   margin-inline: auto;

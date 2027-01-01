@@ -1,4 +1,5 @@
 .page {
+  word-break: keep-all;
   --red: #ff2b32;
   --red-deep: #c70812;
   --ink: #070708;

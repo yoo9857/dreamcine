@@ -152,7 +152,7 @@ export function AboutIlogExperience() {
     <main className={styles.page} id="about-ilog-page">
       <style>{`body:has(#about-ilog-page) .aidream-theme-control { display: none; }`}</style>
       <header className={styles.header}>
-        <Link href="/" className={styles.logo} aria-label="ilog 홈">
+        <Link href="/" className={styles.logo} aria-label="드림픽소 홈">
           <LeftBrandLogo priority />
         </Link>
         <nav aria-label="About 페이지">
@@ -188,7 +188,7 @@ export function AboutIlogExperience() {
           <PortraitRail items={heroRailB} reverse />
         </div>
         <div className={styles.heroCopy}>
-          <p>ILOG · WATCH · CREATE · CONNECT</p>
+          <p>DREAMFIXO · WATCH · CREATE · CONNECT</p>
           <h1 id="about-hero-title">
             STORIES
             <br />
@@ -231,8 +231,8 @@ export function AboutIlogExperience() {
             </p>
             <div>
               <p>
-                ilog는 AI 드라마와 AI 영화를 발견하고 감상하고 공개하는 흐름을
-                하나의 공간으로 연결합니다.
+                드림픽소는 AI 드라마와 AI 영화를 발견하고 감상하고 공개하는
+                흐름을 하나의 공간으로 연결합니다.
               </p>
               <p>
                 작품은 반응을 만나 다음 에피소드가 되고, 관객은 취향을 통해
@@ -254,8 +254,8 @@ export function AboutIlogExperience() {
             <span>[002] PEOPLE / PERSPECTIVES</span>
             <h2 id="people-title">새로운 매체를 바라보는 시선.</h2>
             <p>
-              ilog가 주목하는 것은 도구의 유행이 아니라, 창작자가 더 멀리 상상할
-              수 있게 된 변화입니다.
+              드림픽소가 주목하는 것은 도구의 유행이 아니라, 창작자가 더 멀리
+              상상할 수 있게 된 변화입니다.
             </p>
           </div>
           <div className={styles.peopleBoard}>
@@ -285,8 +285,8 @@ export function AboutIlogExperience() {
             ))}
           </div>
           <p className={styles.disclaimer}>
-            인물은 ilog 참여자가 아닌, AI 영상에 관한 공개 발언을 소개하는 업계
-            인사입니다.
+            인물은 드림픽소 참여자가 아닌, AI 영상에 관한 공개 발언을 소개하는
+            업계 인사입니다.
           </p>
         </section>
 
@@ -327,7 +327,7 @@ export function AboutIlogExperience() {
                   <span>{work.number}</span>
                 </div>
                 <footer>
-                  <p>{work.genre} · ILOG PREVIEW</p>
+                  <p>{work.genre} · DREAMFIXO PREVIEW</p>
                   <h3>{work.title}</h3>
                 </footer>
               </article>
@@ -364,7 +364,7 @@ export function AboutIlogExperience() {
         </section>
 
         <section className={styles.finalCta} data-about-reveal>
-          <p>ILOG CREATOR CALL · 2026</p>
+          <p>DREAMFIXO CREATOR CALL · 2026</p>
           <h2>
             아직 없는 이야기를
             <br />
@@ -376,10 +376,10 @@ export function AboutIlogExperience() {
         </section>
 
         <footer className={styles.footer}>
-          <Link href="/" aria-label="ilog 홈">
+          <Link href="/" aria-label="드림픽소 홈">
             <LeftBrandLogo />
           </Link>
-          <p>© 2026 ILOG. STORIES NEED PEOPLE.</p>
+          <p>© 2026 DREAMFIXO. STORIES NEED PEOPLE.</p>
           <div>
             <Link href="/">HOME</Link>
             <Link href="/creator-apply">CREATOR CALL</Link>

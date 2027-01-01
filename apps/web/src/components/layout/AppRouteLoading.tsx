@@ -12,7 +12,7 @@ export function AppRouteLoading({
         <i />
         <i />
       </div>
-      <strong>ILOG</strong>
+      <strong>DREAMFIXO</strong>
       <p>{label}</p>
     </div>
   )

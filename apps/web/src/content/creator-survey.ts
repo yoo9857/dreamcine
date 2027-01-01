@@ -23,9 +23,9 @@ export const CREATOR_SURVEY_QUESTIONS = [
     title: '참여 의향',
     multiple: true,
     options: [
-      { value: 'PUBLISH', label: 'ilog에 작품 공개' },
+      { value: 'PUBLISH', label: '드림픽소에 작품 공개' },
       { value: 'CONTEST', label: '공모전 참가' },
-      { value: 'EXCLUSIVE_TALKS', label: 'ilog 선공개 협의' },
+      { value: 'EXCLUSIVE_TALKS', label: '드림픽소 선공개 협의' },
       { value: 'PAID_EPISODES', label: '완결 시즌 유료 판매' },
     ],
   },

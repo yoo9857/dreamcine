@@ -42,7 +42,7 @@ export function StudioShell({
         <div className="studio-brand-row">
           <Link
             href={creator ? '/studio' : '/upload'}
-            aria-label="ILOG 스튜디오 홈"
+            aria-label="드림픽소 스튜디오 홈"
           >
             <LeftBrandLogo priority />
           </Link>
@@ -73,14 +73,18 @@ export function StudioShell({
           </Link>
           <Link href="/" className="studio-exit-link">
             <ChevronLeft aria-hidden="true" />
-            <span>ILOG 홈</span>
+            <span>드림픽소 홈</span>
           </Link>
         </nav>
       </aside>
 
       <div className="studio-workspace">
         <header className="studio-topbar">
-          <Link href="/" className="studio-topbar-brand" aria-label="ILOG 홈">
+          <Link
+            href="/"
+            className="studio-topbar-brand"
+            aria-label="드림픽소 홈"
+          >
             <LeftBrandLogo />
           </Link>
           {uploading ? (

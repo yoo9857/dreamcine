@@ -55,7 +55,7 @@ export function PlanJoinForm({
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
-  const copy = getPlanCopy(locale, market)
+  const copy = getPlanCopy(locale)
 
   function submit(event: { preventDefault(): void }): void {
     event.preventDefault()
@@ -67,7 +67,7 @@ export function PlanJoinForm({
 
     setError('')
     router.push(
-      `/signup?email=${encodeURIComponent(cleanEmail)}&plan=ads-standard&lang=${locale}&market=${market.toLowerCase()}`,
+      `/signup?email=${encodeURIComponent(cleanEmail)}&lang=${locale}&market=${market.toLowerCase()}`,
     )
   }
 
@@ -105,13 +105,11 @@ export function PlanJoinForm({
 
 export function PlanFaq({
   locale,
-  market,
 }: {
   readonly locale: PlanLocale
-  readonly market: PlanMarket
 }): ReactNode {
   const [openFaq, setOpenFaq] = useState<number | null>(0)
-  const copy = getPlanCopy(locale, market)
+  const copy = getPlanCopy(locale)
 
   return (
     <section className={styles.faq} id="faq" aria-labelledby="faq-title">
@@ -151,18 +149,12 @@ export function PlanFaq({
 
 export function MobilePlanBar({
   locale,
-  market,
 }: {
   readonly locale: PlanLocale
-  readonly market: PlanMarket
 }): ReactNode {
   const [pastHero, setPastHero] = useState(false)
   const [joinVisible, setJoinVisible] = useState(false)
-  const copy = getPlanCopy(locale, market)
-  const displayPrice =
-    copy.currency === '$' || copy.currency === '₩'
-      ? copy.currency + copy.price
-      : copy.currency + ' ' + copy.price
+  const copy = getPlanCopy(locale)
 
   useEffect(() => {
     function syncScroll(): void {
@@ -198,7 +190,7 @@ export function MobilePlanBar({
       aria-hidden={!pastHero || joinVisible}
     >
       <span>
-        {copy.planName} <strong>{displayPrice}</strong>
+        {copy.planName} <strong>{copy.price}</strong>
       </span>
       <Link href="#join" tabIndex={pastHero && !joinVisible ? undefined : -1}>
         {copy.start}

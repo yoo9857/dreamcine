@@ -400,7 +400,7 @@ export function CreateEpisodeForm({
           />
           <p className="studio-subtitle-hint" role="status">
             {subtitleChoice === null
-              ? '외국어 영상이면 언어를 고르세요. ilog가 한국어 자막을 만듭니다.'
+              ? '외국어 영상이면 언어를 고르세요. 드림픽소가 한국어 자막을 만듭니다.'
               : '등록하면 한국어 자막을 만들고, 완성되면 알림을 보냅니다.'}
           </p>
         </section>

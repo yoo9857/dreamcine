@@ -202,7 +202,7 @@ export interface PrismaHeroProps {
 }
 
 export function PrismaHero({
-  title = 'ILOG',
+  title = 'DREAMFIXO',
   headline = 'AI 영화와 드라마, 함께 만들어요.',
   description = '감독, 작가, AI 비주얼 아티스트, 프로듀서를 모집합니다. 작품 링크와 만들고 싶은 이야기로 당신의 다음 장면을 시작하세요.',
   videoSrc = '/brand/creator/ilog-cinematic-loop.mp4',
@@ -292,7 +292,7 @@ export function PrismaHero({
           className={styles.heroMeta}
           hidden={backgroundOnly || !contentReady}
         >
-          <span>ILOG · CREATOR CALL</span>
+          <span>DREAMFIXO · CREATOR CALL</span>
           <span>상시 모집 · 순차 검토</span>
         </div>
         {videoSrc && !reducedMotion && !videoFailed ? (

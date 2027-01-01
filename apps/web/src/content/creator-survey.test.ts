@@ -124,7 +124,7 @@ describe('창작자 설문 문항', () => {
       {
         key: 'participation',
         title: '참여 의향',
-        labels: ['ilog에 작품 공개', '공모전 참가'],
+        labels: ['드림픽소에 작품 공개', '공모전 참가'],
       },
       {
         key: 'earlyAccessPeriod',

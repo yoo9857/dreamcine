@@ -1,363 +1,249 @@
-import {
-  formatPlanPrice,
-  getPlanRegion,
-  type PlanLanguage,
-  type PlanRegion,
-} from '@/src/config/plan-markets'
+import type { PlanLanguage, PlanRegion } from '@/src/config/plan-markets'
 
 export type PlanLocale = PlanLanguage
 export type PlanMarket = PlanRegion
 
+/**
+ * 지금 실제로 되는 것만 적는다. 구독이나 결제가 생기기 전에는 가격을 쓰지 않는다.
+ * 우리 서버 작품의 화질은 packages/core/src/capacity.ts 를 따르고, 제휴 작품은 더 높을 수 있다.
+ */
 export const PLAN_COPY = {
   ko: {
     htmlLang: 'ko',
-    homeLabel: 'ilog 홈',
+    homeLabel: '드림픽소 홈',
     navLabel: '페이지 메뉴',
     accountLabel: '계정 메뉴',
-    nav: ['혜택', '가입 방법', '멤버십 정보', 'FAQ'],
+    nav: ['볼 수 있는 것', '이용 방법', '이용 요금', 'FAQ'],
     login: '로그인',
     start: '시작하기',
-    language: 'English',
-    languageHref: '/en-us/ads-plan',
-    heroEyebrow: 'SMART PRICE. FULL STORY.',
+    heroEyebrow: 'FREE TO WATCH.',
     heroLine1: '보고 싶은 모든 순간,',
-    heroPrice: '월 6,900원.',
-    heroDescription: '짧고 매끄러운 광고와 함께 ilog의 영화와 시리즈를',
-    heroDescriptionTail: 'Full HD로 마음껏 즐겨보세요.',
-    planName: '광고형 스탠다드',
-    recommended: '가장 합리적인 선택',
-    monthly: '월 요금',
-    currency: '₩',
-    price: '6,900',
-    adNote: '짧고 매끄러운 광고',
+    heroPrice: '지금은 무료.',
+    heroDescription: '공개된 AI 영화와 드라마를 웹에서 바로 봅니다.',
+    heroDescriptionTail: '가입하지 않아도 재생할 수 있어요.',
+    planName: '드림픽소 이용 요금',
+    recommended: '구독 없음',
+    monthly: '공개 작품 감상',
+    price: '무료',
+    adNote: '영상 중간 광고 없음',
     details: [
-      { label: '화질', value: 'Full HD', note: '1080p' },
-      { label: '동시 시청', value: '2대', note: '어디서든' },
-      { label: '다운로드', value: '지원', note: '오프라인' },
+      { label: '화질', value: 'HD', note: '기본 720p' },
+      { label: '재생', value: '웹', note: '설치 없이' },
+      { label: '회원가입', value: '무료', note: '선택' },
     ],
-    startWithPrice: '6,900원으로 시작하기',
-    cancelNote: '약정 없이 언제든 변경·해지 가능',
-    scrollLabel: '혜택 더 보기',
-    benefitsEyebrow: "WHY YOU'LL LOVE IT",
-    benefitsTitle: ['가격은 가볍게.', '즐거움은 빈틈없이.'],
+    startLabel: '무료로 시작하기',
+    cancelNote: '카드 정보를 받지 않아요',
+    scrollLabel: '더 보기',
+    benefitsEyebrow: 'WHAT YOU CAN DO',
+    benefitsTitle: ['부담은 없이.', '감상은 온전히.'],
     benefits: [
       {
-        eyebrow: 'LESS INTERRUPTION',
+        eyebrow: 'NO BREAKS',
         title: '이야기에 집중하세요',
-        description:
-          '광고는 흐름이 자연스럽게 전환되는 지점에 짧게 배치됩니다. 중요한 장면은 온전히 즐기세요.',
+        description: '재생하는 동안 광고가 끼어들지 않습니다.',
       },
       {
-        eyebrow: 'FULL HD',
-        title: '선명함은 그대로',
-        description: '합리적인 가격에도 생생한 1080p 화질을 제공합니다.',
+        eyebrow: 'ADAPTIVE HD',
+        title: '끊김은 적게',
+        description: '인터넷 속도에 맞춰 화질이 자동으로 바뀝니다.',
       },
       {
         eyebrow: 'TOGETHER',
-        title: '두 화면에서 동시에',
-        description: '서로 다른 취향도 같은 시간에, 최대 2대에서 시청하세요.',
+        title: '만든 사람과 가까이',
+        description: '작가를 팔로우하고 댓글로 감상을 나누세요.',
       },
       {
-        eyebrow: 'OFFLINE',
-        title: '보고 싶은 순간 어디서나',
-        description:
-          '콘텐츠를 저장해 이동 중에도 데이터 걱정 없이 즐길 수 있어요.',
+        eyebrow: 'CONTINUE',
+        title: '보던 곳부터 이어서',
+        description: '로그인하면 다른 기기에서도 보던 장면부터 이어집니다.',
       },
     ],
     values: [
-      ['하루 약', '230원'],
-      ['', 'Full HD 화질'],
-      ['동시 시청', '2대'],
-      ['', '다운로드 지원'],
+      ['구독료', '0원'],
+      ['기본 화질', 'HD'],
+      ['앱 설치', '없이'],
+      ['가입', '선택'],
     ],
     journeyEyebrow: 'START IN 3 STEPS',
     journeyTitle: ['복잡한 건 빼고,', '세 단계면 충분해요.'],
-    journeyDescription:
-      '가입부터 첫 재생까지 몇 분이면 됩니다. 약정이나 방문 설치는 필요하지 않아요.',
+    journeyDescription: '가입도 결제도 없이 첫 재생까지 바로 갑니다.',
     startNow: '지금 시작하기',
     steps: [
-      ['이메일로 시작', '사용할 이메일과 기본 프로필 정보를 입력하세요.'],
-      ['멤버십 확인', '월 6,900원 광고형 스탠다드를 확인하고 결제하세요.'],
-      ['바로 감상', '좋아하는 작품을 골라 Full HD로 바로 시작하세요.'],
+      ['작품 고르기', '작품 목록에서 보고 싶은 이야기를 고르세요.'],
+      ['바로 재생', '가입하지 않아도 바로 볼 수 있어요.'],
+      ['가입하면 더', '좋아요와 댓글을 남기고 보던 곳부터 이어 보세요.'],
     ],
     includedAlt: '미래적인 공간에서 작품을 감상하는 두 사람',
-    perMonth: '/ 월',
-    includedEyebrow: 'EVERYTHING INCLUDED',
-    includedTitle: '선택 전에, 한눈에 확인하세요.',
+    includedEyebrow: 'WHAT YOU GET',
+    includedTitle: '지금 되는 것만.',
     includedDescription:
-      '숨겨진 조건 없이 꼭 필요한 혜택을 모두 담았습니다. 지원되는 디바이스에서 언제든 로그인하고 이어보세요.',
+      '유료 작품이나 구독이 생기면 가격과 환불 기준을 먼저 알립니다.',
     features: [
-      ['월 이용료', '6,900원'],
-      ['최대 화질', 'Full HD · 1080p'],
-      ['동시 시청', '2대'],
-      ['프로필', '최대 5개'],
-      ['콘텐츠 저장', '지원'],
-      ['멤버십 변경·해지', '언제든 가능'],
+      ['이용 요금', '무료'],
+      ['기본 화질', 'HD · 720p'],
+      ['영상 중간 광고', '없음'],
+      ['가입 없이 재생', '가능'],
+      ['이어보기', '로그인하면 가능'],
+      ['좋아요·댓글', '로그인하면 가능'],
     ],
-    devices: 'TV · 모바일 · 태블릿 · 웹',
-    deviceNote: '주요 디바이스에서 이어서 감상할 수 있어요.',
+    devices: '모바일 · 태블릿 · PC 웹',
+    deviceNote: '앱을 설치하지 않고 브라우저에서 봅니다.',
     joinEyebrow: 'YOUR NEXT STORY IS READY',
     joinTitle: ['오늘부터,', '마음껏 빠져보세요.'],
     joinDescription: [
-      '이메일 주소만 입력하면 시작할 수 있습니다.',
-      '멤버십은 언제든 변경하거나 해지하세요.',
+      '이메일로 가입하면 바로 시작할 수 있습니다.',
+      '회원가입은 무료입니다.',
     ],
     form: {
       emailLabel: '이메일 주소',
       placeholder: 'name@example.com',
       submit: '시작하기',
-      hint: '월 6,900원 · 약정 없음 · 언제든 해지',
+      hint: '무료 가입 · 결제 없음',
       error: '이메일 주소를 정확히 입력해 주세요.',
     },
     faqEyebrow: 'GOOD TO KNOW',
-    faqTitle: '가입 전, 이것만 확인하세요.',
+    faqTitle: '보기 전, 이것만 확인하세요.',
     faqDescription: '궁금한 내용을 선택하면 바로 답을 확인할 수 있어요.',
     faqs: [
       [
-        '광고는 얼마나 자주 나오나요?',
-        '콘텐츠와 러닝타임에 따라 달라지지만, 이야기의 흐름을 고려해 짧은 광고가 자연스러운 지점에 배치됩니다.',
+        '정말 무료인가요?',
+        '네. 지금 공개된 작품은 모두 무료입니다. 구독이나 결제 기능이 없고 카드 정보도 받지 않습니다.',
       ],
       [
         '어떤 화질로 볼 수 있나요?',
-        'TV, 컴퓨터, 스마트폰과 태블릿에서 최대 Full HD(1080p) 화질로 감상할 수 있습니다.',
+        '기본은 HD(720p)이고, 인터넷 속도에 맞춰 자동으로 바뀝니다. 일부 제휴 작품은 더 높은 화질로 나옵니다.',
       ],
       [
-        '여러 기기에서 동시에 볼 수 있나요?',
-        '네. 광고형 스탠다드 멤버십은 한 계정으로 최대 2대의 디바이스에서 동시에 시청할 수 있습니다.',
+        '다운로드할 수 있나요?',
+        '아직 지원하지 않습니다. 브라우저에서 바로 재생합니다.',
       ],
       [
-        '언제든 해지할 수 있나요?',
-        '물론입니다. 별도의 약정이나 해지 수수료 없이 계정에서 언제든 멤버십을 변경하거나 해지할 수 있습니다.',
+        '앞으로도 계속 무료인가요?',
+        '유료 작품이나 구독이 생기면 가격과 환불 기준을 먼저 알립니다. 직접 결제하기 전에는 요금이 나가지 않습니다.',
       ],
     ],
     footer: ['자주 묻는 질문', '계정', '고객센터', '개인정보 문의'],
-    copyright: '© 2026 ilog. All rights reserved.',
-    mobileBarLabel: '멤버십 빠른 가입',
+    copyright: '© 2026 Dreamfixo. All rights reserved.',
+    mobileBarLabel: '빠른 가입',
   },
   en: {
-    htmlLang: 'en-KR',
-    homeLabel: 'ilog home',
+    htmlLang: 'en',
+    homeLabel: 'Dreamfixo home',
     navLabel: 'On this page',
     accountLabel: 'Account menu',
-    nav: ['Benefits', 'How it works', 'Plan details', 'FAQ'],
+    nav: ['What you can do', 'How it works', 'Pricing', 'FAQ'],
     login: 'Sign in',
     start: 'Get started',
-    language: '한국어',
-    languageHref: '/ads-plan',
-    heroEyebrow: 'SMART PRICE. FULL STORY.',
+    heroEyebrow: 'FREE TO WATCH.',
     heroLine1: 'Every story you want.',
-    heroPrice: 'Just KRW 6,900.',
-    heroDescription: 'Enjoy ilog films and series in Full HD,',
-    heroDescriptionTail: 'with short, seamless ads.',
-    planName: 'Standard with ads',
-    recommended: 'Best value',
-    monthly: 'Monthly price',
-    currency: 'KRW',
-    price: '6,900',
-    adNote: 'Short, seamless ads',
+    heroPrice: 'Free for now.',
+    heroDescription: 'Watch published AI films and series on the web.',
+    heroDescriptionTail: 'No account needed to press play.',
+    planName: 'Dreamfixo pricing',
+    recommended: 'No subscription',
+    monthly: 'Published titles',
+    price: 'Free',
+    adNote: 'No ads during playback',
     details: [
-      { label: 'Quality', value: 'Full HD', note: '1080p' },
-      { label: 'Watch at once', value: '2 devices', note: 'anywhere' },
-      { label: 'Downloads', value: 'Included', note: 'offline' },
+      { label: 'Quality', value: 'HD', note: '720p standard' },
+      { label: 'Watch on', value: 'Web', note: 'no install' },
+      { label: 'Account', value: 'Free', note: 'optional' },
     ],
-    startWithPrice: 'Get started for KRW 6,900',
-    cancelNote: 'No contract. Change or cancel anytime.',
-    scrollLabel: 'Discover the benefits',
-    benefitsEyebrow: "WHY YOU'LL LOVE IT",
-    benefitsTitle: ['Easy on your budget.', 'Big on entertainment.'],
+    startLabel: 'Start for free',
+    cancelNote: 'We do not ask for a card.',
+    scrollLabel: 'See more',
+    benefitsEyebrow: 'WHAT YOU CAN DO',
+    benefitsTitle: ['Nothing to pay.', 'Nothing in the way.'],
     benefits: [
       {
-        eyebrow: 'LESS INTERRUPTION',
+        eyebrow: 'NO BREAKS',
         title: 'Stay in the story',
-        description:
-          'Short ads are placed at natural breaks, so the moments that matter stay uninterrupted.',
+        description: 'No ads interrupt a title while it plays.',
       },
       {
-        eyebrow: 'FULL HD',
-        title: 'Sharp from every angle',
-        description:
-          'Enjoy vivid 1080p picture quality at an accessible price.',
+        eyebrow: 'ADAPTIVE HD',
+        title: 'Fewer stalls',
+        description: 'Quality follows your connection automatically.',
       },
       {
         eyebrow: 'TOGETHER',
-        title: 'Two screens at once',
-        description:
-          'Different tastes, same time. Stream on up to two devices simultaneously.',
+        title: 'Closer to the makers',
+        description: 'Follow creators and share your thoughts in comments.',
       },
       {
-        eyebrow: 'OFFLINE',
-        title: 'Take every story with you',
-        description:
-          'Download your favorites and watch on the go without using mobile data.',
+        eyebrow: 'CONTINUE',
+        title: 'Pick up where you left off',
+        description: 'Sign in and continue the same scene on another device.',
       },
     ],
     values: [
-      ['About', 'KRW 230 a day'],
-      ['', 'Full HD quality'],
-      ['Watch on', '2 devices'],
-      ['', 'Downloads included'],
+      ['Subscription', 'none'],
+      ['Standard quality', 'HD'],
+      ['App install', 'not needed'],
+      ['Account', 'optional'],
     ],
     journeyEyebrow: 'START IN 3 STEPS',
     journeyTitle: ['Nothing complicated.', 'Just three easy steps.'],
     journeyDescription:
-      'Go from sign-up to your first scene in minutes. No contract or installation required.',
+      'Go straight to your first scene, with no sign-up and no payment.',
     startNow: 'Start now',
     steps: [
-      ['Enter your email', 'Add your email and a few basic profile details.'],
-      ['Confirm your plan', 'Review Standard with ads at KRW 6,900 per month.'],
-      ['Press play', 'Pick something you love and start watching in Full HD.'],
+      ['Pick a title', 'Choose a story from the works page.'],
+      ['Press play', 'You can watch without an account.'],
+      ['Join for more', 'Like, comment, and continue where you left off.'],
     ],
     includedAlt: 'People exploring stories in a futuristic media space',
-    perMonth: '/ month',
-    includedEyebrow: 'EVERYTHING INCLUDED',
-    includedTitle: 'Know exactly what you get.',
+    includedEyebrow: 'WHAT YOU GET',
+    includedTitle: 'Only what works today.',
     includedDescription:
-      'All the essentials, with no hidden conditions. Sign in on supported devices and pick up where you left off.',
+      'If paid titles or a subscription arrive, we will show the price and refund terms first.',
     features: [
-      ['Monthly price', 'KRW 6,900'],
-      ['Maximum quality', 'Full HD · 1080p'],
-      ['Simultaneous streams', '2 devices'],
-      ['Profiles', 'Up to 5'],
-      ['Downloads', 'Included'],
-      ['Change or cancel', 'Anytime'],
+      ['Price', 'Free'],
+      ['Standard quality', 'HD · 720p'],
+      ['Ads during playback', 'None'],
+      ['Watch without an account', 'Yes'],
+      ['Continue watching', 'With an account'],
+      ['Likes and comments', 'With an account'],
     ],
-    devices: 'TV · mobile · tablet · web',
-    deviceNote: 'Keep watching across your favorite devices.',
+    devices: 'Mobile · tablet · desktop web',
+    deviceNote: 'Watch in your browser. There is nothing to install.',
     joinEyebrow: 'YOUR NEXT STORY IS READY',
     joinTitle: ['Start today.', 'Get lost in every story.'],
     joinDescription: [
-      'Enter your email to create your membership.',
-      'Change or cancel your plan anytime.',
+      'Enter your email to create an account.',
+      'Signing up is free.',
     ],
     form: {
       emailLabel: 'Email address',
       placeholder: 'name@example.com',
       submit: 'Get started',
-      hint: 'KRW 6,900/month · No contract · Cancel anytime',
+      hint: 'Free sign-up · No payment',
       error: 'Please enter a valid email address.',
     },
     faqEyebrow: 'GOOD TO KNOW',
-    faqTitle: 'A few things before you join.',
+    faqTitle: 'A few things before you watch.',
     faqDescription: 'Select a question to get the answer right away.',
     faqs: [
       [
-        'How often will I see ads?',
-        'Ad frequency varies by title and runtime. Short ads are thoughtfully placed at natural breaks in the story.',
+        'Is it really free?',
+        'Yes. Every published title is free right now. There is no subscription or checkout, and we do not ask for a card.',
       ],
       [
-        'What video quality is included?',
-        'Watch in up to Full HD (1080p) on supported TVs, computers, phones, and tablets.',
+        'What video quality can I watch?',
+        'HD (720p) is standard and adjusts to your connection. Some partner titles play in higher quality.',
       ],
+      ['Can I download titles?', 'Not yet. Titles play in your browser.'],
       [
-        'Can I watch on multiple devices?',
-        'Yes. Standard with ads lets you stream on up to two devices at the same time.',
-      ],
-      [
-        'Can I cancel anytime?',
-        'Absolutely. There is no long-term contract or cancellation fee. Change or cancel your membership from your account anytime.',
+        'Will it stay free?',
+        'If paid titles or a subscription arrive, we will show the price and refund terms first. You are never charged unless you pay for something yourself.',
       ],
     ],
     footer: ['FAQ', 'Account', 'Help center', 'Privacy inquiries'],
-    copyright: '© 2026 ilog. All rights reserved.',
-    mobileBarLabel: 'Quick plan sign-up',
+    copyright: '© 2026 Dreamfixo. All rights reserved.',
+    mobileBarLabel: 'Quick sign-up',
   },
 } as const
 
-export function getPlanCopy(locale: PlanLocale, market: PlanMarket) {
-  const base = PLAN_COPY[locale]
-  const region = getPlanRegion(market)
-  const displayPrice = formatPlanPrice(market, locale)
-  const currency =
-    region.currency === 'USD' ? '$' : locale === 'ko' ? '₩' : 'KRW'
-  const price =
-    region.currency === 'USD'
-      ? region.monthlyPrice.toFixed(2)
-      : region.monthlyPrice.toLocaleString('en-US')
-  const dailyPrice =
-    region.currency === 'USD'
-      ? `$${(region.monthlyPrice / 30).toFixed(2)}`
-      : `₩${Math.round(region.monthlyPrice / 30).toLocaleString('en-US')}`
-
-  if (locale === 'ko') {
-    const localizedPrice =
-      region.currency === 'KRW' ? `${price}원` : displayPrice
-    const localizedDailyPrice =
-      region.currency === 'KRW'
-        ? `${Math.round(region.monthlyPrice / 30).toLocaleString('en-US')}원`
-        : dailyPrice
-    return {
-      ...base,
-      currency,
-      price,
-      heroPrice: `월 ${localizedPrice}.`,
-      startWithPrice: `${localizedPrice}으로 시작하기`,
-      values: [
-        ['하루 약', localizedDailyPrice],
-        ['', 'Full HD 화질'],
-        ['동시 시청', '2대'],
-        ['', '다운로드 지원'],
-      ],
-      steps: [
-        ['이메일로 시작', '사용할 이메일과 기본 프로필 정보를 입력하세요.'],
-        [
-          '멤버십 확인',
-          `월 ${localizedPrice} 광고형 스탠다드를 확인하고 결제하세요.`,
-        ],
-        ['바로 감상', '좋아하는 작품을 골라 Full HD로 바로 시작하세요.'],
-      ],
-      features: [
-        ['월 이용료', localizedPrice],
-        ['최대 화질', 'Full HD · 1080p'],
-        ['동시 시청', '2대'],
-        ['프로필', '최대 5개'],
-        ['콘텐츠 저장', '지원'],
-        ['멤버십 변경·해지', '언제든 가능'],
-      ],
-      form: {
-        ...base.form,
-        hint: `${localizedPrice}/월 · 약정 없음 · 언제든 해지`,
-      },
-    } as const
-  }
-
-  return {
-    ...base,
-    currency,
-    price,
-    heroPrice: `${market === 'US' ? 'Only' : 'Just'} ${displayPrice} a month.`,
-    startWithPrice: `Get started for ${displayPrice}`,
-    cancelNote:
-      region.taxDisplay === 'added-at-checkout'
-        ? 'No contract. Cancel anytime. Taxes may apply.'
-        : 'No contract. Change or cancel anytime.',
-    values: [
-      ['About', `${dailyPrice} a day`],
-      ['', 'Full HD quality'],
-      ['Watch on', '2 devices'],
-      ['', 'Downloads included'],
-    ],
-    steps: [
-      ['Enter your email', 'Add your email and a few basic profile details.'],
-      [
-        'Confirm your plan',
-        `Review Standard with ads at ${displayPrice} per month.`,
-      ],
-      ['Press play', 'Pick something you love and start watching in Full HD.'],
-    ],
-    features: [
-      ['Monthly price', displayPrice],
-      ['Maximum quality', 'Full HD · 1080p'],
-      ['Simultaneous streams', '2 devices'],
-      ['Profiles', 'Up to 5'],
-      ['Downloads', 'Included'],
-      ['Change or cancel', 'Anytime'],
-    ],
-    form: {
-      ...base.form,
-      hint:
-        region.taxDisplay === 'added-at-checkout'
-          ? `${displayPrice}/month · Taxes may apply · Cancel anytime`
-          : `${displayPrice}/month · No contract · Cancel anytime`,
-    },
-  } as const
+export function getPlanCopy(locale: PlanLocale) {
+  return PLAN_COPY[locale]
 }

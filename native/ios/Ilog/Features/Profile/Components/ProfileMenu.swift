@@ -31,7 +31,7 @@ struct ProfileMenu: View {
                 Button { router.sheet = .membership } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "crown.fill").foregroundStyle(Theme.vipGradient).frame(width: 28)
-                        Text(vip.isActive ? "VIP 구독 관리" : "ilog VIP").foregroundStyle(Theme.text)
+                        Text(vip.isActive ? "VIP 구독 관리" : "드림픽소 VIP").foregroundStyle(Theme.text)
                         Spacer()
                         Text(vip.isActive ? "이용 중" : "무제한, 광고 없음").font(.subheadline).foregroundStyle(Theme.muted)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)

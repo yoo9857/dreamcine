@@ -36,7 +36,7 @@ export function LoginForm({
           passwordPlaceholder: 'Enter your password',
           submitting: 'Signing in…',
           submit: 'Sign in',
-          noAccount: 'New to ilog?',
+          noAccount: 'New to Dreamfixo?',
           toSignup: 'Create an account',
           invalid: 'The email or password you entered is incorrect.',
           limited: 'Too many attempts. Please try again in a few minutes.',

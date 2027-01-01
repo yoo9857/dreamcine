@@ -38,7 +38,7 @@ struct AlertSettingsView: View {
             }
             .foregroundStyle(Theme.brandBright)
         } footer: {
-            Text("지금은 iPhone에서 ilog 알림이 꺼져 있어, 아래에서 켜도 알림이 오지 않아요.")
+            Text("지금은 iPhone에서 드림픽소 알림이 꺼져 있어, 아래에서 켜도 알림이 오지 않아요.")
         }
     }
 

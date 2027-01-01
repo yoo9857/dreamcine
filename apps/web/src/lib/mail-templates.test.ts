@@ -9,7 +9,7 @@ import {
   welcomeTemplate,
 } from './mail-templates'
 
-const HTTPS_URL = 'https://ilog.info/action?token=secure-token'
+const HTTPS_URL = 'https://dreamfixo.com/action?token=secure-token'
 
 describe('transactional mail templates', () => {
   it.each([
@@ -22,7 +22,7 @@ describe('transactional mail templates', () => {
     passwordResetTemplate({ href: HTTPS_URL, locale: 'ko' }),
     welcomeTemplate({
       handle: 'creator',
-      href: 'https://ilog.info/browse',
+      href: 'https://dreamfixo.com/browse',
       locale: 'ko',
     }),
     refundTemplate({
@@ -33,21 +33,22 @@ describe('transactional mail templates', () => {
       status: 'completed',
     }),
     eventTemplate({
-      href: 'https://ilog.info/events/premiere',
+      href: 'https://dreamfixo.com/events/premiere',
       locale: 'ko',
       startsAt: '2026-09-01 20:00 KST',
       summary: '새로운 이야기를 가장 먼저 만나보세요.',
-      title: 'ILOG 프리미어 위크',
-      unsubscribeHref: 'https://ilog.info/account/notifications',
+      title: '드림픽소 프리미어 위크',
+      unsubscribeHref: 'https://dreamfixo.com/account/notifications',
     }),
   ])('renders a complete UTF-8 email document', (mail) => {
-    expect(mail.subject).toContain('[ILOG]')
+    expect(mail.subject).toContain('[드림픽소]')
     expect(mail.subject).not.toContain('???')
     expect(mail.text).not.toContain('???')
     expect(mail.html).toContain('<meta charset="utf-8">')
     expect(mail.html).toContain('role="presentation"')
-    expect(mail.html).toContain('ILOG<span')
-    expect(mail.html).toContain('ilog.info')
+    expect(mail.html).toContain('>DREAMFIXO</div>')
+    expect(mail.html).toContain('dreamfixo365@gmail.com')
+    expect(mail.html).toContain('dreamfixo.com')
     expect(mail.html).not.toContain('???')
   })
 
@@ -59,12 +60,57 @@ describe('transactional mail templates', () => {
     expect(mail.html).toContain('이메일 인증하기')
   })
 
+  it('shows a film still only where it suits the message', () => {
+    const still = 'https://dreamfixo.com/brand/mail/'
+    expect(
+      verificationTemplate({ href: HTTPS_URL, locale: 'ko' }).html,
+    ).toContain(`${still}door.jpg`)
+    expect(
+      welcomeTemplate({
+        handle: 'creator',
+        href: 'https://dreamfixo.com/browse',
+      }).html,
+    ).toContain(`${still}silk.jpg`)
+    for (const mail of [
+      passwordResetTemplate({ href: HTTPS_URL }),
+      accountDeletionCancelTemplate({
+        href: HTTPS_URL,
+        purgeDate: '2026년 9월 27일',
+      }),
+      refundTemplate({
+        amount: '₩12,000',
+        processedAt: '-',
+        reference: '-',
+        status: 'requested',
+      }),
+    ]) {
+      expect(mail.html).not.toContain('<img')
+    }
+  })
+
+  it('keeps the deletion date and refund amount visible', () => {
+    expect(
+      accountDeletionCancelTemplate({
+        href: HTTPS_URL,
+        purgeDate: '2026년 9월 27일',
+      }).html,
+    ).toContain('2026년 9월 27일')
+    expect(
+      refundTemplate({
+        amount: '₩12,000',
+        processedAt: '-',
+        reference: 'RF-1',
+        status: 'completed',
+      }).html,
+    ).toContain('₩12,000')
+  })
+
   it('escapes event content supplied by an operator', () => {
     const mail = eventTemplate({
-      href: 'https://ilog.info/events/1',
+      href: 'https://dreamfixo.com/events/1',
       summary: '<script>alert("unsafe")</script>',
       title: '<b>Premiere</b>',
-      unsubscribeHref: 'https://ilog.info/account/notifications',
+      unsubscribeHref: 'https://dreamfixo.com/account/notifications',
     })
 
     expect(mail.html).not.toContain('<script>')
@@ -80,7 +126,10 @@ describe('transactional mail templates', () => {
       href: 'https://ilog.com/browse',
     })
 
-    expect(mail.html).toContain('ILOG · ilog.com')
-    expect(mail.html).not.toContain('ILOG · ilog.info')
+    // 지메일은 맨 글자 주소를 파란 링크로 바꾼다. 우리 색을 입힌 링크로 직접 적는다.
+    expect(mail.html).toMatch(
+      /DREAMFIXO · <a href="https:\/\/ilog\.com" style="color:#d6d6ce/u,
+    )
+    expect(mail.html).not.toContain('dreamfixo.com')
   })
 })

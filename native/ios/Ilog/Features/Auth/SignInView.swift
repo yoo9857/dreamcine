@@ -15,7 +15,7 @@ struct SignInView: View {
             ScrollView {
                 VStack(spacing: 22) {
                     VStack(spacing: 8) {
-                        Image("Logo").resizable().scaledToFit().frame(height: 92).accessibilityLabel("ilog")
+                        Image("Logo").resizable().scaledToFit().frame(height: 92).accessibilityLabel("드림픽소")
                         Text("창작은 자유롭게, 감상은 즐겁게").font(.title3.weight(.semibold)).foregroundStyle(Theme.text)
                     }
                     .padding(.top, 150).padding(.bottom, 8)

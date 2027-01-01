@@ -129,8 +129,8 @@ export function IndustryPerspectives(): ReactNode {
 
       <div className="guest-perspective-toolbar">
         <p>
-          <span aria-hidden="true">●</span> 아래 내용은 ilog 추천사가 아닌 공개
-          발언과 공식 발표의 한국어 요약입니다.
+          <span aria-hidden="true">●</span> 아래 내용은 드림픽소 추천사가 아닌
+          공개 발언과 공식 발표의 한국어 요약입니다.
         </p>
         <button
           type="button"

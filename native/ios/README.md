@@ -1,6 +1,6 @@
-# ilog iOS 앱
+# 드림픽소(Dreamfixo) iOS 앱
 
-ilog(`https://ilog.info`)의 네이티브 iPhone, iPad 앱입니다. 웹과 같은 서버, 같은 계정, 같은 데이터를 씁니다.
+드림픽소(`https://dreamfixo.com`)의 네이티브 iPhone, iPad 앱입니다. 웹과 같은 서버, 같은 계정, 같은 데이터를 씁니다.
 
 - **언어와 UI:** Swift 6 (동시성 검사 `complete`, 경고도 오류로 처리), SwiftUI, Observation
 - **재생:** AVFoundation, AVKit (HLS, 전체 화면, PiP, AirPlay)
@@ -78,7 +78,7 @@ native/ios/
 │  │  ├─ Playback/    재생 엔진, 조회수·이어보기 규칙, 자막
 │  │  ├─ Images/      이미지 축소 해석, 캐시, 배경 대표색
 │  │  └─ Support/     로그, 형식, 커서 목록, 연결 감지
-│  ├─ DesignSystem/   Foundation / Controls / Media / States. ilog 도메인을 모른다
+│  ├─ DesignSystem/   Foundation / Controls / Media / States. 서비스 도메인을 모른다
 │  ├─ Navigation/     화면 주소(Route), 이동(Router), 로그인 문(MemberGate)
 │  ├─ Shared/         TopBar / Components / Comments / Player / Taste / Web / Safety / Environment
 │  ├─ Features/       화면. 폴더 하나가 기능 하나

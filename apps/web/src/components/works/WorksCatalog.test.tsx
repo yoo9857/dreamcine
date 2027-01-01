@@ -170,7 +170,7 @@ describe('WorksCatalog', () => {
       '짧은 롱폼',
     ])
     expect(container.querySelector('.works-partner-list')).toBeNull()
-    expect(view.queryByText('HIGGSFIELD × ILOG')).toBeNull()
+    expect(view.queryByText('HIGGSFIELD × DREAMFIXO')).toBeNull()
     expect(
       view.getByRole('link', { name: 'THREAD' }).getAttribute('href'),
     ).toBe('/watch/higgsfield/thread')

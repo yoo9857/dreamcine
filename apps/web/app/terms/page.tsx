@@ -8,7 +8,7 @@ import { publicPageMetadata } from '@/src/lib/seo/site'
 export const metadata = publicPageMetadata({
   title: '이용약관',
   description:
-    'ilog 이용약관. 계정, 콘텐츠 권리, 서비스 이용 조건을 설명합니다.',
+    '드림픽소 이용약관. 계정, 콘텐츠 권리, 서비스 이용 조건을 설명합니다.',
   path: '/terms',
 })
 
@@ -16,7 +16,7 @@ export default function TermsPage(): ReactNode {
   return (
     <main className="policy-page">
       <header>
-        <span>ILOG LEGAL</span>
+        <span>DREAMFIXO LEGAL</span>
         <h1>이용약관</h1>
         <p>시행일 및 문서 버전: {TERMS_VERSION}</p>
       </header>
@@ -25,7 +25,7 @@ export default function TermsPage(): ReactNode {
           <h2>1. 서비스와 계정</h2>
           <div className="policy-body">
             <p>
-              ilog는 영상 콘텐츠의 게시, 탐색, 재생 및 이용자 간 소통 기능을
+              드림픽소는 영상 콘텐츠의 게시, 탐색, 재생 및 이용자 간 소통 기능을
               제공합니다. 회원은 정확한 가입 정보를 제공하고 계정 접근 수단을
               안전하게 관리해야 합니다.
             </p>
@@ -40,11 +40,11 @@ export default function TermsPage(): ReactNode {
                 저작권, 초상권, 개인정보 또는 관련 법령을 침해해서는 안 됩니다.
               </li>
               <li>
-                콘텐츠에 대한 권리는 회원에게 있으며, 게시했다는 이유로 ilog에
-                넘어오지 않습니다.
+                콘텐츠에 대한 권리는 회원에게 있으며, 게시했다는 이유로
+                드림픽소에 넘어오지 않습니다.
               </li>
               <li>
-                회원은 서비스 제공과 노출에 필요한 범위에서 ilog가 콘텐츠를
+                회원은 서비스 제공과 노출에 필요한 범위에서 드림픽소가 콘텐츠를
                 저장·변환·전송할 수 있도록 독점이 아닌 조건으로 허락합니다.
                 회원은 같은 콘텐츠를 다른 곳에도 공개할 수 있습니다.
               </li>
@@ -79,10 +79,6 @@ export default function TermsPage(): ReactNode {
             </p>
           </div>
         </section>
-        <aside>
-          이 문서는 서비스 기능 연결을 위한 운영 초안입니다. 정식 출시 전 관할
-          법률에 따른 법률 검토와 사업자 정보 확정이 필요합니다.
-        </aside>
       </article>
       <footer>
         <Link href="/privacy">개인정보 처리방침</Link>

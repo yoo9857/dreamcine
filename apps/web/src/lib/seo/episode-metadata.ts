@@ -128,7 +128,7 @@ export function buildEpisodeMetadata(
       title,
       description,
       ...(canonical === null ? {} : { url: canonical }),
-      siteName: 'ilog',
+      siteName: '드림픽소',
       locale: meta.language,
       ...(image === null ? {} : { images: [{ url: image }] }),
       ...(meta.publishedAt === null
@@ -169,7 +169,7 @@ export function buildEpisodeJsonLd(
       thumbnailUrl: publicUrl(meta.ogImageKey) ?? publicUrl(meta.thumbKey),
     }),
     breadcrumbJsonLd([
-      { name: 'ilog', path: '/' },
+      { name: '드림픽소', path: '/' },
       { name: meta.creator.displayName, path: `/u/${meta.creator.handle}` },
       { name: meta.seriesTitle, path: `/series/${meta.seriesId}` },
       { name: copy.title, path: canonicalPath },

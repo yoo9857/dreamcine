@@ -96,11 +96,11 @@ export function AdminShell({
           <Link
             className="admin-brand"
             href={adminHref(isAdmin ? '/admin' : '/admin/reports')}
-            aria-label="ilog 관리자 홈"
+            aria-label="드림픽소 관리자 홈"
           >
             <span className="admin-brand-mark">i</span>
             <span className="admin-brand-copy">
-              <strong>ilog</strong>
+              <strong>Dreamfixo</strong>
               <small>CONTROL ROOM</small>
             </span>
           </Link>

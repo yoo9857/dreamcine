@@ -92,7 +92,7 @@ test('지원서 검증, 이전 단계 유지, 실패 재시도와 접수현황�
   await expect(survey.getByRole('group')).toHaveCount(5)
   await expect(survey.getByRole('checkbox')).toHaveCount(10)
   await expect(survey.getByRole('radio')).toHaveCount(15)
-  await survey.getByRole('checkbox', { name: 'ilog에 작품 공개' }).check()
+  await survey.getByRole('checkbox', { name: '드림픽소에 작품 공개' }).check()
   await survey.getByRole('checkbox', { name: '완결 시즌 유료 판매' }).check()
   await survey.getByRole('radio', { name: '6,900원' }).check()
   await survey.getByRole('radio', { name: '4,900원' }).check()
@@ -177,7 +177,7 @@ test('첫 화면에서 지원해도 유입 경로를 임의로 선택하지 않�
   ).toBeVisible()
   await advance(page, 0)
   await expect(
-    page.getByRole('heading', { name: 'ilog를 어디서 알게 됐나요?' }),
+    page.getByRole('heading', { name: '드림픽소를 어디서 알게 됐나요?' }),
   ).toBeVisible()
   await expect(
     page.locator('input[name="referralSource"]:checked'),
@@ -336,7 +336,7 @@ for (const [width, height] of sizes) {
         expect(size.page, `${name}: fits one screen`).toBeLessThanOrEqual(0)
     }
     // 한 가지는 한 자리에: 홈은 로고 하나, 메뉴는 한 줄.
-    await expect(page.getByRole('link', { name: 'ilog 홈' })).toHaveCount(1)
+    await expect(page.getByRole('link', { name: '드림픽소 홈' })).toHaveCount(1)
     await expect(page.getByRole('link', { name: /홈으로/ })).toHaveCount(0)
     await expect(page.getByRole('navigation')).toHaveCount(1)
     const nav = page.getByRole('navigation', { name: '크리에이터 모집 페이지' })

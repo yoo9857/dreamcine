@@ -81,7 +81,7 @@ describe('answerHelpQuestion', () => {
   it('returns a confident guide answer without calling the model', async () => {
     const fetchImpl = vi.fn()
     const answer = await answerHelpQuestion(
-      { message: 'ilog가 어떤 서비스인가요?' },
+      { message: '드림픽소가 어떤 서비스인가요?' },
       { apiKey: 'test-key', fetchImpl },
     )
 
@@ -154,7 +154,7 @@ describe('answerHelpQuestion', () => {
 
     expect(fetchImpl).not.toHaveBeenCalled()
     expect(answer.answer).toBe(HELP_FALLBACK_ANSWER)
-    expect(answer.href).toBe('mailto:ilogworld@gmail.com')
+    expect(answer.href).toBe('mailto:dreamfixo365@gmail.com')
   })
 
   it('uses the guide when the model request fails', async () => {

@@ -21,7 +21,9 @@ describe('DiscoveryFooter', () => {
   it('connects discovery, creator, account, and support destinations', () => {
     render(<DiscoveryFooter handle="hanbin" />)
 
-    expect(screen.getByRole('contentinfo', { name: 'ilog 푸터' })).toBeTruthy()
+    expect(
+      screen.getByRole('contentinfo', { name: '드림픽소 푸터' }),
+    ).toBeTruthy()
     expect(screen.getByRole('link', { name: '홈' }).getAttribute('href')).toBe(
       '/browse',
     )
@@ -33,7 +35,7 @@ describe('DiscoveryFooter', () => {
     ).toBe('/account#profile')
     expect(
       screen.getByRole('link', { name: '고객센터' }).getAttribute('href'),
-    ).toContain('mailto:ilogworld@gmail.com?')
+    ).toContain('mailto:dreamfixo365@gmail.com?')
     expect(
       screen.getByRole('link', { name: /맨 위로/u }).getAttribute('href'),
     ).toBe('#discovery-top')

@@ -15,7 +15,7 @@ const canonical = absoluteUrlOrNull('/creators/season-tags')
 export const metadata: Metadata = {
   title: '크리에이터 시즌 태그 컬렉션',
   description:
-    '계절의 심볼과 선정 연도, 월별 마크를 담은 ilog 크리에이터 시즌 태그를 만나보세요.',
+    '계절의 심볼과 선정 연도, 월별 마크를 담은 드림픽소 크리에이터 시즌 태그를 만나보세요.',
   ...(canonical === null ? {} : { alternates: { canonical } }),
 }
 

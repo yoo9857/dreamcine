@@ -9,7 +9,7 @@ import type {
 /**
  * Higgsfield 프로필.
  *
- * 출품작은 ilog 계정이 아니라 여기서 따로 관리한다. 작품을 더하거나 빼면
+ * 출품작은 드림픽소 계정이 아니라 여기서 따로 관리한다. 작품을 더하거나 빼면
  * 작품 목록, `/u/higgsfield`, 재생 화면이 함께 바뀐다.
  */
 export const HIGGSFIELD_CREATOR: PublicUserSummary = {
@@ -24,7 +24,7 @@ const JOINED_AT = new Date('2026-10-06T00:00:00.000Z')
 const PUBLISHED_AT = '2026-10-06T00:00:00.000Z'
 
 export const HIGGSFIELD_BIO =
-  'Higgsfield Global Film Festival 출품작을 ilog에서 소개합니다. 작품은 이 프로필에서 따로 관리합니다.'
+  'Higgsfield Global Film Festival 출품작을 드림픽소에서 소개합니다. 작품은 이 프로필에서 따로 관리합니다.'
 
 export interface HiggsfieldFilm {
   readonly slug: string

@@ -26,7 +26,7 @@ export function MainNav({
         <Link
           href={session === null ? '/' : '/browse'}
           className="aidream-rail-brand"
-          aria-label="ilog 홈"
+          aria-label="드림픽소 홈"
         >
           <LeftBrandLogo />
         </Link>

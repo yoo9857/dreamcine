@@ -37,7 +37,7 @@ interface ChatResponse {
 const STORAGE_KEY = 'ilog-help-chat'
 const FAILURE = `지금 답변을 받지 못했습니다. 다시 보내거나 ${CONTACT_EMAIL}으로 문의해 주세요.`
 const GREETING =
-  '안녕하세요. ilog 고객 상담입니다. 준비된 서비스 안내로 작품, 계정, 크리에이터 지원을 도와드려요. 개인 계정·접수 내역은 조회하지 않습니다.'
+  '안녕하세요. 드림픽소 고객 상담입니다. 준비된 서비스 안내로 작품, 계정, 크리에이터 지원을 도와드려요. 개인 계정·접수 내역은 조회하지 않습니다.'
 
 function readResponse(payload: unknown): ChatResponse | null {
   if (typeof payload !== 'object' || payload === null) return null

@@ -8,7 +8,7 @@ import { publicPageMetadata } from '@/src/lib/seo/site'
 export const metadata = publicPageMetadata({
   title: '개인정보 처리방침',
   description:
-    'ilog 개인정보 처리방침. 수집 항목, 이용 목적, 보관과 이용자 권리를 설명합니다.',
+    '드림픽소 개인정보 처리방침. 수집 항목, 이용 목적, 보관과 이용자 권리를 설명합니다.',
   path: '/privacy',
 })
 
@@ -16,7 +16,7 @@ export default function PrivacyPage(): ReactNode {
   return (
     <main className="policy-page">
       <header>
-        <span>ILOG PRIVACY</span>
+        <span>DREAMFIXO PRIVACY</span>
         <h1>개인정보 처리방침</h1>
         <p>시행일 및 문서 버전: {PRIVACY_VERSION}</p>
       </header>

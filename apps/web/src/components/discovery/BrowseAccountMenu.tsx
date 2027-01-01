@@ -224,7 +224,7 @@ export function BrowseAccountMenu({ user }: BrowseAccountMenuProps): ReactNode {
 
           <div className="browse-account-membership">
             <div>
-              <small>ILOG MEMBERSHIP</small>
+              <small>DREAMFIXO MEMBERSHIP</small>
               <strong>
                 나의 크리에이터 등급
                 <button

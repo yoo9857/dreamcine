@@ -32,7 +32,7 @@ describe('HelpChat', () => {
     )
 
     expect(screen.getByRole('dialog', { name: '고객 상담' })).toBeTruthy()
-    expect(screen.getByText(/ilog 고객 상담입니다/)).toBeTruthy()
+    expect(screen.getByText(/드림픽소 고객 상담입니다/)).toBeTruthy()
   })
 
   it('answers a suggested question from the corner panel', async () => {
@@ -42,9 +42,9 @@ describe('HelpChat', () => {
         Promise.resolve(
           jsonResponse({
             answer:
-              'ilog는 AI 드라마와 AI 영화를 발견하고, 감상하고, 공개하는 공간입니다.',
+              '드림픽소는 AI 드라마와 AI 영화를 발견하고, 감상하고, 공개하는 공간입니다.',
             href: '/about',
-            linkLabel: 'ilog 소개',
+            linkLabel: '드림픽소 소개',
           }),
         ),
       ),
@@ -54,12 +54,12 @@ describe('HelpChat', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: '고객 상담' }))
     fireEvent.click(
-      screen.getByRole('button', { name: 'ilog가 어떤 서비스인가요?' }),
+      screen.getByRole('button', { name: '드림픽소가 어떤 서비스인가요?' }),
     )
 
     expect(await screen.findByText(/AI 드라마/)).toBeTruthy()
     expect(
-      screen.getByRole('link', { name: 'ilog 소개' }).getAttribute('href'),
+      screen.getByRole('link', { name: '드림픽소 소개' }).getAttribute('href'),
     ).toBe('/about')
   })
 
@@ -117,7 +117,7 @@ describe('HelpChat', () => {
     )
     render(<HelpChat initialOpen />)
     fireEvent.click(
-      screen.getByRole('button', { name: 'ilog가 어떤 서비스인가요?' }),
+      screen.getByRole('button', { name: '드림픽소가 어떤 서비스인가요?' }),
     )
     await screen.findByText('안내입니다.')
     expect(screen.queryByRole('link', { name: '외부 로그인' })).toBeNull()

@@ -420,7 +420,7 @@ export async function generateMetadata({
       type: 'profile',
       title,
       description,
-      siteName: 'ilog',
+      siteName: '드림픽소',
       locale: profile.locale,
       ...(canonical === null ? {} : { url: canonical }),
       ...(profile.bannerUrl === null
@@ -635,7 +635,7 @@ export default async function ProfilePage({
                 <MessageAction entry={messageEntry} handle={profile.handle} />
               )}
               <ProfileShareButton
-                title={`${profile.displayName} (@${profile.handle}) · ilog`}
+                title={`${profile.displayName} (@${profile.handle}) · 드림픽소`}
               />
               {links.length === 0 ? null : (
                 <ul className="cp-links" aria-label="외부 링크">

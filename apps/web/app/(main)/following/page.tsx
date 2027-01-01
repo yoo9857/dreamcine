@@ -17,9 +17,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
   openGraph: {
     type: 'website',
-    title: '팔로잉 · ilog',
+    title: '팔로잉 · 드림픽소',
     description: '팔로우한 크리에이터의 새 회차.',
-    siteName: 'ilog',
+    siteName: '드림픽소',
     ...(CANONICAL === null ? {} : { url: CANONICAL }),
   },
 }

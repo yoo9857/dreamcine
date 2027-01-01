@@ -11,7 +11,7 @@ import { creatorSeasonEditions } from '@/src/content/creator-season-editions'
 export const metadata = publicPageMetadata({
   title: 'AI 영화·드라마 크리에이터',
   description:
-    'ilog의 추천 크리에이터와 작품 세계를 만나보세요. 작가별 공개 영상과 시리즈를 둘러보고 새로운 창작자를 발견하세요.',
+    '드림픽소의 추천 크리에이터와 작품 세계를 만나보세요. 작가별 공개 영상과 시리즈를 둘러보고 새로운 창작자를 발견하세요.',
   path: '/creators',
 })
 

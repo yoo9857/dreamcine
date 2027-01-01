@@ -8,7 +8,7 @@ import { StudioWorks } from '@/src/components/studio/StudioWorks'
 import styles from '@/src/components/studio/works.module.css'
 import { getStudioHome } from '@/src/services/studio/get-studio-works'
 
-export const metadata: Metadata = { title: '내 작품 · ILOG' }
+export const metadata: Metadata = { title: '내 작품' }
 
 export default async function StudioPage(): Promise<ReactNode> {
   const session = await requireCapability('series.create', '/studio')

@@ -19,7 +19,7 @@ export default async function UnsubscribePage({
     <main className="policy-page">
       <MarketingUnsubscribeForm token={token} />
       <footer>
-        <Link href="/">ilog 홈으로</Link>
+        <Link href="/">드림픽소 홈으로</Link>
       </footer>
     </main>
   )

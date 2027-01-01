@@ -29,7 +29,7 @@ export default async function LoginPage({
         <Link
           href="/"
           className="ilog-login-brand"
-          aria-label={english ? 'ilog home' : 'ilog 홈'}
+          aria-label={english ? 'Dreamfixo home' : '드림픽소 홈'}
         >
           <LeftBrandLogo priority />
         </Link>
@@ -54,7 +54,9 @@ export default async function LoginPage({
         <aside
           className="ilog-login-visual"
           data-cinematic-hero
-          aria-label={english ? 'Welcome back to ilog' : 'ilog 반가운 인사'}
+          aria-label={
+            english ? 'Welcome back to Dreamfixo' : '드림픽소 반가운 인사'
+          }
         >
           <CinematicHeroMotion
             chapter="01 / RETURN"

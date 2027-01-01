@@ -18,7 +18,7 @@ export function AuthRecoveryShell({
   return (
     <main className="ilog-login-page">
       <header className="ilog-login-header">
-        <Link href="/" className="ilog-login-brand" aria-label="ilog home">
+        <Link href="/" className="ilog-login-brand" aria-label="Dreamfixo home">
           <LeftBrandLogo priority />
         </Link>
         <Link href="/" className="ilog-login-home-link">

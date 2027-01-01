@@ -43,7 +43,7 @@ export default async function AccountPage(): Promise<ReactNode> {
     <main className="account-page">
       <header className="account-hero">
         <div>
-          <span>MY ILOG</span>
+          <span>MY DREAMFIXO</span>
           <h1>내 계정</h1>
           <p>공개 프로필과 계정 설정을 한곳에서 관리하세요.</p>
         </div>

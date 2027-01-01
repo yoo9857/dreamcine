@@ -208,12 +208,12 @@
   background: linear-gradient(145deg, #29131b, #101b21 68%, #0b171d);
 }
 .watch-brand-banner::after {
-  content: 'ILOG';
+  content: 'DREAMFIXO';
   position: absolute;
-  right: -7px;
-  top: -17px;
+  right: -3px;
+  top: -8px;
   color: rgb(255 255 255 / 4%);
-  font-size: 78px;
+  font-size: 46px;
   font-weight: 950;
   letter-spacing: -0.08em;
 }

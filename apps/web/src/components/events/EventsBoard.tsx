@@ -99,12 +99,14 @@ export function EventsBoard({
             <span className="event-category">크리에이터 모집</span>
             <span className="event-deadline">상시 모집</span>
           </div>
-          <p className="events-feature-kicker">CO-HOSTED BY ILOG × CINEPIXO</p>
+          <p className="events-feature-kicker">
+            CO-HOSTED BY DREAMFIXO × CINEPIXO
+          </p>
           <h2>AI 미디어 창작자 모집</h2>
           <p>당신의 스토리가 세상을 움직이는 콘텐츠가 됩니다.</p>
           <div className="events-card-line">
             <span>마감 없이 받습니다</span>
-            <span>iLog × CinePixo</span>
+            <span>Dreamfixo × CinePixo</span>
           </div>
           <a href="/creator-apply">
             지금 지원하기 <span aria-hidden="true">↗</span>

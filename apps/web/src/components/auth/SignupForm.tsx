@@ -113,19 +113,14 @@ export function SignupForm({
   locale = 'ko',
   market = 'kr',
   nextPath,
-  plan,
 }: {
   readonly initialEmail?: string
   readonly locale?: SignupLocale
   readonly market?: 'kr' | 'us'
   readonly nextPath?: string
-  readonly plan?: 'ads-standard'
 }): ReactNode {
   const copy = signupCopy(locale)
-  const destination =
-    plan === undefined
-      ? (safeNextPath(nextPath) ?? '/browse')
-      : `/ads-plan?lang=${locale}&market=${market}#join`
+  const destination = safeNextPath(nextPath) ?? '/browse'
   const loginQuery = new URLSearchParams({
     ...(locale === 'en' ? { lang: 'en' } : {}),
     ...(destination === '/browse' ? {} : { next: destination }),
@@ -206,7 +201,6 @@ export function SignupForm({
       body: JSON.stringify({
         ...values,
         handle,
-        ...(plan === undefined ? {} : { plan }),
         lang: locale,
         market,
       }),
@@ -321,16 +315,6 @@ export function SignupForm({
         <h1>{copy.title}</h1>
         <p>{copy.subtitle}</p>
       </header>
-
-      {plan === undefined ? null : (
-        <div className="ilog-signup-selected-plan" data-testid="selected-plan">
-          <span>{locale === 'en' ? 'SELECTED PLAN' : '선택한 멤버십'}</span>
-          <strong>
-            {locale === 'en' ? 'Standard with ads' : '광고형 스탠다드'}
-          </strong>
-          <small>{market === 'us' ? '$4.99 / month' : '월 6,900원'}</small>
-        </div>
-      )}
 
       <div className="ilog-signup-fields">
         <div className="ilog-signup-field">

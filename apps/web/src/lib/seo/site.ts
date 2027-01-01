@@ -6,9 +6,9 @@ import type { JsonLdDocument } from './json-ld'
 import ogImage from './og-image.json'
 
 export const SITE_TITLE =
-  'ilog | AI 영화·드라마와 크리에이터를 만나는 영상 플랫폼'
+  '드림픽소(Dreamfixo) | AI 영화·드라마와 크리에이터를 만나는 영상 플랫폼'
 export const SITE_DESCRIPTION =
-  'ilog는 AI 영화와 드라마, 새로운 영상 작품을 발견하고 크리에이터와 소통하는 영상 플랫폼입니다. 작품을 감상하고 좋아요와 리뷰를 남기거나, 나만의 시리즈와 에피소드를 공개하세요.'
+  '드림픽소는 AI 영화와 드라마, 새로운 영상 작품을 발견하고 크리에이터와 소통하는 영상 플랫폼입니다. 작품을 감상하고 좋아요와 리뷰를 남기거나, 나만의 시리즈와 에피소드를 공개하세요.'
 export const DEFAULT_OG_IMAGE = `${ogImage.path}?v=${ogImage.revision}`
 export const DEFAULT_OG_ALT = ogImage.alt
 
@@ -24,9 +24,9 @@ export function publicPageMetadata(input: {
     ...(canonical === null ? {} : { alternates: { canonical } }),
     openGraph: {
       type: 'website',
-      siteName: 'ilog',
+      siteName: '드림픽소',
       locale: 'ko_KR',
-      title: `${input.title} | ilog`,
+      title: `${input.title} | 드림픽소`,
       description: input.description,
       ...(canonical === null ? {} : { url: canonical }),
       images: [
@@ -40,7 +40,7 @@ export function publicPageMetadata(input: {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${input.title} | ilog`,
+      title: `${input.title} | 드림픽소`,
       description: input.description,
       images: [DEFAULT_OG_IMAGE],
     },
@@ -49,19 +49,19 @@ export function publicPageMetadata(input: {
 
 export const HOME_FAQ = [
   {
-    question: 'ilog는 어떤 서비스인가요?',
+    question: '드림픽소는 어떤 서비스인가요?',
     answer:
-      'ilog는 AI 영화와 드라마를 비롯한 영상 작품을 발견하고, 감상하고, 공개하는 영상 플랫폼입니다. 시청자와 크리에이터가 작품과 이야기를 중심으로 연결됩니다.',
+      '드림픽소는 AI 영화와 드라마를 비롯한 영상 작품을 발견하고, 감상하고, 공개하는 영상 플랫폼입니다. 시청자와 크리에이터가 작품과 이야기를 중심으로 연결됩니다.',
   },
   {
-    question: 'ilog에서는 어떤 작품을 찾을 수 있나요?',
+    question: '드림픽소에서는 어떤 작품을 찾을 수 있나요?',
     answer:
       '작품 목록에서 공개된 영상과 시리즈를 둘러보고, 크리에이터 페이지에서 만든 사람과 다른 작품을 알아볼 수 있습니다. 시리즈는 에피소드 단위로 감상할 수 있습니다.',
   },
   {
-    question: 'ilog 회원가입은 무료인가요?',
+    question: '드림픽소 회원가입은 무료인가요?',
     answer:
-      '회원가입은 무료입니다. 가입 후 크리에이터를 팔로우하고 좋아요와 리뷰로 감상을 나눌 수 있습니다. 광고형 멤버십의 가격과 이용 조건은 멤버십 안내에서 확인하세요.',
+      '회원가입은 무료입니다. 가입 후 크리에이터를 팔로우하고 좋아요와 리뷰로 감상을 나눌 수 있습니다. 지금 공개된 작품은 모두 무료로 볼 수 있습니다.',
   },
   {
     question: '크리에이터는 어떻게 작품을 공개하나요?',
@@ -81,7 +81,7 @@ export function homeMetadata(): Metadata {
       type: 'website',
       title: SITE_TITLE,
       description: SITE_DESCRIPTION,
-      siteName: 'ilog',
+      siteName: '드림픽소',
       locale: 'ko_KR',
       ...(canonical === null ? {} : { url: canonical }),
       images: [
@@ -111,7 +111,8 @@ export function siteJsonLd(): JsonLdDocument | null {
       {
         '@type': 'Organization',
         '@id': `${url}#organization`,
-        name: 'ilog',
+        name: '드림픽소',
+        alternateName: 'Dreamfixo',
         url,
         logo: absoluteUrlOrNull('/icon.png'),
         description: SITE_DESCRIPTION,
@@ -119,7 +120,8 @@ export function siteJsonLd(): JsonLdDocument | null {
       {
         '@type': 'WebSite',
         '@id': `${url}#website`,
-        name: 'ilog',
+        name: '드림픽소',
+        alternateName: 'Dreamfixo',
         url,
         description: SITE_DESCRIPTION,
         inLanguage: 'ko',

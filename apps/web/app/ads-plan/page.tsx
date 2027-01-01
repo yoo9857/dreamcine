@@ -5,15 +5,13 @@ import {
   BadgeCheck,
   Check,
   CirclePlay,
-  Download,
   Film,
   MonitorPlay,
   Play,
   ShieldCheck,
   Sparkles,
   Smartphone,
-  Users,
-  WalletCards,
+  UserPlus,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -31,14 +29,14 @@ import {
 import { getPlanCopy, type PlanLocale, type PlanMarket } from './plan-copy'
 import styles from './pricing.module.css'
 
-const detailIcons = [MonitorPlay, Users, Download] as const
+const detailIcons = [MonitorPlay, Smartphone, UserPlus] as const
 const benefitImages = [
   '/brand/posters/memory.png',
   '/brand/posters/city.png',
   '/brand/posters/moon-letter.png',
   '/brand/posters/last-frame.png',
 ] as const
-const stepIcons = [WalletCards, BadgeCheck, CirclePlay] as const
+const stepIcons = [Film, CirclePlay, BadgeCheck] as const
 
 function localeFrom(value: string | undefined): PlanLocale {
   return value === 'en' ? 'en' : 'ko'
@@ -59,12 +57,10 @@ export async function generateMetadata({
   const english = locale === 'en'
   const usMarket = market === 'US'
   const variant = getPlanVariant(locale, market)
-  const title = english ? 'Standard with Ads' : '광고형 스탠다드 멤버십'
-  const description = usMarket
-    ? 'Watch ilog films and series in Full HD for $4.99 per month.'
-    : english
-      ? 'Watch ilog films and series in Full HD for KRW 6,900 per month.'
-      : '월 6,900원으로 ilog의 영화와 시리즈를 Full HD로 즐겨보세요.'
+  const title = english ? 'Pricing' : '이용 요금'
+  const description = english
+    ? 'Every published title on Dreamfixo is free right now. Watch on the web, no account needed.'
+    : '지금 드림픽소에 공개된 작품은 모두 무료입니다. 가입하지 않아도 웹에서 바로 볼 수 있습니다.'
   const languageAlternates: Record<string, string> = {
     'x-default': '/ads-plan',
   }
@@ -80,7 +76,7 @@ export async function generateMetadata({
       languages: languageAlternates,
     },
     openGraph: {
-      title: `${title} | ilog`,
+      title: `${title} | ${english ? 'Dreamfixo' : '드림픽소'}`,
       description,
       locale: usMarket ? 'en_US' : english ? 'en_KR' : 'ko_KR',
       alternateLocale: usMarket ? ['ko_KR', 'en_KR'] : ['en_US'],
@@ -97,11 +93,7 @@ export default async function AdsPlanPage({
   const params = await searchParams
   const locale = localeFrom(params.lang)
   const market = marketFrom(params.market)
-  const copy = getPlanCopy(locale, market)
-  const displayPrice =
-    copy.currency === '$' || copy.currency === '₩'
-      ? copy.currency + copy.price
-      : copy.currency + ' ' + copy.price
+  const copy = getPlanCopy(locale)
   const pageClass = styles.page ?? ''
 
   return (
@@ -136,7 +128,10 @@ export default async function AdsPlanPage({
         aria-labelledby="plan-title"
         data-cinematic-hero
       >
-        <CinematicHeroMotion chapter="01 / PREMIERE" label="ILOG MEMBERSHIP" />
+        <CinematicHeroMotion
+          chapter="01 / PREMIERE"
+          label="WATCH ON DREAMFIXO"
+        />
         <div className={styles.heroVisual} aria-hidden="true">
           <div className={[styles.poster, styles.posterOne].join(' ')}>
             <Image
@@ -190,10 +185,7 @@ export default async function AdsPlanPage({
             <div className={styles.priceRow}>
               <div>
                 <small>{copy.monthly}</small>
-                <strong>
-                  <span>{copy.currency}</span>
-                  {copy.price}
-                </strong>
+                <strong>{copy.price}</strong>
               </div>
               <div className={styles.adNote}>
                 <span className={styles.pulse} />
@@ -217,7 +209,7 @@ export default async function AdsPlanPage({
               })}
             </div>
             <Link href="#join" className={styles.primaryCta}>
-              {copy.startWithPrice} <span aria-hidden="true">→</span>
+              {copy.startLabel} <span aria-hidden="true">→</span>
             </Link>
             <p className={styles.cancelNote}>
               <ShieldCheck size={14} aria-hidden="true" /> {copy.cancelNote}
@@ -239,7 +231,7 @@ export default async function AdsPlanPage({
         {copy.values.map(([prefix, value], index) => (
           <div className={styles.valueItem} key={value}>
             <p>
-              {prefix === '' ? null : `${prefix} `}
+              {`${prefix} `}
               <strong>{value}</strong>
             </p>
             {index === copy.values.length - 1 ? null : <span />}
@@ -342,8 +334,7 @@ export default async function AdsPlanPage({
           <div>
             <Film aria-hidden="true" size={18} />
             <span>{copy.planName}</span>
-            <strong>{displayPrice}</strong>
-            <small>{copy.perMonth}</small>
+            <strong>{copy.price}</strong>
           </div>
         </div>
         <div className={styles.includedCopy}>
@@ -393,7 +384,7 @@ export default async function AdsPlanPage({
         <PlanJoinForm locale={locale} market={market} />
       </section>
 
-      <PlanFaq locale={locale} market={market} />
+      <PlanFaq locale={locale} />
 
       <footer className={styles.footer}>
         <Link
@@ -414,7 +405,7 @@ export default async function AdsPlanPage({
         <p>{copy.copyright}</p>
       </footer>
 
-      <MobilePlanBar locale={locale} market={market} />
+      <MobilePlanBar locale={locale} />
     </main>
   )
 }

@@ -57,7 +57,9 @@ describe('CreatorSurveySummaryPanel', () => {
     ).toBe('참여 의향복수 선택 · 응답 2건')
     expect(
       within(participation)
-        .getByRole('meter', { name: '참여 의향 · ilog에 작품 공개 선택 비율' })
+        .getByRole('meter', {
+          name: '참여 의향 · 드림픽소에 작품 공개 선택 비율',
+        })
         .getAttribute('value'),
     ).toBe('100')
     expect(
@@ -68,9 +70,9 @@ describe('CreatorSurveySummaryPanel', () => {
     // 한 줄 = 선택지 | 막대 | 건수·비율. 선택지는 정의한 순서 그대로이고 0건은 표시해 둔다.
     const rows = Array.from(participation.querySelectorAll('li'))
     expect(rows.map((row) => row.querySelector('span')?.textContent)).toEqual([
-      'ilog에 작품 공개',
+      '드림픽소에 작품 공개',
       '공모전 참가',
-      'ilog 선공개 협의',
+      '드림픽소 선공개 협의',
       '완결 시즌 유료 판매',
     ])
     expect(rows.map((row) => row.getAttribute('data-zero'))).toEqual([
@@ -136,7 +138,7 @@ describe('CreatorSurveyAnswerList', () => {
       row.querySelector('dd')?.textContent,
     ])
     expect(rows).toEqual([
-      ['참여 의향', 'ilog에 작품 공개, 완결 시즌 유료 판매'],
+      ['참여 의향', '드림픽소에 작품 공개, 완결 시즌 유료 판매'],
       ['선공개 기간', '1개월'],
     ])
   })

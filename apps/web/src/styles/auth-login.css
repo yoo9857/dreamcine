@@ -524,35 +524,6 @@ button.ilog-signup-aside {
   color: #f2f5f7;
 }
 
-.ilog-signup-selected-plan {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 5px 18px;
-  padding: 15px 17px;
-  border: 1px solid rgb(255 30 30 / 24%);
-  border-radius: 14px;
-  background: rgb(255 30 30 / 6%);
-}
-
-.ilog-signup-selected-plan span {
-  grid-column: 1 / -1;
-  color: #ff7474;
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-}
-
-.ilog-signup-selected-plan strong {
-  color: white;
-  font-size: 13px;
-}
-
-.ilog-signup-selected-plan small {
-  align-self: center;
-  color: rgb(255 255 255 / 55%);
-  font-size: 11px;
-}
-
 .ilog-signup-visual {
   isolation: isolate;
   background:

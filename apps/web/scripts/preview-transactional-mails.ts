@@ -42,8 +42,8 @@ await sendEventMailPreviewOnly({
   locale: 'ko',
   startsAt: '2026-09-01 20:00 KST',
   summary:
-    '새로운 크리에이터와 이야기를 가장 먼저 만나는 ILOG 프리미어 위크에 초대합니다.',
-  title: 'ILOG 프리미어 위크',
+    '새로운 크리에이터와 이야기를 가장 먼저 만나는 드림픽소 프리미어 위크에 초대합니다.',
+  title: '드림픽소 프리미어 위크',
   unsubscribeHref: new URL('/account/notifications', `${origin}/`).toString(),
 })
 

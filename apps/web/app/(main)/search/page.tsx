@@ -12,14 +12,14 @@ const CANONICAL = absoluteUrlOrNull('/search')
 
 export const metadata: Metadata = {
   title: '검색',
-  description: 'ilog 작품·회차·크리에이터 검색.',
+  description: '드림픽소 작품·회차·크리에이터 검색.',
   ...(CANONICAL === null ? {} : { alternates: { canonical: CANONICAL } }),
   robots: { index: false, follow: true },
   openGraph: {
     type: 'website',
-    title: '검색 · ilog',
-    description: 'ilog 작품·회차·크리에이터 검색.',
-    siteName: 'ilog',
+    title: '검색 · 드림픽소',
+    description: '드림픽소 작품·회차·크리에이터 검색.',
+    siteName: '드림픽소',
     ...(CANONICAL === null ? {} : { url: CANONICAL }),
   },
 }

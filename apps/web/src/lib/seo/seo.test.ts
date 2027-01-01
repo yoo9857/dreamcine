@@ -23,7 +23,7 @@ vi.mock('next/cache', () => ({ unstable_cache: (query: unknown) => query }))
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }))
 
 beforeEach(() => {
-  vi.stubEnv('APP_URL', 'https://ilog.info/')
+  vi.stubEnv('APP_URL', 'https://dreamfixo.com/')
   for (const query of Object.values(queries)) query.mockResolvedValue([])
 })
 afterEach(() => vi.unstubAllEnvs())
@@ -34,25 +34,28 @@ describe('public discovery contracts', () => {
     expect(text.trimEnd().endsWith(DAUM_VERIFICATION)).toBe(true)
     expect(text).toContain('Allow: /\n')
     expect(text).toContain('Disallow: /studio\n')
-    expect(text).toContain('Sitemap: https://ilog.info/sitemap.xml\n')
+    expect(text).toContain('Sitemap: https://dreamfixo.com/sitemap.xml\n')
     expect(text.match(/#DaumWebMasterTool:/gu)).toHaveLength(1)
   })
   it('uses one origin for canonical URLs, social cards, brand identity and sitemap', async () => {
-    expect(siteOrigin()).toBe('https://ilog.info')
-    expect(homeMetadata().alternates?.canonical).toBe('https://ilog.info/')
+    expect(siteOrigin()).toBe('https://dreamfixo.com')
+    expect(homeMetadata().alternates?.canonical).toBe('https://dreamfixo.com/')
     expect(homeMetadata().openGraph).toMatchObject({
-      url: 'https://ilog.info/',
+      url: 'https://dreamfixo.com/',
     })
     expect(siteJsonLd()).toMatchObject({
       '@graph': [
-        { '@id': 'https://ilog.info/#organization', url: 'https://ilog.info/' },
         {
-          '@id': 'https://ilog.info/#website',
-          publisher: { '@id': 'https://ilog.info/#organization' },
+          '@id': 'https://dreamfixo.com/#organization',
+          url: 'https://dreamfixo.com/',
+        },
+        {
+          '@id': 'https://dreamfixo.com/#website',
+          publisher: { '@id': 'https://dreamfixo.com/#organization' },
         },
       ],
     })
-    expect(robots().sitemap).toBe('https://ilog.info/sitemap.xml')
+    expect(robots().sitemap).toBe('https://dreamfixo.com/sitemap.xml')
     const updated = new Date('2026-10-01T00:00:00Z')
     queries.listSitemapEpisodes.mockResolvedValue([
       { path: '/watch/public', lastModified: updated },
@@ -60,13 +63,14 @@ describe('public discovery contracts', () => {
     const entries = await sitemap()
     expect(entries).toContainEqual(
       expect.objectContaining({
-        url: 'https://ilog.info/watch/public',
+        url: 'https://dreamfixo.com/watch/public',
         lastModified: updated,
       }),
     )
     expect(entries.some((entry) => entry.url.includes('/browse'))).toBe(false)
     expect(
-      entries.find((entry) => entry.url === 'https://ilog.info/')?.lastModified,
+      entries.find((entry) => entry.url === 'https://dreamfixo.com/')
+        ?.lastModified,
     ).toBeUndefined()
   })
 
@@ -74,7 +78,7 @@ describe('public discovery contracts', () => {
     for (const query of Object.values(queries))
       query.mockRejectedValue(new Error('offline'))
     expect(await sitemap()).toContainEqual(
-      expect.objectContaining({ url: 'https://ilog.info/works' }),
+      expect.objectContaining({ url: 'https://dreamfixo.com/works' }),
     )
   })
 
@@ -82,9 +86,9 @@ describe('public discovery contracts', () => {
     '',
     'not a URL',
     'javascript:alert(1)',
-    'https://ilog.info/path',
-    'https://user:secret@ilog.info',
-    'https://ilog.info/?preview=1',
+    'https://dreamfixo.com/path',
+    'https://user:secret@dreamfixo.com',
+    'https://dreamfixo.com/?preview=1',
   ])('does not publish invalid origins: %s', async (origin) => {
     vi.stubEnv('APP_URL', origin)
     try {
@@ -101,7 +105,7 @@ describe('public discovery contracts', () => {
   it('rejects external canonical paths', () => {
     expect(() => absoluteUrl('//other.example/page')).toThrow()
     expect(absoluteUrl('/tags/AI 영화')).toBe(
-      'https://ilog.info/tags/AI%20%EC%98%81%ED%99%94',
+      'https://dreamfixo.com/tags/AI%20%EC%98%81%ED%99%94',
     )
   })
 
@@ -111,14 +115,14 @@ describe('public discovery contracts', () => {
       description: '공개 작품 목록',
       path: '/works',
     })
-    expect(meta.alternates?.canonical).toBe('https://ilog.info/works')
+    expect(meta.alternates?.canonical).toBe('https://dreamfixo.com/works')
     expect(meta.openGraph).toMatchObject({
-      title: '작품 | ilog',
+      title: '작품 | 드림픽소',
       description: '공개 작품 목록',
       images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630 }],
     })
     expect(meta.twitter).toMatchObject({
-      title: '작품 | ilog',
+      title: '작품 | 드림픽소',
       description: '공개 작품 목록',
     })
   })
@@ -138,7 +142,7 @@ describe('public discovery contracts', () => {
       { path: '/watch/recovered' },
     ])
     expect(await sitemap()).toContainEqual(
-      expect.objectContaining({ url: 'https://ilog.info/watch/recovered' }),
+      expect.objectContaining({ url: 'https://dreamfixo.com/watch/recovered' }),
     )
   })
 
@@ -146,7 +150,7 @@ describe('public discovery contracts', () => {
     queries.listSitemapSeries.mockResolvedValue([{ path: '/works' }])
     expect(
       (await sitemap()).filter(
-        (entry) => entry.url === 'https://ilog.info/works',
+        (entry) => entry.url === 'https://dreamfixo.com/works',
       ),
     ).toHaveLength(1)
   })

@@ -18,7 +18,7 @@ export function LeftBrandLogo({
         unoptimized
         className="brand-left-logo"
       />
-      <span className="sr-only">ilog</span>
+      <span className="sr-only">Dreamfixo</span>
     </>
   )
 }

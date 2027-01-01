@@ -44,7 +44,7 @@ describe('DiscoveryOpenCalls', () => {
     ).toBe('/events')
   })
 
-  it('접수 중인 곳이 없어도 ilog 모집은 남는다', () => {
+  it('접수 중인 곳이 없어도 드림픽소 모집은 남는다', () => {
     render(<DiscoveryOpenCalls calls={[]} />)
     expect(screen.queryByRole('list')).toBeNull()
     expect(

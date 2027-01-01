@@ -58,7 +58,7 @@ function type(label: string, value: string): void {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
 
-function fill(email = 'viewer@mail.ilog.info'): void {
+function fill(email = 'viewer@mail.dreamfixo.com'): void {
   type('이메일', email)
   type('비밀번호', 'safe-password-123')
   type('이름', '오한빈')
@@ -103,11 +103,9 @@ afterEach(() => {
 describe('SignupForm', () => {
   it('한 화면에서 받고, 묻지 않은 성별·이용 목적·국가는 보내지 않는다', async () => {
     const fetchMock = stubFetch(CREATED)
-    render(<SignupForm plan="ads-standard" />)
+    render(<SignupForm />)
 
-    expect(screen.getByTestId('selected-plan').textContent).toContain(
-      '광고형 스탠다드',
-    )
+    expect(screen.queryByText(/멤버십|6,900/)).toBeNull()
     expect(screen.queryByRole('button', { name: '다음' })).toBeNull()
     fill()
     expect(screen.getByText('1995년 6월 15일')).toBeTruthy()
@@ -119,14 +117,13 @@ describe('SignupForm', () => {
     expect(await screen.findByText('메일을 확인해 주세요')).toBeTruthy()
     expect(sentTo(fetchMock, '/api/auth/signup')).toEqual([
       {
-        email: 'viewer@mail.ilog.info',
+        email: 'viewer@mail.dreamfixo.com',
         password: 'safe-password-123',
         displayName: '오한빈',
         birthDate: '1995-06-15',
         handle: 'ohhanbin',
         acceptTerms: true,
         marketingConsent: false,
-        plan: 'ads-standard',
         lang: 'ko',
         market: 'kr',
       },
@@ -221,7 +218,7 @@ describe('SignupForm', () => {
     })
     expect(signIn).toHaveBeenCalledOnce()
     expect(signIn).toHaveBeenCalledWith('credentials', {
-      email: 'viewer@mail.ilog.info',
+      email: 'viewer@mail.dreamfixo.com',
       password: 'safe-password-123',
       redirect: false,
     })
@@ -287,7 +284,7 @@ describe('SignupForm', () => {
     )
     expect(await screen.findByText('메일을 확인해 주세요')).toBeTruthy()
     expect(sentTo(fetchMock, '/api/auth/verification/resend')).toEqual([
-      { email: 'viewer@mail.ilog.info' },
+      { email: 'viewer@mail.dreamfixo.com' },
     ])
   })
 })

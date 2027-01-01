@@ -23,20 +23,12 @@ export default async function SignupPage({
     lang?: string
     market?: string
     next?: string
-    plan?: string
   }>
 }): Promise<ReactNode> {
-  const {
-    email,
-    lang,
-    market: marketParam,
-    next,
-    plan: planParam,
-  } = await searchParams
+  const { email, lang, market: marketParam, next } = await searchParams
   const english = lang === 'en'
   const locale = english ? 'en' : 'ko'
   const market = marketParam === 'us' ? 'us' : 'kr'
-  const plan = planParam === 'ads-standard' ? 'ads-standard' : undefined
 
   return (
     <main className="ilog-login-page ilog-signup-page" data-theme="dark">
@@ -44,7 +36,7 @@ export default async function SignupPage({
         <Link
           href="/"
           className="ilog-login-brand"
-          aria-label={english ? 'ilog home' : 'ilog 홈'}
+          aria-label={english ? 'Dreamfixo home' : '드림픽소 홈'}
         >
           <LeftBrandLogo priority />
         </Link>
@@ -64,7 +56,6 @@ export default async function SignupPage({
               locale={locale}
               market={market}
               {...(next === undefined ? {} : { nextPath: next })}
-              {...(plan === undefined ? {} : { plan })}
             />
           </div>
         </section>
@@ -72,7 +63,9 @@ export default async function SignupPage({
         <aside
           className="ilog-login-visual ilog-signup-visual"
           data-cinematic-hero
-          aria-label={english ? 'ilog creative preview' : 'ilog 창작 미리보기'}
+          aria-label={
+            english ? 'Dreamfixo creative preview' : '드림픽소 창작 미리보기'
+          }
         >
           <CinematicHeroMotion
             chapter="01 / BEGIN"

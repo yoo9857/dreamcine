@@ -68,7 +68,7 @@ export function buildSeriesMetadata(
       type: 'video.tv_show',
       title,
       description,
-      siteName: 'ilog',
+      siteName: '드림픽소',
       locale: series.language,
       ...(canonical === null ? {} : { url: canonical }),
       ...(image === null ? {} : { images: [{ url: image }] }),
@@ -144,7 +144,7 @@ export function buildSeriesJsonLd(
             })),
     },
     breadcrumbJsonLd([
-      { name: 'ilog', path: '/' },
+      { name: '드림픽소', path: '/' },
       { name: options.creatorDisplayName, path: `/u/${options.creatorHandle}` },
       { name: series.title, path: canonicalPath },
     ]),

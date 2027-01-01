@@ -105,11 +105,11 @@ describe('BrowseAccountMenu', () => {
     ).toBe('/account#account')
     expect(
       screen.getByRole('menuitem', { name: /고객센터/u }).getAttribute('href'),
-    ).toContain('mailto:ilogworld@gmail.com')
+    ).toContain('mailto:dreamfixo365@gmail.com')
     expect(
       screen.queryByRole('menuitem', { name: /관리자 페이지/u }),
     ).toBeNull()
-    expect(screen.getByText('ILOG MEMBERSHIP')).toBeTruthy()
+    expect(screen.getByText('DREAMFIXO MEMBERSHIP')).toBeTruthy()
     expect(screen.getByText('GOLD')).toBeTruthy()
     expect(screen.getByText('ACTIVE')).toBeTruthy()
   })

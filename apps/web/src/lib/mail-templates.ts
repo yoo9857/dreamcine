@@ -1,3 +1,5 @@
+import { CONTACT_EMAIL, CONTACT_MAILTO } from '@/src/content/contact'
+
 export type MailLocale = 'ko' | 'en'
 
 export interface RenderedMail {
@@ -63,20 +65,61 @@ interface MailFrameInput {
     readonly label: string
   }
   readonly details?: readonly DetailRow[]
-  readonly eyebrow: string
   readonly footerLink?: {
     readonly href: string
     readonly label: string
   }
+  /** 문장마다 줄을 바꾸려면 `\n` 을 넣는다. */
   readonly intro: string
   readonly locale: MailLocale
-  readonly notice: string
-  readonly preheader: string
+  /** 버튼 아래 작은 글. 한 줄에 한 문장씩 둔다. */
+  readonly notes: readonly string[]
+  /** 그림이 어울리는 메일에만 넣는다. 보안·환불 메일에는 넣지 않는다. */
+  readonly still?: 'door' | 'dragon' | 'silk'
   readonly title: string
 }
 
 const FONT_STACK =
-  "Arial, 'Apple SD Gothic Neo', 'Noto Sans KR', Helvetica, sans-serif"
+  "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',Arial,sans-serif"
+const WORDMARK_STACK = 'Arial,Helvetica,sans-serif'
+
+const COLOR = {
+  ground: '#071419',
+  ink: '#f7f5eb',
+  body: '#d6d6ce',
+  small: '#a8b2b7',
+  line: '#22323a',
+  action: '#d91030',
+} as const
+
+/**
+ * 기본값은 가장 좁은 휴대폰에 맞춘다. `<style>` 을 지우는 메일 앱에서도 넘치지 않고,
+ * 지우지 않는 앱에서는 워드마크가 본문 폭까지 커진다.
+ *
+ * 폭 조건은 메일 칸이 아니라 브라우저 창 기준이다. 지메일 웹은 메뉴가 약 415px 를
+ * 차지하므로, 110px 워드마크(약 600px)는 창이 1100px 이상일 때만 쓴다.
+ *
+ * 지메일은 음수 margin 과 음수 text-indent 를 모두 지운다(2026-12-31 실제 발송으로 확인).
+ * 그래서 이름은 본문보다 조금 넓은 별도 표의 가운데에 놓아 양 끝을 맞춘다.
+ */
+const HEAD_STYLE = [
+  ':root{color-scheme:light dark;supported-color-schemes:light dark}',
+  // 휴대폰: 이름을 화면 가운데에 두면 양 끝이 본문 폭과 맞는다
+  '@media (max-width:440px){.wmc{padding:0!important;text-align:center!important}}',
+  '@media (min-width:320px){.wm{font-size:50px!important;line-height:44px!important}}',
+  '@media (min-width:360px){.wm{font-size:57px!important;line-height:50px!important}}',
+  '@media (min-width:375px){.wm{font-size:60px!important;line-height:52px!important}}',
+  '@media (min-width:390px){.wm{font-size:63px!important;line-height:54px!important}}',
+  '@media (min-width:402px){.wm{font-size:65px!important;line-height:56px!important}}',
+  '@media (min-width:412px){.wm{font-size:67px!important;line-height:58px!important}}',
+  '@media (min-width:430px){.wm{font-size:70px!important;line-height:60px!important}}',
+  '@media (min-width:900px){.wm{font-size:80px!important;line-height:68px!important}}',
+  '@media (min-width:1100px){.wmt{max-width:640px!important}.wmc{text-align:center!important}.wm{font-size:110px!important;line-height:92px!important}}',
+  '@media (min-width:640px){.outer{padding:56px 20px!important}.pad,.wmc{padding-left:0!important;padding-right:0!important}.title{font-size:34px!important;line-height:44px!important}.intro{font-size:18px!important;line-height:30px!important}.button{width:auto!important}}',
+].join('')
+
+/** 받은편지함 목록의 미리보기에 본문이 이어 붙지 않게 채우는 보이지 않는 글자. */
+const PREHEADER_FILL = '&#847;&zwnj;&nbsp;'.repeat(150)
 
 function escapeHtml(value: string): string {
   return value
@@ -87,14 +130,17 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#039;')
 }
 
+function originOf(href: string | undefined): string | undefined {
+  if (href === undefined || !URL.canParse(href)) return undefined
+  return new URL(href).origin
+}
+
 function actionButton(label: string, href: string): string {
-  const safeLabel = escapeHtml(label)
-  const safeHref = escapeHtml(href)
-  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:28px 0 24px">
-    <tr><td style="border-radius:12px;background:#ff4055">
-      <a href="${safeHref}" style="display:inline-block;padding:15px 24px;color:#ffffff;font-family:${FONT_STACK};font-size:14px;font-weight:800;line-height:20px;text-decoration:none">${safeLabel}</a>
-    </td></tr>
-  </table>`
+  return `<table role="presentation" class="button" width="100%" cellspacing="0" cellpadding="0" style="margin:28px 0 0">
+              <tr><td align="center" bgcolor="${COLOR.action}" style="border-radius:28px;background:${COLOR.action};mso-padding-alt:16px 36px">
+                <a href="${escapeHtml(href)}" style="display:block;padding:16px 36px;color:#ffffff;font-family:${FONT_STACK};font-size:17px;font-weight:700;line-height:24px;text-decoration:none">${escapeHtml(label)}</a>
+              </td></tr>
+            </table>`
 }
 
 function detailTable(rows: readonly DetailRow[]): string {
@@ -102,38 +148,41 @@ function detailTable(rows: readonly DetailRow[]): string {
   const body = rows
     .map(
       ({ label, value }) => `<tr>
-        <td style="padding:10px 0;color:#71808a;font-family:${FONT_STACK};font-size:12px;line-height:18px">${escapeHtml(label)}</td>
-        <td align="right" style="padding:10px 0;color:#f4f7f8;font-family:${FONT_STACK};font-size:13px;font-weight:700;line-height:18px">${escapeHtml(value)}</td>
-      </tr>`,
+                <td valign="top" style="padding:5px 24px 5px 0;color:${COLOR.small};font-family:${FONT_STACK};font-size:15px;line-height:24px;white-space:nowrap">${escapeHtml(label)}</td>
+                <td valign="top" style="padding:5px 0;color:${COLOR.ink};font-family:${FONT_STACK};font-size:15px;font-weight:700;line-height:24px">${escapeHtml(value)}</td>
+              </tr>`,
     )
     .join('')
-  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:26px 0 4px;border-top:1px solid #24333b;border-bottom:1px solid #24333b">${body}</table>`
+  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0 0">${body}</table>`
+}
+
+function stillImage(input: MailFrameInput): string {
+  const origin = originOf(input.action?.href)
+  if (input.still === undefined || origin === undefined) return ''
+  return `<tr><td bgcolor="${COLOR.ground}" style="padding:36px 0 0"><img src="${escapeHtml(`${origin}/brand/mail/${input.still}.jpg`)}" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>`
 }
 
 function mailFrame(input: MailFrameInput): string {
+  const english = input.locale === 'en'
   const copyrightYear = String(new Date().getUTCFullYear())
-  const safePreheader = escapeHtml(input.preheader)
-  const safeEyebrow = escapeHtml(input.eyebrow)
-  const safeTitle = escapeHtml(input.title)
-  const safeIntro = escapeHtml(input.intro)
-  const safeNotice = escapeHtml(input.notice)
-  const safeBrandDomain = escapeHtml(input.brandDomain)
-  const action =
+  const link = `color:${COLOR.body};text-decoration:underline`
+  const notes =
+    input.notes.length === 0
+      ? ''
+      : `<p style="margin:22px 0 0;color:${COLOR.small};font-family:${FONT_STACK};font-size:15px;line-height:25px;word-break:keep-all">${input.notes.map(escapeHtml).join('<br>')}</p>`
+  const fallback =
     input.action === undefined
       ? ''
-      : actionButton(input.action.label, input.action.href)
-  const fallbackLink =
-    input.action === undefined
-      ? ''
-      : `<p style="margin:0 0 24px;color:#71808a;font-family:${FONT_STACK};font-size:11px;line-height:18px">${
-          input.locale === 'en'
-            ? 'If the button does not work, copy this address into your browser:'
-            : '버튼이 작동하지 않으면 아래 주소를 브라우저에 붙여 넣어 주세요.'
-        }<br><a href="${escapeHtml(input.action.href)}" style="color:#9eabb2;text-decoration:underline;word-break:break-all">${escapeHtml(input.action.href)}</a></p>`
+      : `<p style="margin:0 0 20px">${
+          english
+            ? 'If the button does not work, open this link:'
+            : '버튼이 작동하지 않으면 아래 링크를 열어 주세요.'
+        }<br><a href="${escapeHtml(input.action.href)}" style="${link};word-break:break-all">${escapeHtml(input.action.href)}</a></p>`
+  const still = stillImage(input)
   const footerLink =
     input.footerLink === undefined
       ? ''
-      : `<br><a href="${escapeHtml(input.footerLink.href)}" style="color:#7e8b93;text-decoration:underline">${escapeHtml(input.footerLink.label)}</a>`
+      : `<a href="${escapeHtml(input.footerLink.href)}" style="${link}">${escapeHtml(input.footerLink.label)}</a><br>`
 
   return `<!doctype html>
 <html lang="${input.locale}">
@@ -141,41 +190,41 @@ function mailFrame(input: MailFrameInput): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
     <meta name="format-detection" content="telephone=no,address=no,email=no,date=no,url=no">
-    <title>${safeTitle}</title>
-    <style>@media only screen and (max-width:620px){.ilog-card{border-radius:0!important}.ilog-pad{padding-left:24px!important;padding-right:24px!important}.ilog-title{font-size:28px!important;line-height:34px!important}}</style>
+    <title>${escapeHtml(input.title)}</title>
+    <style>${HEAD_STYLE}</style>
+    <!--[if mso]><style>.wm{font-size:98px!important;line-height:86px!important}.title{font-size:34px!important;line-height:44px!important}.button{width:auto!important}</style><![endif]-->
   </head>
-  <body style="margin:0;padding:0;background:#071015;color:#f4f7f8;font-family:${FONT_STACK}">
-    <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent">${safePreheader}&#847;&zwnj;&nbsp;&#8199;&#65279;</div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;background:#071015">
-      <tr><td align="center" style="padding:42px 14px">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" class="ilog-card" style="width:100%;max-width:600px;border:1px solid #25343c;border-radius:24px;background:#0d171d;overflow:hidden">
-          <tr><td style="height:4px;background:#ff4055;font-size:0;line-height:0">&nbsp;</td></tr>
-          <tr><td class="ilog-pad" style="padding:30px 38px 20px">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-              <tr>
-                <td style="color:#ffffff;font-family:${FONT_STACK};font-size:26px;font-weight:900;letter-spacing:-1.2px">ILOG<span style="color:#ff4055">.</span></td>
-                <td align="right"><span style="display:inline-block;border:1px solid #33434b;border-radius:999px;padding:6px 10px;color:#91a0a8;font-family:${FONT_STACK};font-size:10px;font-weight:800;letter-spacing:1px">${safeEyebrow}</span></td>
-              </tr>
-            </table>
-          </td></tr>
-          <tr><td class="ilog-pad" style="padding:16px 38px 38px">
-            <p style="margin:0 0 12px;color:#ff6b7b;font-family:${FONT_STACK};font-size:11px;font-weight:900;letter-spacing:1.6px">STORIES BEGIN HERE</p>
-            <h1 class="ilog-title" style="margin:0 0 16px;color:#ffffff;font-family:${FONT_STACK};font-size:34px;font-weight:900;line-height:41px;letter-spacing:-1.6px">${safeTitle}</h1>
-            <p style="margin:0;color:#a9b4ba;font-family:${FONT_STACK};font-size:15px;line-height:25px">${safeIntro}</p>
-            ${action}
-            ${fallbackLink}
-            ${detailTable(input.details ?? [])}
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;border-radius:14px;background:#101f26">
-              <tr><td style="padding:16px 18px;color:#80909a;font-family:${FONT_STACK};font-size:11px;line-height:18px">${safeNotice}</td></tr>
-            </table>
+  <body style="margin:0;padding:0;background:${COLOR.ground};color:${COLOR.ink};font-family:${FONT_STACK};-webkit-text-size-adjust:100%">
+    <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(input.intro.replaceAll('\n', ' '))}${PREHEADER_FILL}</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="${COLOR.ground}" style="width:100%;background:${COLOR.ground}">
+      <tr><td align="center" class="outer" style="padding:28px 0 40px">
+        <!--[if mso]><table role="presentation" width="600" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+        <table role="presentation" class="wmt" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px">
+          <tr><td class="wmc" style="padding:0 24px;text-align:left">
+            <div class="wm" style="padding:0 0.087em 0 0;color:${COLOR.ink};font-family:${WORDMARK_STACK};font-size:48px;font-weight:700;letter-spacing:-0.055em;line-height:42px;white-space:nowrap">DREAMFIXO</div>
           </td></tr>
         </table>
-        <p style="margin:20px 0 0;color:#65747c;font-family:${FONT_STACK};font-size:11px;line-height:18px">© ${copyrightYear} ILOG · ${safeBrandDomain}<br>${
-          input.locale === 'en'
-            ? 'This service email was sent based on your activity on ILOG.'
-            : '본 메일은 ILOG 서비스 이용 내역에 따라 발송된 안내 메일입니다.'
-        }${footerLink}</p>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;table-layout:fixed;text-align:left">
+          <tr><td class="pad" style="padding:0 24px">
+            <h1 class="title" style="margin:36px 0 0;color:${COLOR.ink};font-family:${FONT_STACK};font-size:26px;font-weight:700;letter-spacing:-0.035em;line-height:36px;word-break:keep-all">${escapeHtml(input.title)}</h1>
+            <p class="intro" style="margin:12px 0 0;color:${COLOR.body};font-family:${FONT_STACK};font-size:17px;line-height:28px;word-break:keep-all;text-wrap:pretty">${escapeHtml(input.intro).replaceAll('\n', '<br>')}</p>
+            ${detailTable(input.details ?? [])}
+            ${input.action === undefined ? '' : actionButton(input.action.label, input.action.href)}
+            ${notes}
+          </td></tr>
+          ${still}
+          <tr><td class="pad" style="padding:${still === '' ? '36' : '28'}px 24px 0">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="${still === '' ? `border-top:1px solid ${COLOR.line};padding:24px 0 0` : 'padding:0'};color:${COLOR.small};font-family:${FONT_STACK};font-size:14px;line-height:23px;word-break:keep-all">
+              ${fallback}
+              ${footerLink}${english ? 'Replies to this address are not read. Contact' : '발신 전용 메일입니다. 문의'} <a href="${CONTACT_MAILTO}" style="${link}">${CONTACT_EMAIL}</a><br>
+              © ${copyrightYear} DREAMFIXO · <a href="https://${escapeHtml(input.brandDomain)}" style="${link}">${escapeHtml(input.brandDomain)}</a>
+            </td></tr></table>
+          </td></tr>
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
       </td></tr>
     </table>
   </body>
@@ -186,42 +235,34 @@ export function verificationTemplate(
   input: VerificationTemplateInput,
 ): RenderedMail {
   const english = input.locale === 'en'
-  const title = english ? 'Verify your email' : '이메일 인증을 완료해 주세요'
+  const title = english ? 'Verify your email' : '이메일 주소를 인증해 주세요'
   const intro = english
-    ? 'Complete this final step to protect your account and start discovering stories on ILOG.'
-    : '계정을 안전하게 보호하고 ILOG의 이야기를 만나기 위한 마지막 단계입니다.'
-  const expiry = english
-    ? 'This secure link expires in 24 hours and can only be used once.'
-    : '이 보안 링크는 24시간 동안 한 번만 사용할 수 있습니다.'
-  const ignore = english
-    ? 'If you did not create an ILOG account, you can safely ignore this email.'
-    : '직접 가입하지 않았다면 이 메일을 안전하게 무시하셔도 됩니다.'
+    ? 'This completes your Dreamfixo sign-up.'
+    : '인증하면 드림픽소 가입이 완료됩니다.'
+  const notes = english
+    ? [
+        'The link works once, within 24 hours.',
+        'If you did not sign up, please ignore this email.',
+      ]
+    : [
+        '링크는 24시간 동안 한 번만 사용할 수 있습니다.',
+        '직접 가입하지 않았다면 이 메일을 무시해 주세요.',
+      ]
   return {
     subject: english
-      ? '[ILOG] Verify your email'
-      : '[ILOG] 이메일 인증을 완료해 주세요',
-    text: [title, '', intro, input.href, '', expiry, ignore].join('\n'),
+      ? '[Dreamfixo] Verify your email'
+      : '[드림픽소] 이메일 주소를 인증해 주세요',
+    text: [title, '', intro, input.href, '', ...notes].join('\n'),
     html: mailFrame({
-      brandDomain: input.brandDomain ?? 'ilog.info',
+      brandDomain: input.brandDomain ?? 'dreamfixo.com',
       action: {
         href: input.href,
         label: english ? 'Verify email' : '이메일 인증하기',
       },
-      details: [
-        {
-          label: english ? 'Link validity' : '링크 유효시간',
-          value: english ? '24 hours' : '24시간',
-        },
-        {
-          label: english ? 'Usage' : '사용 횟수',
-          value: english ? 'One time' : '1회',
-        },
-      ],
-      eyebrow: 'ACCOUNT VERIFY',
       intro,
       locale: input.locale,
-      notice: ignore,
-      preheader: intro,
+      notes,
+      still: 'door',
       title,
     }),
   }
@@ -236,37 +277,31 @@ export function passwordResetTemplate(
     ? 'Create a new password'
     : '새 비밀번호를 설정해 주세요'
   const intro = english
-    ? 'Use the secure link below to update your ILOG password.'
-    : '아래 보안 링크를 통해 ILOG 계정의 비밀번호를 새로 설정할 수 있습니다.'
-  const ignore = english
-    ? 'If you did not request this change, ignore this email. Your password will remain unchanged.'
-    : '직접 요청하지 않았다면 이 메일을 무시해 주세요. 기존 비밀번호는 변경되지 않습니다.'
+    ? 'Use the button to change your Dreamfixo password.'
+    : '버튼을 눌러 비밀번호를 바꿔 주세요.'
+  const notes = english
+    ? [
+        'The link works once, within 1 hour.',
+        'If you did not ask for this, ignore this email. Your password stays the same.',
+      ]
+    : [
+        '링크는 1시간 동안 한 번만 사용할 수 있습니다.',
+        '직접 요청하지 않았다면 이 메일을 무시해 주세요. 비밀번호는 바뀌지 않습니다.',
+      ]
   return {
     subject: english
-      ? '[ILOG] Reset your password'
-      : '[ILOG] 비밀번호를 재설정해 주세요',
-    text: [title, '', intro, input.href, '', ignore].join('\n'),
+      ? '[Dreamfixo] Reset your password'
+      : '[드림픽소] 비밀번호를 재설정해 주세요',
+    text: [title, '', intro, input.href, '', ...notes].join('\n'),
     html: mailFrame({
-      brandDomain: input.brandDomain ?? 'ilog.info',
+      brandDomain: input.brandDomain ?? 'dreamfixo.com',
       action: {
         href: input.href,
-        label: english ? 'Reset password' : '비밀번호 재설정',
+        label: english ? 'Reset password' : '비밀번호 재설정하기',
       },
-      details: [
-        {
-          label: english ? 'Link validity' : '링크 유효시간',
-          value: english ? '1 hour' : '1시간',
-        },
-        {
-          label: english ? 'Security' : '보안 정책',
-          value: english ? 'One-time link' : '일회용 링크',
-        },
-      ],
-      eyebrow: 'ACCOUNT SECURITY',
       intro,
       locale,
-      notice: ignore,
-      preheader: intro,
+      notes,
       title,
     }),
   }
@@ -279,17 +314,23 @@ export function accountDeletionCancelTemplate(
   const english = locale === 'en'
   const title = english
     ? 'Your account deletion is scheduled'
-    : '계정 탈퇴가 예약되었습니다'
+    : '회원탈퇴가 예약되었습니다'
   const intro = english
-    ? 'Your profile and works are now private. You can restore the account using the secure link below before permanent deletion.'
-    : '프로필과 작품은 지금부터 비공개 상태입니다. 영구 삭제 전까지 아래 보안 링크로 계정을 복구할 수 있습니다.'
-  const notice = english
-    ? 'If you requested deletion, no action is needed. This one-time recovery link expires when permanent deletion begins.'
-    : '직접 탈퇴를 요청했다면 별도 조치는 필요하지 않습니다. 이 일회용 복구 링크는 영구 삭제가 시작되면 만료됩니다.'
+    ? 'Your profile and works are now private.\nYou can restore the account before it is deleted.'
+    : '프로필과 작품은 지금 비공개입니다.\n영구 삭제 전까지 복구할 수 있습니다.'
+  const notes = english
+    ? [
+        'The recovery link works once.',
+        'If you want your account deleted, there is nothing more to do.',
+      ]
+    : [
+        '복구 링크는 한 번만 사용할 수 있습니다.',
+        '탈퇴를 원하신다면 따로 하실 일은 없습니다.',
+      ]
   return {
     subject: english
-      ? '[ILOG] Account deletion scheduled'
-      : '[ILOG] 계정 탈퇴 예약 및 복구 안내',
+      ? '[Dreamfixo] Account deletion scheduled'
+      : '[드림픽소] 회원탈퇴 예약 및 복구 안내',
     text: [
       title,
       '',
@@ -297,10 +338,10 @@ export function accountDeletionCancelTemplate(
       input.href,
       '',
       `${english ? 'Permanent deletion' : '영구 삭제 예정'}: ${input.purgeDate}`,
-      notice,
+      ...notes,
     ].join('\n'),
     html: mailFrame({
-      brandDomain: input.brandDomain ?? 'ilog.info',
+      brandDomain: input.brandDomain ?? 'dreamfixo.com',
       action: {
         href: input.href,
         label: english ? 'Restore my account' : '계정 복구하기',
@@ -310,16 +351,10 @@ export function accountDeletionCancelTemplate(
           label: english ? 'Permanent deletion' : '영구 삭제 예정',
           value: input.purgeDate,
         },
-        {
-          label: english ? 'Recovery link' : '복구 링크',
-          value: english ? 'One time' : '1회 사용',
-        },
       ],
-      eyebrow: 'ACCOUNT RECOVERY',
       intro,
       locale,
-      notice,
-      preheader: intro,
+      notes,
       title,
     }),
   }
@@ -328,39 +363,28 @@ export function accountDeletionCancelTemplate(
 export function welcomeTemplate(input: WelcomeTemplateInput): RenderedMail {
   const locale = input.locale ?? 'ko'
   const english = locale === 'en'
-  const title = english ? 'Welcome to ILOG' : 'ILOG에 오신 것을 환영합니다'
+  const title = english ? 'Welcome to Dreamfixo' : '가입을 환영합니다'
   const intro = english
-    ? `Your account @${input.handle} is ready. Find a story worth remembering and begin your own journey.`
-    : `@${input.handle} 계정이 준비되었습니다. 오래 기억할 이야기를 발견하고 나만의 여정을 시작해 보세요.`
-  const notice = english
-    ? 'You can update your profile and notification preferences at any time in Account settings.'
-    : '계정 설정에서 프로필과 알림 수신 정보를 언제든 변경할 수 있습니다.'
+    ? `Your account @${input.handle} is ready.\nYou can start watching now.`
+    : `@${input.handle} 계정이 준비되었습니다.\n이제 작품을 감상할 수 있습니다.`
+  const notes = english
+    ? ['You can change your profile and alerts in Account settings.']
+    : ['프로필과 알림은 계정 설정에서 바꿀 수 있습니다.']
   return {
     subject: english
-      ? '[ILOG] Your story starts here'
-      : '[ILOG] 이제 당신의 이야기를 시작하세요',
-    text: [title, '', intro, '', input.href, '', notice].join('\n'),
+      ? '[Dreamfixo] Your account is ready'
+      : '[드림픽소] 가입을 환영합니다',
+    text: [title, '', intro, '', input.href, '', ...notes].join('\n'),
     html: mailFrame({
-      brandDomain: input.brandDomain ?? 'ilog.info',
+      brandDomain: input.brandDomain ?? 'dreamfixo.com',
       action: {
         href: input.href,
-        label: english ? 'Explore ILOG' : 'ILOG 둘러보기',
+        label: english ? 'Explore Dreamfixo' : '드림픽소 둘러보기',
       },
-      details: [
-        {
-          label: english ? 'Account' : '계정',
-          value: `@${input.handle}`,
-        },
-        {
-          label: english ? 'Status' : '상태',
-          value: english ? 'Verified' : '인증 완료',
-        },
-      ],
-      eyebrow: 'WELCOME',
       intro,
       locale,
-      notice,
-      preheader: intro,
+      notes,
+      still: 'silk',
       title,
     }),
   }
@@ -373,51 +397,49 @@ export function refundTemplate(input: RefundTemplateInput): RenderedMail {
   const title = completed
     ? english
       ? 'Your refund is complete'
-      : '환불 처리가 완료되었습니다'
+      : '환불이 완료되었습니다'
     : english
       ? 'We received your refund request'
       : '환불 요청을 접수했습니다'
   const intro = completed
     ? english
       ? 'The refund has been returned to your original payment method.'
-      : '결제에 사용한 수단으로 환불 처리를 완료했습니다.'
+      : '결제하신 수단으로 환불했습니다.'
     : english
       ? 'We are reviewing your request and will notify you when processing is complete.'
-      : '요청 내용을 확인하고 있으며 처리가 완료되면 다시 안내해 드리겠습니다.'
+      : '확인이 끝나면 다시 알려 드리겠습니다.'
   const notice = english
     ? 'The time until the amount appears may vary depending on your card issuer or payment provider.'
-    : '실제 환급 금액이 표시되는 시점은 카드사 또는 결제수단에 따라 달라질 수 있습니다.'
+    : '환불 금액이 표시되는 시점은 카드사나 결제 수단에 따라 다를 수 있습니다.'
   return {
-    subject: english ? `[ILOG] ${title}` : `[ILOG] ${title}`,
+    subject: english ? `[Dreamfixo] ${title}` : `[드림픽소] ${title}`,
     text: [
       title,
       '',
       intro,
       '',
-      `${english ? 'Reference' : '환불번호'}: ${input.reference}`,
-      `${english ? 'Amount' : '환불금액'}: ${input.amount}`,
-      `${english ? 'Processed at' : '처리일시'}: ${input.processedAt}`,
+      `${english ? 'Reference' : '환불 번호'}: ${input.reference}`,
+      `${english ? 'Amount' : '환불 금액'}: ${input.amount}`,
+      `${english ? 'Processed at' : '처리 일시'}: ${input.processedAt}`,
       '',
       notice,
     ].join('\n'),
     html: mailFrame({
-      brandDomain: input.brandDomain ?? 'ilog.info',
+      brandDomain: input.brandDomain ?? 'dreamfixo.com',
       details: [
         {
-          label: english ? 'Reference' : '환불번호',
+          label: english ? 'Reference' : '환불 번호',
           value: input.reference,
         },
-        { label: english ? 'Amount' : '환불금액', value: input.amount },
+        { label: english ? 'Amount' : '환불 금액', value: input.amount },
         {
-          label: english ? 'Processed at' : '처리일시',
+          label: english ? 'Processed at' : '처리 일시',
           value: input.processedAt,
         },
       ],
-      eyebrow: 'PAYMENT UPDATE',
       intro,
       locale,
-      notice,
-      preheader: intro,
+      notes: [notice],
       title,
     }),
   }
@@ -428,8 +450,8 @@ export function eventTemplate(input: EventTemplateInput): RenderedMail {
   const english = locale === 'en'
   const intro = input.summary
   const notice = english
-    ? 'This announcement was sent because you opted in to ILOG event updates.'
-    : 'ILOG 이벤트 정보 수신에 동의한 회원에게 발송된 안내입니다.'
+    ? 'This announcement was sent because you opted in to Dreamfixo event updates.'
+    : '드림픽소 이벤트 정보 수신에 동의한 회원에게 발송된 안내입니다.'
   const details =
     input.startsAt === undefined
       ? []
@@ -440,7 +462,7 @@ export function eventTemplate(input: EventTemplateInput): RenderedMail {
           },
         ]
   return {
-    subject: `[ILOG] ${input.title}`,
+    subject: `[${english ? 'Dreamfixo' : '드림픽소'}] ${input.title}`,
     text: [
       input.title,
       '',
@@ -455,13 +477,12 @@ export function eventTemplate(input: EventTemplateInput): RenderedMail {
       input.unsubscribeHref,
     ].join('\n'),
     html: mailFrame({
-      brandDomain: input.brandDomain ?? 'ilog.info',
+      brandDomain: input.brandDomain ?? 'dreamfixo.com',
       action: {
         href: input.href,
         label: english ? 'View event' : '이벤트 확인하기',
       },
       details,
-      eyebrow: 'ILOG EVENT',
       footerLink: {
         href: input.unsubscribeHref,
         label: english
@@ -470,8 +491,8 @@ export function eventTemplate(input: EventTemplateInput): RenderedMail {
       },
       intro,
       locale,
-      notice,
-      preheader: intro,
+      notes: [notice],
+      still: 'dragon',
       title: input.title,
     }),
   }

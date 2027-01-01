@@ -10,7 +10,7 @@ import { Uploader } from '@/src/components/upload/Uploader'
 import { getStudioMediaLibrary } from '@/src/services/studio/get-studio-dashboard'
 
 export const metadata: Metadata = {
-  title: '원본 보관함 · ILOG',
+  title: '원본 보관함',
 }
 
 export default async function UploadPage(): Promise<ReactNode> {

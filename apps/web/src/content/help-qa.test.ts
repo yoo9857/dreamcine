@@ -29,9 +29,13 @@ describe('help qa', () => {
     expect(works.entry?.id).toBe('works')
     expect(works.entry?.answer).toContain('9:16')
 
+    // 예전 이름으로 물어도 같은 답이 나온다.
+    for (const name of ['드림픽소', 'Dreamfixo', 'ilog', '아이로그'])
+      expect(matchHelpEntry(`${name}는 뭐예요?`).entry?.id).toBe('about')
+
     const price = matchHelpEntry('멤버십 요금이 얼마인가요?')
     expect(price.entry?.id).toBe('membership')
-    expect(price.entry?.answer).toContain('6,900원')
+    expect(price.entry?.answer).toContain('모두 무료')
 
     const higgsfield = matchHelpEntry('힉스필드 작품 어디서 봐요?')
     expect(higgsfield.entry?.id).toBe('higgsfield')
@@ -65,6 +69,6 @@ describe('help qa', () => {
   it('sends an uncovered question to support', () => {
     const match = matchHelpEntry('비트코인 시세 알려줘')
     expect(match.entry).toBeNull()
-    expect(HELP_FALLBACK_ANSWER).toContain('ilogworld@gmail.com으로')
+    expect(HELP_FALLBACK_ANSWER).toContain('dreamfixo365@gmail.com으로')
   })
 })

@@ -38,15 +38,15 @@ for (const viewport of [
     expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
     expect(box.y).toBeGreaterThan(0)
     await panel
-      .getByRole('button', { name: 'ilog가 어떤 서비스인가요?' })
+      .getByRole('button', { name: '드림픽소가 어떤 서비스인가요?' })
       .click()
     await expect(panel.getByText(/AI 드라마와 AI 영화/)).toBeVisible()
     await expect(
-      panel.getByRole('link', { name: 'ilog 소개' }),
+      panel.getByRole('link', { name: '드림픽소 소개' }),
     ).toHaveAttribute('href', '/about')
     await panel.getByRole('button', { name: '대화 삭제' }).click()
     await expect(
-      panel.getByRole('button', { name: 'ilog가 어떤 서비스인가요?' }),
+      panel.getByRole('button', { name: '드림픽소가 어떤 서비스인가요?' }),
     ).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(panel).toHaveCount(0)

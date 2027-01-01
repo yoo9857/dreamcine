@@ -17,7 +17,7 @@ test('home serves canonical identity and useful content before JavaScript', asyn
   expect(response.status()).toBe(200)
   const html = await response.text()
   expect(html).toContain('AI 영화와 드라마')
-  expect(html).toContain('ilog는 어떤 서비스인가요?')
+  expect(html).toContain('드림픽소는 어떤 서비스인가요?')
   expect(html).toContain('rel="canonical"')
   expect(html).toContain(`${baseURL ?? 'http://127.0.0.1:3000'}/`)
   expect(html).toContain('application/ld+json')
@@ -89,7 +89,7 @@ for (const width of [390, 1440]) {
     const page = await context.newPage()
     await page.goto(baseURL ?? '/', { waitUntil: 'domcontentloaded' })
     const faq = page.locator('.guest-faq')
-    await faq.getByText('ilog는 어떤 서비스인가요?').click()
+    await faq.getByText('드림픽소는 어떤 서비스인가요?').click()
     await expect(faq.locator('details').first()).toHaveAttribute('open', '')
     await expect(faq.locator('details').first().locator('p')).toBeVisible()
     expect(

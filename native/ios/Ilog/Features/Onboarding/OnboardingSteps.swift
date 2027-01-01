@@ -20,7 +20,7 @@ struct AudienceStep: View {
         VStack(spacing: 24) {
             StepHeading(title: "관람 연령을 골라 주세요", message: "나이에 맞는 작품만 보여 드려요.\n설정에서 언제든 바꿀 수 있어요.")
             AudiencePicker(selection: $selection)
-            Text("ilog의 모든 작품에는 전체, 12, 15, 19세 등급이 붙어 있어요. 19세 이상 작품은 로그인하고 생년월일을 확인한 뒤에 볼 수 있어요.")
+            Text("드림픽소의 모든 작품에는 전체, 12, 15, 19세 등급이 붙어 있어요. 19세 이상 작품은 로그인하고 생년월일을 확인한 뒤에 볼 수 있어요.")
                 .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
         }
     }

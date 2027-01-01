@@ -39,7 +39,7 @@ struct MembershipView: View {
     private var header: some View {
         VStack(spacing: 7) {
             Image(systemName: "crown.fill").font(.system(size: 38)).foregroundStyle(Theme.vipGradient).accessibilityHidden(true)
-            Text(rewards.isVip ? "VIP를 이용하고 있어요" : "ilog VIP").font(.title.weight(.heavy)).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
+            Text(rewards.isVip ? "VIP를 이용하고 있어요" : "드림픽소 VIP").font(.title.weight(.heavy)).foregroundStyle(Theme.text).accessibilityAddTraits(.isHeader)
             Text(rewards.isVip ? period : "모든 드라마를 끊김 없이, 가장 선명하게").font(.subheadline).foregroundStyle(Theme.secondary).multilineTextAlignment(.center)
         }
         .padding(.top, 2)

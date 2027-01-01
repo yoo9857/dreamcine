@@ -211,7 +211,7 @@
 .barMark.wordmark {
   margin-left: -0.086em;
   padding-right: 0.3em;
-  font-size: 28px;
+  font-size: 21px;
 }
 .barCall {
   color: var(--ink);
@@ -338,7 +338,7 @@
 /* 글자 상자가 아니라 글자 자체가 기준선에 닿게 옮긴다. */
 .landingMark {
   margin: 0 0 0.016em -0.086em;
-  font-size: clamp(120px, 21vw, 350px);
+  font-size: clamp(56px, 8.8vw, 147px);
   user-select: none;
 }
 .landingCard .lead,
@@ -952,7 +952,7 @@
     padding: 48px var(--x) 32px;
   }
   .landingMark {
-    font-size: clamp(110px, min(32vw, 30vh), 225px);
+    font-size: clamp(48px, min(15.6vw, 20vh), 118px);
   }
   .guide {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);

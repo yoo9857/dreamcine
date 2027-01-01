@@ -2,7 +2,7 @@
 
 ## Kintarowwards
 
-The `/about` experience is an original ilog adaptation informed by the
+The `/about` experience is an original Dreamfixo adaptation informed by the
 layout and interaction concepts in
 [xkintaro/kintarowwwards](https://github.com/xkintaro/kintarowwwards), pinned at
 commit `addd7d0806497ef0820b4ebc851fb7f4dcf81498`.
@@ -31,7 +31,7 @@ SOFTWARE.
 
 ## Codrops motion references
 
-The shared cinematic hero system is an original ilog implementation informed
+The shared cinematic hero system is an original Dreamfixo implementation informed
 by the scroll-linked typography, rotation, and masking concepts demonstrated in
 [Codrops/ScrollTextMotion](https://github.com/codrops/ScrollTextMotion),
 [Codrops/RotatingOnScrollAnimations](https://github.com/codrops/RotatingOnScrollAnimations),

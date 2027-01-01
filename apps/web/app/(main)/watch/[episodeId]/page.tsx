@@ -61,7 +61,7 @@ function previewItem(
   title: string,
   image: string,
   seconds: number,
-  creator = 'ILOG ORIGINAL',
+  creator = 'DREAMFIXO ORIGINAL',
 ): FeedItem {
   return {
     episodeId: `preview-${id}`,
