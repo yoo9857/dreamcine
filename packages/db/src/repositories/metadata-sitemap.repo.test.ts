@@ -14,6 +14,7 @@ vi.mock('../client.js', () => ({
 }))
 
 import {
+  listRssEpisodes,
   listSitemapEpisodes,
   listSitemapSeries,
   listSitemapTags,
@@ -86,6 +87,52 @@ describe('sitemap publication boundaries', () => {
     queries.tag.mockResolvedValue([{ name: 'AI 영화' }])
     expect(await listSitemapTags(10)).toEqual([
       { path: '/tags/AI%20%EC%98%81%ED%99%94' },
+    ])
+  })
+  it('announces only released public works of active creators in the rss feed', async () => {
+    await listRssEpisodes(50)
+    expect(queries.episode).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          status: 'PUBLISHED',
+          visibility: 'PUBLIC',
+          deletedAt: null,
+          publishedAt: { lte: publishedBefore },
+          series: {
+            deletedAt: null,
+            visibility: 'PUBLIC',
+            owner: { deletedAt: null, status: 'ACTIVE' },
+          },
+        },
+        take: 50,
+      }),
+    )
+  })
+  it('keeps the picture of an age-limited work out of the rss feed', async () => {
+    const row = {
+      id: 'one',
+      title: 'title',
+      description: null,
+      thumbKey: null,
+      ogImageKey: null,
+      ageRating: 'A15',
+      canonicalPath: null,
+      publishedAt: publishedBefore,
+      asset: { posterKey: 'thumbs/asset/poster.jpg' },
+      series: { title: 'series', owner: { displayName: 'creator' } },
+    }
+    queries.episode.mockResolvedValue([row, { ...row, ageRating: 'A19' }])
+    expect(await listRssEpisodes(50)).toEqual([
+      {
+        path: '/watch/one',
+        title: 'title',
+        description: null,
+        seriesTitle: 'series',
+        creatorName: 'creator',
+        imageKey: 'thumbs/asset/poster.jpg',
+        publishedAt: '2026-10-14T00:00:00.000Z',
+      },
+      expect.objectContaining({ imageKey: null }),
     ])
   })
 })

@@ -52,6 +52,18 @@ test('private redirects carry noindex while robots permits public discovery', as
   expect(text).not.toContain('Disallow: /works')
 })
 
+test('rss feed is served and announced on the home page', async ({
+  request,
+}) => {
+  const response = await request.get('/feed.xml')
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('application/rss+xml')
+  expect(await response.text()).toContain('<rss version="2.0"')
+  expect(await (await request.get('/')).text()).toContain(
+    'type="application/rss+xml"',
+  )
+})
+
 test('social image is a real 1200 × 630 PNG', async ({ request }) => {
   const home = await request.get('/')
   const html = await home.text()

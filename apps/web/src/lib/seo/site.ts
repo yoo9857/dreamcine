@@ -9,6 +9,7 @@ export const SITE_TITLE =
   '드림픽소(Dreamfixo) | AI 영화·드라마와 크리에이터를 만나는 영상 플랫폼'
 export const SITE_DESCRIPTION =
   '드림픽소는 AI 영화와 드라마, 새로운 영상 작품을 발견하고 크리에이터와 소통하는 영상 플랫폼입니다. 작품을 감상하고 좋아요와 리뷰를 남기거나, 나만의 시리즈와 에피소드를 공개하세요.'
+export const RSS_PATH = '/feed.xml'
 export const DEFAULT_OG_IMAGE = `${ogImage.path}?v=${ogImage.revision}`
 export const DEFAULT_OG_ALT = ogImage.alt
 
@@ -76,7 +77,14 @@ export function homeMetadata(): Metadata {
   return {
     title: { absolute: SITE_TITLE },
     description: SITE_DESCRIPTION,
-    ...(canonical === null ? {} : { alternates: { canonical } }),
+    ...(canonical === null
+      ? {}
+      : {
+          alternates: {
+            canonical,
+            types: { 'application/rss+xml': absoluteUrlOrNull(RSS_PATH) },
+          },
+        }),
     openGraph: {
       type: 'website',
       title: SITE_TITLE,

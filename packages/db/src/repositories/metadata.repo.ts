@@ -231,6 +231,77 @@ export function listSitemapEpisodes(limit: number): Promise<SitemapEntry[]> {
   })
 }
 
+/** RSS 한 항목. 날짜는 캐시(JSON)를 거쳐도 같은 값이 되도록 문자열로 둔다. */
+export interface RssEpisode {
+  readonly path: string
+  readonly title: string
+  readonly description: string | null
+  readonly seriesTitle: string
+  readonly creatorName: string
+  readonly imageKey: string | null
+  readonly publishedAt: string
+}
+
+/**
+ * 공개 범위는 sitemap 과 같고, 정지·탈퇴한 작가의 작품은 뺀다. RSS 는 구독기가
+ * 내용을 복사해 가므로 나중에 거둬들일 수 없다. 청소년 관람불가 작품은 나이
+ * 확인 없이 그림이 보이지 않도록 그림만 뺀다.
+ */
+export function listRssEpisodes(limit: number): Promise<RssEpisode[]> {
+  return executeDb(async () => {
+    const rows = await db.episode.findMany({
+      where: {
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
+        deletedAt: null,
+        publishedAt: { lte: new Date() },
+        series: {
+          deletedAt: null,
+          visibility: 'PUBLIC',
+          owner: { deletedAt: null, status: 'ACTIVE' },
+        },
+      },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        thumbKey: true,
+        ogImageKey: true,
+        ageRating: true,
+        canonicalPath: true,
+        publishedAt: true,
+        asset: { select: { posterKey: true } },
+        series: {
+          select: { title: true, owner: { select: { displayName: true } } },
+        },
+      },
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+    })
+    return rows.flatMap((row) =>
+      row.publishedAt === null
+        ? []
+        : [
+            {
+              path: row.canonicalPath ?? `/watch/${row.id}`,
+              title: row.title,
+              description: row.description,
+              seriesTitle: row.series.title,
+              creatorName: row.series.owner.displayName,
+              imageKey:
+                row.ageRating === 'A19'
+                  ? null
+                  : (row.ogImageKey ??
+                    row.thumbKey ??
+                    row.asset?.posterKey ??
+                    null),
+              publishedAt: row.publishedAt.toISOString(),
+            },
+          ],
+    )
+  })
+}
+
 export function listSitemapSeries(limit: number): Promise<SitemapEntry[]> {
   return executeDb(async () => {
     const rows = await db.series.findMany({
