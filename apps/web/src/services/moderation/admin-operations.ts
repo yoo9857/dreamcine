@@ -21,9 +21,10 @@ import {
   updateAssetStatus,
   updateCreatorApplicationStatus,
 } from '@aidream/db'
-import { QUEUE, retryJob } from '@aidream/queue'
 
 import type { RouteSession } from '@/src/auth/types'
+
+import { requeueTranscode } from '../asset/requeue-transcode'
 
 type CreatorApplicationStatus =
   | 'SUBMITTED'
@@ -163,5 +164,5 @@ export async function retryAdminAsset(
     errorCode: null,
     errorDetail: null,
   })
-  await retryJob(QUEUE.VIDEO_TRANSCODE, assetId, { assetId })
+  await requeueTranscode(assetId)
 }

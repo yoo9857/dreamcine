@@ -149,6 +149,8 @@ echo "=== DB 연결 수 ==="; docker exec postgres psql -U $PGUSER -d $PGDATABAS
    - 레이트리밋: fail-open 이므로 서비스 계속 (07 §8)
    - 캐시: DB 직접 조회로 계속 (성능 저하)
    - 큐: ★ 잡 유실. 복구 후 recover-stuck 이 PENDING 자산 재발행
+   - 웹 요청: 큐를 2초만 기다리고 답한다. 보낸 잡은 웹이 켜져 있는 동안
+     Redis 가 돌아오면 나간다. 작품 삭제는 재생 파일을 웹이 바로 지운다
    - 조회수 버퍼: 유실 수용
 4. 복구 후 확인:
    scripts/ops/queue-status.sh   # 큐가 다시 소비되는가

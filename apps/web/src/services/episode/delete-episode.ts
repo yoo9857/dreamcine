@@ -1,9 +1,9 @@
 import { AppError, can, checkEpisodeTransition } from '@aidream/core'
 import { findEpisodeForTransition, transitionEpisode } from '@aidream/db'
-import { QUEUE } from '@aidream/queue'
 
 import type { RouteSession } from '@/src/auth/types'
-import { enqueue } from '@/src/lib/enqueue'
+
+import { removeEpisodeMedia } from './remove-episode-media'
 
 export async function deleteEpisode(
   episodeId: string,
@@ -38,13 +38,6 @@ export async function deleteEpisode(
   if (!verdict.ok) throw new AppError(verdict.code)
   await transitionEpisode(record.episode.id, 'REMOVED', verdict.patch)
   if (record.episode.assetId !== null) {
-    await enqueue(
-      QUEUE.EPISODE_MEDIA_DELETE,
-      { assetId: record.episode.assetId },
-      {
-        jobId: `episode-media-delete-${record.episode.assetId}`,
-        attempts: 3,
-      },
-    )
+    await removeEpisodeMedia(record.episode.assetId)
   }
 }
