@@ -7,10 +7,11 @@ import {
   findUserById,
   requestAccountDeletion,
 } from '@aidream/db'
-import { enqueue, QUEUE } from '@aidream/queue'
+import { QUEUE } from '@aidream/queue'
 
 import { APPLE_PROVIDER, revokeAppleToken } from '@/src/auth/apple'
 import { verifyPassword } from '@/src/auth/password'
+import { enqueue } from '@/src/lib/enqueue'
 import { getLogger } from '@/src/lib/logger'
 import {
   mailTransportConfigured,

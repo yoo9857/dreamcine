@@ -1,4 +1,4 @@
-import type { VideoAsset } from '@aidream/core'
+import { AppError, type VideoAsset } from '@aidream/core'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RouteSession } from '@/src/auth/types'
@@ -108,7 +108,6 @@ describe('getAssetStatus', () => {
   })
 
   it('Redis 오류는 AppError일 때 진행률 0으로 폴백한다', async () => {
-    const { AppError } = await import('@aidream/core')
     mocks.get.mockRejectedValue(new AppError('E_QUEUE_UNAVAILABLE'))
     await expect(getAssetStatus(SESSION, ASSET.id)).resolves.toMatchObject({
       progress: 0,
@@ -141,6 +140,16 @@ describe('retryAsset', () => {
     })
     expect(mocks.retryJob).toHaveBeenCalledWith('video.transcode', ASSET.id, {
       assetId: ASSET.id,
+    })
+  })
+
+  it('큐가 응답하지 않아도 이미 PENDING 으로 바뀐 재시도를 받아들인다', async () => {
+    mocks.findAsset.mockResolvedValue({ ...ASSET, status: 'FAILED' })
+    mocks.retryJob.mockRejectedValue(new AppError('E_QUEUE_UNAVAILABLE'))
+
+    await expect(retryAsset(SESSION, ASSET.id)).resolves.toEqual({
+      id: ASSET.id,
+      status: 'PENDING',
     })
   })
 

@@ -1,9 +1,9 @@
 import { AppError, can } from '@aidream/core'
 import { softDeleteSeriesCascade, findSeriesById } from '@aidream/db'
-import { QUEUE } from '@aidream/queue'
 
 import type { RouteSession } from '@/src/auth/types'
-import { enqueue } from '@/src/lib/enqueue'
+
+import { removeEpisodeMedia } from '../episode/remove-episode-media'
 
 export async function deleteSeries(
   seriesId: string,
@@ -21,13 +21,5 @@ export async function deleteSeries(
     throw new AppError('E_PERM_NOT_OWNER')
   }
   const deleted = await softDeleteSeriesCascade(series.id)
-  await Promise.all(
-    deleted.assetIds.map((assetId) =>
-      enqueue(
-        QUEUE.EPISODE_MEDIA_DELETE,
-        { assetId },
-        { jobId: `episode-media-delete-${assetId}`, attempts: 3 },
-      ),
-    ),
-  )
+  await Promise.all(deleted.assetIds.map(removeEpisodeMedia))
 }

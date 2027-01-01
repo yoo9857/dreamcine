@@ -4,9 +4,10 @@ import {
   findUploadSessionById,
   updateAssetStatus,
 } from '@aidream/db'
-import { QUEUE, retryJob } from '@aidream/queue'
 
 import type { RouteSession } from '@/src/auth/types'
+
+import { requeueTranscode } from './requeue-transcode'
 
 export async function retryAsset(
   session: RouteSession,
@@ -35,6 +36,6 @@ export async function retryAsset(
     errorCode: null,
     errorDetail: null,
   })
-  await retryJob(QUEUE.VIDEO_TRANSCODE, assetId, { assetId })
+  await requeueTranscode(assetId)
   return { id: assetId, status: 'PENDING' }
 }
