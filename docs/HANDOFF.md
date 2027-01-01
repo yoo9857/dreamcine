@@ -7,7 +7,8 @@
 
 - 화면, 메일, 앱에 보이는 이름은 한국어 `드림픽소`, 영어 `Dreamfixo`, 대문자 장식 `DREAMFIXO`로 쓴다. 12월 31일에 정했던 젠피소드(Genpisode)는 다른 곳이 쓰고 있어 쓰지 않는다. 공식 문의 메일은 `dreamfixo365@gmail.com`이며, 값은 `apps/web/src/content/contact.ts`에 있다.
 - 사이트 주소는 `https://dreamfixo.com`이다. `ilog.info`는 더 이상 쓰지 않는다.
-- **아직 옛 값인 것.** 메일 발신 주소 `noreply@ilog.info`는 dreamfixo.com을 Resend에 등록한 뒤 바꾼다. 그때까지 `ilog.info`의 메일 DNS 값을 지우지 않는다. 로고, 아이콘, 공유 그림은 새 로고가 정해지면 바꾼다.
+- 메일은 `noreply@dreamfixo.com`에서 나간다. 옛 도메인은 Resend에서 지웠고, 새 DNS 값은 `docs/RESEND_DNS_SETUP.md`에 있다.
+- **아직 옛 값인 것.** 로고, 아이콘, 공유 그림은 새 로고가 정해지면 바꾼다.
 - **바꾸지 않는 것.** 브라우저 저장 키(`ilog:*`), 스타일 이름과 파일 이름, 앱 번들 ID `kr.signpost.ilog`와 URL 스킴 `ilog://`. 바꾸면 임시 저장, 구독, 로그인이 끊긴다.
 - 아래 기록의 ilog는 당시 이름이다.
 

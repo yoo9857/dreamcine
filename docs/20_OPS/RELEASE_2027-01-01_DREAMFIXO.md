@@ -9,10 +9,12 @@
 - **약관.** 서비스 이름과 문의 메일을 바꾸고 "운영 초안" 문장을 지웠다. 약관과 처리방침의 문서 버전은 `2027-01-01` 이다. 새 가입자의 동의 기록에 이 버전이 남는다.
 - **점검 화면.** `infra/caddy/bootstrap` 을 새 이름으로 다시 만들었다.
 
-## 배포할 때
+## 배포 기록
 
 - **웹만 배포한다(`deploy_worker=false`).** 마이그레이션과 새 환경 변수는 없다. 직전 웹은 `905113118e2f18067d3a788beea8a625b0e02ce4` 이고 워커와 스케줄러는 `d5f0917` 그대로다.
-- 발신 주소는 서버 `.env` 의 `noreply@ilog.info` 그대로다. dreamfixo.com 을 Resend 에 등록한 뒤 바꾼다. 그때까지 `ilog.info` 의 메일 DNS 값을 지우지 않는다.
+- 19:20(KST)에 웹 `deb4f738eb934c18a4f63d742c5d6bea9f008f1e` 를 배포했다. 이미지는 gate #313(53122936432), 배포는 deploy #129(53124634620)다.
+- deploy #129 는 마지막 단계 "Verify from outside" 만 실패로 끝났다. GitHub secret `DEPLOY_DOMAIN` 이 꺼진 옛 주소였기 때문이고, 배포 자체는 성공했다. 그날 저녁 값을 `dreamfixo.com` 으로 바꿨다.
+- **발신 주소.** 배포 뒤 19:30쯤 서버 `.env` 의 `MAIL_FROM` 을 `noreply@dreamfixo.com` 으로 바꾸고 웹, 워커, 스케줄러를 다시 시작했다. Resend 에서 옛 도메인을 지우고 dreamfixo.com 을 인증했으며, 시험 메일 한 통이 도착한 것을 확인했다. DNS 값은 `docs/RESEND_DNS_SETUP.md` 에 있다.
 
 ## 확인한 것
 
@@ -23,4 +25,4 @@
 ## 아직 옛 값인 것
 
 - 로고, 아이콘, 공유 그림, 로그인 그림과 이벤트 포스터 속 글자.
-- 아이폰 앱의 링크 검사 일부(`native/ios` 의 검사 파일)는 `ilog.info` 를 쓴다. 안드로이드 작업 폴더의 변경과 함께 합쳐야 한다.
+- 공유 그림의 설명 글(`og:image:alt`). 다음 웹 배포에서 바뀐다.

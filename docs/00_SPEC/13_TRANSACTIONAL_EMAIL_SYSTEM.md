@@ -54,8 +54,8 @@ HTML 메일을 지원하지 않는 환경을 위해 모든 템플릿은 같은 �
 
 ## 5. 전달성 정책
 
-- 발신 주소는 `noreply@ilog.info`를 사용한다. dreamfixo.com을 Resend에 등록한 뒤 새 주소로 바꾼다.
-- Resend용 DKIM·SPF·DMARC와 `send.ilog.info` Return-Path를 유지한다.
+- 발신 주소는 `noreply@dreamfixo.com`을 사용한다.
+- Resend용 DKIM·DMARC와 `send.dreamfixo.com` Return-Path를 유지한다. 값은 `docs/RESEND_DNS_SETUP.md`에 있다.
 - 기존 Zoho 수신 MX와 Resend 발송 MX를 분리한다.
 - 반송·불만 주소에는 재발송하지 않고 발송 서비스의 suppression 정책을 따른다.
 - 새 도메인은 소량 트랜잭션 메일부터 시작해 발송 평판을 점진적으로 쌓는다.
@@ -86,5 +86,5 @@ HTML 메일을 지원하지 않는 환경을 위해 모든 템플릿은 같은 �
 - 운영 `.env`에 `APP_URL`, `SMTP_URL`, `MAIL_FROM`을 함께 설정한다.
 - `/api/ready`는 운영 환경에서 SMTP 설정이 빠지면 `checks.mail=fail`과 HTTP 503을 반환한다.
 - 운영 가입 API는 SMTP 설정이 빠진 경우 계정을 생성하지 않고 실패한다.
-- Resend 대시보드에서 `ilog.info`가 `Verified`인지 확인한다.
+- Resend 대시보드에서 `dreamfixo.com`이 `Verified`인지 확인한다.
 - 공개된 API 키는 폐기하고 새 `Sending access` 키로 교체한다.
