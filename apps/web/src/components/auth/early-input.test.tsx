@@ -79,13 +79,13 @@ describe('화면이 준비되기 전의 입력', () => {
   it('가입 화면에 먼저 적은 글자를 지우지 않는다', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
     typeBeforeReady(<SignupForm />, {
-      email: 'viewer@mail.ilog.info',
+      email: 'viewer@mail.dreamfixo.com',
       password: 'safe-password-123',
       displayName: '오한빈',
       birthDate: '1995-06-15',
     })
 
-    expect(field('email').value).toBe('viewer@mail.ilog.info')
+    expect(field('email').value).toBe('viewer@mail.dreamfixo.com')
     expect(field('password').value).toBe('safe-password-123')
     expect(field('displayName').value).toBe('오한빈')
     expect(field('birthDate').value).toBe('19950615')

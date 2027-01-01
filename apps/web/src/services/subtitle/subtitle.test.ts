@@ -71,7 +71,7 @@ const cue = (startMs: number, endMs: number, text = '문장') => ({
   text,
 })
 const engineRequest = (authorization?: string): Request =>
-  new Request('https://ilog.info/api/subtitle-engine/claim', {
+  new Request('https://dreamfixo.com/api/subtitle-engine/claim', {
     method: 'POST',
     ...(authorization === undefined ? {} : { headers: { authorization } }),
   })

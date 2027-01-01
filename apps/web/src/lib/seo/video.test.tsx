@@ -64,11 +64,11 @@ afterEach(() => {
 
 describe('video discovery accuracy', () => {
   it('does not advertise translation URLs without a translated page', () => {
-    vi.stubEnv('APP_URL', 'https://ilog.info')
+    vi.stubEnv('APP_URL', 'https://dreamfixo.com')
     const meta = buildEpisodeMetadata(episode, { isPubliclyVisible: true })
     expect(meta.alternates?.languages).toBeUndefined()
     expect(meta.openGraph).toMatchObject({
-      images: [{ url: `https://ilog.info${DEFAULT_OG_IMAGE}` }],
+      images: [{ url: `https://dreamfixo.com${DEFAULT_OG_IMAGE}` }],
     })
     expect(meta.robots).toMatchObject({
       googleBot: { 'max-video-preview': -1, 'max-snippet': -1 },

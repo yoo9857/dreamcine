@@ -16,7 +16,7 @@ const headlines = [
   ['창작은 자유롭게.', 272, 60],
   ['감상은 즐겁게.', 358, 60],
 ]
-const alt = 'ilog — AI 영화·드라마 플랫폼. 창작은 자유롭게. 감상은 즐겁게.'
+const alt = '드림픽소 — AI 영화·드라마 플랫폼. 창작은 자유롭게. 감상은 즐겁게.'
 
 const svg = (content) =>
   Buffer.from(
@@ -88,7 +88,7 @@ async function main() {
       'normal',
       1200,
     ),
-    await text('ilog.info', 64, 565, 23, '#e2d8c8', 'bold'),
+    await text('dreamfixo.com', 64, 565, 23, '#e2d8c8', 'bold'),
   ]
 
   const master = await sharp(background).composite(layers).png().toBuffer()

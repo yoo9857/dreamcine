@@ -55,7 +55,7 @@ let counter = 0
 function credentials(): Credentials {
   counter += 1
   const suffix = String(counter).padStart(3, '0')
-  const email = `creator_${suffix}@mail.ilog.info`
+  const email = `creator_${suffix}@mail.dreamfixo.com`
   return {
     email,
     password: 'correct horse battery',

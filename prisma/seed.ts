@@ -6,7 +6,7 @@ const users = [
   {
     id: 'seed_user_creator_01',
     handle: 'dream_director',
-    email: 'director@ilog.info',
+    email: 'director@dreamfixo.com',
     displayName: 'Dream Director',
     avatarKey: null,
     bio: null,
@@ -17,7 +17,7 @@ const users = [
   {
     id: 'seed_user_creator_02',
     handle: 'pixel_storyteller',
-    email: 'storyteller@ilog.info',
+    email: 'storyteller@dreamfixo.com',
     displayName: 'Pixel Storyteller',
     avatarKey: null,
     bio: null,
@@ -28,7 +28,7 @@ const users = [
   {
     id: 'seed_user_writer_01',
     handle: 'system_writer_01',
-    email: 'system.writer.01@ilog.info',
+    email: 'system.writer.01@dreamfixo.com',
     displayName: '시스템 작가 1',
     avatarKey: 'brand/profiles/system-writer-01.png',
     bio: '도시의 빛과 사람 사이의 작은 감정을 포착해, 짧지만 오래 남는 이야기를 씁니다.',
@@ -40,7 +40,7 @@ const users = [
   {
     id: 'seed_user_writer_02',
     handle: 'system_writer_02',
-    email: 'system.writer.02@ilog.info',
+    email: 'system.writer.02@dreamfixo.com',
     displayName: '시스템 작가 2',
     avatarKey: 'brand/profiles/system-writer-02.png',
     bio: '복잡한 세계관 속에서도 결국 사람을 움직이는 선택과 관계를 탐구합니다.',
@@ -52,7 +52,7 @@ const users = [
   {
     id: 'seed_user_writer_03',
     handle: 'system_writer_03',
-    email: 'system.writer.03@ilog.info',
+    email: 'system.writer.03@dreamfixo.com',
     displayName: '시스템 작가 3',
     avatarKey: 'brand/profiles/system-writer-03.png',
     bio: '유쾌한 리듬과 선명한 대사로 오늘의 우리를 조금 다르게 바라봅니다.',
@@ -64,7 +64,7 @@ const users = [
   {
     id: 'seed_user_writer_04',
     handle: 'system_writer_04',
-    email: 'system.writer.04@ilog.info',
+    email: 'system.writer.04@dreamfixo.com',
     displayName: '시스템 작가 4',
     avatarKey: 'brand/profiles/system-writer-04.png',
     bio: '장르의 규칙을 비틀고, 익숙한 장면에 낯선 감각을 더하는 실험적인 작가입니다.',
@@ -76,7 +76,7 @@ const users = [
   {
     id: 'seed_user_writer_05',
     handle: 'system_writer_05',
-    email: 'system.writer.05@ilog.info',
+    email: 'system.writer.05@dreamfixo.com',
     displayName: '시스템 작가 5',
     avatarKey: 'brand/profiles/system-writer-05.png',
     bio: '시간이 지나도 다시 꺼내 보고 싶은, 깊이 있는 인물 이야기를 지향합니다.',
@@ -88,7 +88,7 @@ const users = [
   {
     id: 'seed_user_viewer_01',
     handle: 'first_audience',
-    email: 'audience@ilog.info',
+    email: 'audience@dreamfixo.com',
     displayName: 'First Audience',
     avatarKey: null,
     bio: null,

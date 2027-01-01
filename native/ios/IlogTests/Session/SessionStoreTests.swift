@@ -22,7 +22,7 @@ struct SessionStoreTests {
     }
 
     @Test func signInStoresTheSession() async throws {
-        let server = Self.authServer(redirect: "https://ilog.info/", setsCookie: true)
+        let server = Self.authServer(redirect: "https://dreamfixo.com/", setsCookie: true)
         let vault = MemoryVault()
         let store = SessionStore(api: server.client(), vault: vault)
         try await store.signIn(identifier: "tester", password: "p+w")
@@ -64,7 +64,7 @@ struct SessionStoreTests {
     }
 
     @Test func wrongPasswordIsRejected() async {
-        let server = Self.authServer(redirect: "https://ilog.info/login?error=CredentialsSignin&code=credentials", setsCookie: false)
+        let server = Self.authServer(redirect: "https://dreamfixo.com/login?error=CredentialsSignin&code=credentials", setsCookie: false)
         let store = SessionStore(api: server.client(), vault: MemoryVault())
         await #expect(throws: SignInFailure.rejected) { try await store.signIn(identifier: "tester", password: "x") }
         #expect(store.me == nil)

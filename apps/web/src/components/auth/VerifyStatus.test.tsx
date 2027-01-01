@@ -96,7 +96,7 @@ describe('VerifyStatus', () => {
       await screen.findByRole('button', { name: '인증 메일 다시 받기' }),
     )
     fireEvent.change(screen.getByLabelText('이메일 주소'), {
-      target: { value: 'viewer@mail.ilog.info' },
+      target: { value: 'viewer@mail.dreamfixo.com' },
     })
     fireEvent.click(screen.getByRole('button', { name: '새 인증 링크 보내기' }))
 

@@ -13,7 +13,7 @@ import {
   type Locator,
 } from '@playwright/test'
 
-const APP_URL = process.env.QA_APP_URL ?? 'https://ilog.info'
+const APP_URL = process.env.QA_APP_URL ?? 'https://dreamfixo.com'
 const SERVER = process.env.QA_SSH_SERVER ?? 'root@172.233.81.32'
 const SSH_KEY = process.env.QA_SSH_KEY ?? join(homedir(), '.ssh', 'id_rsa')
 const VIDEO_PATH = resolve(process.argv[2] ?? 'ohhanbin_opt.mp4')

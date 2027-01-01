@@ -15,9 +15,9 @@ struct FormatTests {
     }
 
     @Test func linksOpenScreens() {
-        #expect(Route(url: URL(string: "https://ilog.info/watch/abc")!) == .watch(EpisodeRef(id: "abc")))
+        #expect(Route(url: URL(string: "https://dreamfixo.com/watch/abc")!) == .watch(EpisodeRef(id: "abc")))
         #expect(Route(url: URL(string: "ilog://series/s1")!) == .series(id: "s1", title: nil, creator: nil))
         #expect(Route(url: URL(string: "https://evil.example/watch/abc")!) == nil)
-        #expect(Route(url: URL(string: "https://ilog.info/admin/users")!) == nil)
+        #expect(Route(url: URL(string: "https://dreamfixo.com/admin/users")!) == nil)
     }
 }

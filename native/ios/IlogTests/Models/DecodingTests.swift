@@ -25,7 +25,7 @@ struct DecodingTests {
     @Test func partnerFilmsOpenOnTheWeb() throws {
         let json = #"{"type":"series","id":"higgsfield:thread","title":"THREAD","slug":"thread","posterUrl":null,"creator":{"handle":"higgsfield","displayName":"Higgsfield","avatarUrl":null}}"#
         let result = try JSONDecoder.ilog.decode(SearchResult.self, from: Data(json.utf8))
-        #expect(result.partnerPage?.absoluteString == "https://ilog.info/watch/higgsfield/thread")
+        #expect(result.partnerPage?.absoluteString == "https://dreamfixo.com/watch/higgsfield/thread")
         #expect(try Fixture.decode(Page<SearchResult>.self, "search-series").items.first?.partnerPage == nil)
     }
 

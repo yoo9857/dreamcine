@@ -18,4 +18,4 @@ CLANG_ENABLE_MODULES = YES
 ALWAYS_SEARCH_USER_PATHS = NO
 
 // xcconfig 는 // 를 주석으로 읽으므로 $() 로 끊는다.
-ILOG_ORIGIN = https:/$()/ilog.info
+ILOG_ORIGIN = https:/$()/dreamfixo.com

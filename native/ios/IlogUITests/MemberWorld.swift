@@ -2,12 +2,12 @@ import Foundation
 
 /// 회원 화면 테스트가 보는 작은 세계. 그림과 영상 주소만 운영의 공개 파일을 쓴다.
 enum MemberWorld {
-    static let kim = #"{"handle":"kimdirector","displayName":"김감독","avatarUrl":"https://ilog.info/thumbs/avatars/cmtb8cb4q0006mp01e87yaupv/15daf5a3-7acd-4894-b2bd-b987af123344.webp","tier":"GOLD","isVerified":true}"#
+    static let kim = #"{"handle":"kimdirector","displayName":"김감독","avatarUrl":"https://dreamfixo.com/thumbs/avatars/cmtb8cb4q0006mp01e87yaupv/15daf5a3-7acd-4894-b2bd-b987af123344.webp","tier":"GOLD","isVerified":true}"#
     static let me = #"{"id":"u1","handle":"tester","email":"tester@ilog.test","displayName":"테스터","bio":"짧은 영화를 좋아해요.","avatarUrl":null,"hasPassword":true,"role":"CREATOR","status":"ACTIVE","emailVerified":"2026-01-01T00:00:00.000Z","createdAt":"2026-01-01T00:00:00.000Z"}"#
     /// 방금 가입한 시청자. 아직 아무것도 올리지 않았다.
     private static let newcomer = me.replacingOccurrences(of: "테스터", with: "새내기").replacingOccurrences(of: "CREATOR", with: "VIEWER").replacingOccurrences(of: "\"tester\"", with: "\"jane_doe2\"")
     private static let asset = "cmuxvjmqq0001om01airayvz6"
-    private static let thumb = "https://ilog.info/thumbs/\(asset)/thumb.jpg"
+    private static let thumb = "https://dreamfixo.com/thumbs/\(asset)/thumb.jpg"
 
     private static func feedItem(_ index: Int) -> String {
         #"{"episodeId":"e\#(index)","title":"작품 \#(index)","thumbUrl":"\#(thumb)","durationSec":30,"ageRating":"ALL","viewCount":"12034","likeCount":\#(index),"publishedAt":"2026-12-30T00:00:00.000Z","series":{"id":"s1","title":"시리즈","slug":"s","workType":"FILM"},"aspectRatio":1.7777,"creator":\#(kim),"isLiked":\#(index == 1)}"#
@@ -55,7 +55,7 @@ enum MemberWorld {
         case (_, "tags/trending"): return (200, page([#"{"name":"action","useCount":3}"#]), [:])
         case ("GET", "series/s1"): return (200, #"{"series":\#(series),"episodes":[\#((1...3).map(episode).joined(separator: ","))]}"#, [:])
         case ("GET", _) where path.hasSuffix("/playback"):
-            return (200, #"{"episodeId":"e1","masterUrl":"https://ilog.info/hls/\#(asset)/master.m3u8","durationSec":30,"startAtSec":7,"renditions":[{"name":"720p","width":1280,"height":720}],"subtitles":[]}"#, [:])
+            return (200, #"{"episodeId":"e1","masterUrl":"https://dreamfixo.com/hls/\#(asset)/master.m3u8","durationSec":30,"startAtSec":7,"renditions":[{"name":"720p","width":1280,"height":720}],"subtitles":[]}"#, [:])
         case ("GET", _) where path.hasSuffix("/comments"):
             return (200, page([comment("m1", "마지막 장면이 오래 남아요.", by: kim), comment("m2", "내가 쓴 댓글", by: #"{"handle":"tester","displayName":"테스터","avatarUrl":null,"tier":"BRONZE","isVerified":false}"#)]), [:])
         case ("POST", _) where path.hasSuffix("/comments"): return (201, comment("m3", "새 댓글이에요", by: kim), [:])

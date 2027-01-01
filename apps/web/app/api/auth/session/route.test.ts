@@ -12,7 +12,7 @@ describe('database session endpoint', () => {
       user: { id: 'guest-id', displayName: 'Guest', role: 'VIEWER' },
       expiresAt: new Date('2026-11-01T00:00:00Z'),
     })
-    const request = new Request('https://ilog.info/api/auth/session', {
+    const request = new Request('https://dreamfixo.com/api/auth/session', {
       headers: { cookie: '__Secure-authjs.session-token=opaque-token' },
     })
     const response = await GET(request)
@@ -33,7 +33,7 @@ describe('database session endpoint', () => {
   it('returns null for missing, expired or revoked sessions', async () => {
     readSession.mockResolvedValue(null)
     const response = await GET(
-      new Request('https://ilog.info/api/auth/session'),
+      new Request('https://dreamfixo.com/api/auth/session'),
     )
     expect(await response.json()).toBeNull()
   })
