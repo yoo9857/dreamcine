@@ -1,4 +1,5 @@
 import {
+  type WorkType,
   AppError,
   type AgeRating,
   type AssetStatus,
@@ -52,6 +53,27 @@ export interface SaveWatchProgressData {
   readonly episodeId: string
   readonly positionSec: number
   readonly completed: boolean
+}
+
+/** 지금 누구나 볼 수 있는 회차의 작품 종류. 비공개이거나 없으면 `null`. */
+export function findPublishedWorkType(
+  episodeId: string,
+): Promise<WorkType | null> {
+  return executeDb(async () => {
+    const row = await db.episode.findFirst({
+      where: {
+        id: episodeId,
+        status: 'PUBLISHED',
+        deletedAt: null,
+        series: {
+          deletedAt: null,
+          owner: { status: 'ACTIVE', deletedAt: null },
+        },
+      },
+      select: { series: { select: { workType: true } } },
+    })
+    return row?.series.workType ?? null
+  })
 }
 
 export function findPlaybackEpisode(

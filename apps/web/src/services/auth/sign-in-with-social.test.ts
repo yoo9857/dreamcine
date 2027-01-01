@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { userFixture } from '@/src/test-support/entity-fixtures'
 import {
   signInWithApple,
-  type AppleSignInDependencies,
-} from './sign-in-with-apple.js'
+  signInWithGoogle,
+  type SocialSignInDependencies,
+} from './sign-in-with-social.js'
 
 const NOW = new Date('2026-12-31T00:00:00.000Z')
 const USER: User = {
@@ -33,8 +34,8 @@ const INPUT: AppleSignInInput = {
 }
 
 function dependencies(
-  overrides: Partial<AppleSignInDependencies> = {},
-): AppleSignInDependencies {
+  overrides: Partial<SocialSignInDependencies> = {},
+): SocialSignInDependencies {
   return {
     verify: vi.fn().mockResolvedValue({
       subject: 'apple-1',
@@ -44,6 +45,7 @@ function dependencies(
     exchangeCode: vi.fn().mockResolvedValue('refresh-1'),
     findByAccount: vi.fn().mockResolvedValue(null),
     findByEmail: vi.fn().mockResolvedValue(null),
+    isLeaving: vi.fn().mockResolvedValue(false),
     findByHandle: vi.fn().mockResolvedValue(null),
     create: vi.fn().mockResolvedValue({ ...USER, emailVerified: null }),
     markVerified: vi.fn().mockResolvedValue(USER),
@@ -109,6 +111,14 @@ describe('signInWithApple', () => {
       status: 'SIGNED_IN',
     })
     expect(deps.link).toHaveBeenCalledOnce()
+    expect(deps.create).not.toHaveBeenCalled()
+  })
+
+  it('tells a member who is leaving before asking for a profile', async () => {
+    const deps = dependencies({ isLeaving: vi.fn().mockResolvedValue(true) })
+    await expect(signInWithApple(INPUT, deps)).rejects.toMatchObject({
+      code: 'E_USER_EMAIL_TAKEN',
+    })
     expect(deps.create).not.toHaveBeenCalled()
   })
 
@@ -188,5 +198,77 @@ describe('signInWithApple', () => {
     expect(deps.link).toHaveBeenCalledWith(
       expect.objectContaining({ refreshToken: null }),
     )
+  })
+})
+
+describe('signInWithGoogle', () => {
+  const identity = {
+    subject: 'google-1',
+    email: 'viewer@gmail.com',
+    emailVerified: true,
+    hostedDomain: null,
+  }
+  const input = { identityToken: 'token', nonce: 'a-random-nonce-value' }
+
+  it('creates a member linked to Google, and never stores a token', async () => {
+    const deps = dependencies({
+      verify: vi.fn().mockResolvedValue(identity),
+    })
+    await expect(signInWithGoogle(input, deps)).resolves.toEqual({
+      status: 'PROFILE_REQUIRED',
+      email: identity.email,
+    })
+    await expect(
+      signInWithGoogle({ ...input, profile: PROFILE }, deps),
+    ).resolves.toMatchObject({ status: 'SIGNED_IN' })
+    expect(deps.findByAccount).toHaveBeenCalledWith('google', 'google-1')
+    expect(deps.link).toHaveBeenCalledWith(
+      expect.objectContaining({
+        provider: 'google',
+        providerAccountId: 'google-1',
+        refreshToken: null,
+      }),
+    )
+  })
+
+  it.each([
+    ['a Gmail address', identity],
+    [
+      'a company account',
+      { ...identity, email: 'me@signpost.test', hostedDomain: 'signpost.test' },
+    ],
+  ])('links an existing member who proves %s', async (_name, proven) => {
+    const deps = dependencies({
+      verify: vi.fn().mockResolvedValue(proven),
+      findByEmail: vi.fn().mockResolvedValue(USER),
+    })
+    await expect(signInWithGoogle(input, deps)).resolves.toMatchObject({
+      status: 'SIGNED_IN',
+    })
+    expect(deps.link).toHaveBeenCalledOnce()
+  })
+
+  it('asks for the password when Google no longer vouches for the address', async () => {
+    const deps = dependencies({
+      verify: vi
+        .fn()
+        .mockResolvedValue({ ...identity, email: 'viewer@naver.test' }),
+      findByEmail: vi.fn().mockResolvedValue(USER),
+    })
+    await expect(signInWithGoogle(input, deps)).rejects.toMatchObject({
+      code: 'E_USER_EMAIL_TAKEN',
+      detail: { reason: 'password-required' },
+    })
+    expect(deps.link).not.toHaveBeenCalled()
+    expect(deps.createSession).not.toHaveBeenCalled()
+  })
+
+  it('does not exist until a client id is configured', async () => {
+    vi.stubEnv('AUTH_GOOGLE_ID', '')
+    vi.stubEnv('GOOGLE_SIGN_IN_IOS_CLIENT_ID', '')
+    await expect(
+      Promise.resolve().then(() => signInWithGoogle(input)),
+    ).rejects.toMatchObject({ code: 'E_NOT_FOUND' })
+    vi.unstubAllEnvs()
   })
 })

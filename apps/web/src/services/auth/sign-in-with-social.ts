@@ -4,6 +4,7 @@ import {
   AppError,
   RESERVED_HANDLES,
   type AppleSignInInput,
+  type GoogleSignInInput,
   type SocialProfileInput,
   type User,
 } from '@aidream/core'
@@ -13,6 +14,7 @@ import {
   findUserByAuthAccount,
   findUserByEmail,
   findUserByHandle,
+  isEmailLeaving,
   linkAuthAccount,
   releaseExpiredSuspensions,
   setUserEmailVerified,
@@ -24,7 +26,13 @@ import {
   exchangeAppleCode,
 } from '@/src/auth/apple'
 import {
+  GOOGLE_PROVIDER,
+  googleIssuer,
+  isGoogleAuthoritative,
+} from '@/src/auth/google'
+import {
   verifyIdentityToken,
+  type IdentityIssuer,
   type VerifiedIdentity,
 } from '@/src/auth/identity-token'
 import { SESSION_MAX_AGE_SEC } from '@/src/auth/session'
@@ -33,7 +41,7 @@ import { mailTransportConfigured, sendWelcomeMail } from '@/src/lib/mail'
 
 import { signupConsents, specifyConflict } from './signup'
 
-export type AppleSignInResult =
+export type SocialSignInResult =
   | {
       readonly status: 'SIGNED_IN'
       readonly sessionToken: string
@@ -42,11 +50,12 @@ export type AppleSignInResult =
   /** 처음 온 사람이다. 약관 동의와 생년월일을 받아 다시 보내야 한다. */
   | { readonly status: 'PROFILE_REQUIRED'; readonly email: string }
 
-export interface AppleSignInDependencies {
+export interface SocialSignInDependencies {
   readonly verify: (token: string, nonce: string) => Promise<VerifiedIdentity>
   readonly exchangeCode: (code: string) => Promise<string | null>
   readonly findByAccount: typeof findUserByAuthAccount
   readonly findByEmail: typeof findUserByEmail
+  readonly isLeaving: typeof isEmailLeaving
   readonly findByHandle: typeof findUserByHandle
   readonly create: typeof createUser
   readonly markVerified: typeof setUserEmailVerified
@@ -66,16 +75,24 @@ async function sendWelcome(user: User): Promise<void> {
   })
 }
 
-const PRODUCTION_DEPENDENCIES: AppleSignInDependencies = {
-  verify: (token, nonce) => {
-    const issuer = appleIssuer()
-    // 켜지 않은 기능은 없는 주소와 같다.
+/** 켜지 않은 기능은 없는 주소와 같다. */
+function verifierFor(
+  issuerOf: () => IdentityIssuer | null,
+): SocialSignInDependencies['verify'] {
+  return (token, nonce) => {
+    const issuer = issuerOf()
     if (issuer === null) throw new AppError('E_NOT_FOUND')
     return verifyIdentityToken(token, nonce, issuer)
-  },
-  exchangeCode: exchangeAppleCode,
+  }
+}
+
+const SHARED_DEPENDENCIES: Omit<
+  SocialSignInDependencies,
+  'verify' | 'exchangeCode'
+> = {
   findByAccount: findUserByAuthAccount,
   findByEmail: findUserByEmail,
+  isLeaving: isEmailLeaving,
   findByHandle: findUserByHandle,
   create: createUser,
   markVerified: setUserEmailVerified,
@@ -86,25 +103,54 @@ const PRODUCTION_DEPENDENCIES: AppleSignInDependencies = {
   now: () => new Date(),
 }
 
+const APPLE_DEPENDENCIES: SocialSignInDependencies = {
+  ...SHARED_DEPENDENCIES,
+  verify: verifierFor(appleIssuer),
+  exchangeCode: exchangeAppleCode,
+}
+
+/** Google 의 신원 토큰만 받는다. 돌려주거나 끊을 토큰을 갖지 않는다. */
+const GOOGLE_DEPENDENCIES: SocialSignInDependencies = {
+  ...SHARED_DEPENDENCIES,
+  verify: verifierFor(googleIssuer),
+  exchangeCode: () => Promise.resolve(null),
+}
+
+/** iOS 앱의 "Apple로 로그인". */
+export function signInWithApple(
+  input: AppleSignInInput,
+  dependencies: SocialSignInDependencies = APPLE_DEPENDENCIES,
+): Promise<SocialSignInResult> {
+  return signIn(APPLE_PROVIDER, input, dependencies)
+}
+
+/** 앱의 "Google로 계속하기". */
+export function signInWithGoogle(
+  input: GoogleSignInInput,
+  dependencies: SocialSignInDependencies = GOOGLE_DEPENDENCIES,
+): Promise<SocialSignInResult> {
+  return signIn(GOOGLE_PROVIDER, input, dependencies)
+}
+
+type SocialProviderId = typeof APPLE_PROVIDER | typeof GOOGLE_PROVIDER
+
 /**
- * Apple 이 확인해 준 신원으로 로그인하거나 가입한다.
+ * 공급자가 확인해 준 신원으로 로그인하거나 가입한다.
  *
  * 1. 이미 연결된 계정이면 로그인한다.
  * 2. 같은 이메일의 **인증된** 계정이 있으면 연결하고 로그인한다. 인증하지 않은
  *    계정에는 연결하지 않는다 — 남의 이메일로 미리 만들어 둔 계정에 진짜 주인을
- *    들이는 꼴이 된다.
+ *    들이는 꼴이 된다. Google 이 지금은 보증하지 않는 주소도 연결하지 않는다.
  * 3. 처음이면 약관 동의와 생년월일을 받은 뒤에만 계정을 만든다.
  */
-export async function signInWithApple(
+async function signIn(
+  provider: SocialProviderId,
   input: AppleSignInInput,
-  dependencies: AppleSignInDependencies = PRODUCTION_DEPENDENCIES,
-): Promise<AppleSignInResult> {
+  dependencies: SocialSignInDependencies,
+): Promise<SocialSignInResult> {
   const identity = await dependencies.verify(input.identityToken, input.nonce)
 
-  const linked = await dependencies.findByAccount(
-    APPLE_PROVIDER,
-    identity.subject,
-  )
+  const linked = await dependencies.findByAccount(provider, identity.subject)
   if (linked !== null) return openSession(linked, dependencies)
 
   if (identity.email === null || !identity.emailVerified) {
@@ -116,35 +162,57 @@ export async function signInWithApple(
     if (sameEmail.emailVerified === null) {
       throw new AppError('E_USER_EMAIL_TAKEN', { reason: 'unverified-owner' })
     }
-    await linkApple(sameEmail, identity, input.authorizationCode, dependencies)
+    if (
+      provider === GOOGLE_PROVIDER &&
+      !isGoogleAuthoritative(identity.email, identity.hostedDomain)
+    ) {
+      throw new AppError('E_USER_EMAIL_TAKEN', { reason: 'password-required' })
+    }
+    await linkAccount(
+      provider,
+      sameEmail,
+      identity,
+      input.authorizationCode,
+      dependencies,
+    )
     return openSession(sameEmail, dependencies)
   }
 
+  // 가입 정보를 다 적은 뒤에야 안 된다고 하지 않는다.
+  if (await dependencies.isLeaving(identity.email)) {
+    throw new AppError('E_USER_EMAIL_TAKEN', { reason: 'leaving' })
+  }
   if (input.profile === undefined) {
     return { status: 'PROFILE_REQUIRED', email: identity.email }
   }
 
-  const created = await createAppleUser(
+  const created = await createSocialUser(
     identity.email,
     input.profile,
     dependencies,
   )
-  await linkApple(created, identity, input.authorizationCode, dependencies)
+  await linkAccount(
+    provider,
+    created,
+    identity,
+    input.authorizationCode,
+    dependencies,
+  )
   try {
     await dependencies.welcome(created)
   } catch (error: unknown) {
     getLogger().error(
-      { err: error, userId: created.id },
-      'apple welcome mail delivery failed',
+      { err: error, userId: created.id, provider },
+      'social welcome mail delivery failed',
     )
   }
   return openSession(created, dependencies)
 }
 
-async function createAppleUser(
+async function createSocialUser(
   email: string,
   profile: SocialProfileInput,
-  dependencies: AppleSignInDependencies,
+  dependencies: SocialSignInDependencies,
 ): Promise<User> {
   const reserved: readonly string[] = RESERVED_HANDLES
   if (reserved.includes(profile.handle)) {
@@ -170,11 +238,12 @@ async function createAppleUser(
   }
 }
 
-async function linkApple(
+async function linkAccount(
+  provider: SocialProviderId,
   user: User,
   identity: VerifiedIdentity,
   code: string | undefined,
-  dependencies: AppleSignInDependencies,
+  dependencies: SocialSignInDependencies,
 ): Promise<void> {
   let refreshToken: string | null = null
   if (code !== undefined) {
@@ -191,7 +260,7 @@ async function linkApple(
   await dependencies.link({
     userId: user.id,
     type: 'oidc',
-    provider: APPLE_PROVIDER,
+    provider,
     providerAccountId: identity.subject,
     refreshToken,
   })
@@ -199,8 +268,8 @@ async function linkApple(
 
 async function openSession(
   user: User,
-  dependencies: AppleSignInDependencies,
-): Promise<AppleSignInResult> {
+  dependencies: SocialSignInDependencies,
+): Promise<SocialSignInResult> {
   const now = dependencies.now()
   if (user.status === 'SUSPENDED') {
     if (user.suspendedUntil === null || user.suspendedUntil > now) {

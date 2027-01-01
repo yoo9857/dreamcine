@@ -23,3 +23,8 @@ packages/ui/src/tokens/theme.css
 # Lighthouse가 생성하는 운영 측정 원본
 output/quality/ilog-production.report.html
 output/quality/ilog-production.report.json
+
+# Gradle 이 만드는 결과물
+native/android/**/build
+native/android/.gradle
+native/android/.kotlin

@@ -47,8 +47,9 @@ GET /api/feed?limit=20&cursor=eyJzIjo...
 | POST | `/api/auth/signup` | — | 이메일 회원가입 → 인증메일 발송 |
 | GET | `/api/auth/handle?wanted=` | — | 가입 화면이 미리 보여 줄 아이디. 이미 쓰였거나 예약어면 숫자를 붙인 빈 아이디를 준다 |
 | POST | `/api/auth/verify` | — | 이메일 인증 토큰 확인 |
-| GET | `/api/auth/social` | — | 이 서버에서 켜 둔 소셜 로그인 목록 |
+| GET | `/api/auth/social` | — | 이 서버에서 켜 둔 소셜 로그인 목록과 Google 클라이언트 ID |
 | POST | `/api/auth/apple` | — | Apple 로 로그인 (iOS 앱). 성공 시 세션 쿠키 |
+| POST | `/api/auth/google` | — | Google 로 로그인 (안드로이드·iOS 앱, T22). 성공 시 세션 쿠키 |
 | * | `/api/auth/[...nextauth]` | — | Auth.js 위임 (로그인/로그아웃/OAuth) |
 | POST | `/api/auth/password/forgot` | — | 재설정 메일 |
 | POST | `/api/auth/password/reset` | — | 토큰으로 비밀번호 변경 |
@@ -76,6 +77,10 @@ Response: 200 { status: 'SIGNED_IN' } + Set-Cookie (웹과 같은 세션 쿠키)
         | 200 { status: 'PROFILE_REQUIRED', email }   // 처음 온 사람. profile 을 담아 다시 보낸다
 Errors:   E_AUTH_OAUTH_FAILED, E_AUTH_ACCOUNT_SUSPENDED, E_USER_EMAIL_TAKEN,
           E_USER_HANDLE_TAKEN, E_NOT_FOUND(켜지 않음), E_VALIDATION, E_RATE_LIMITED
+
+// POST /api/auth/google — authorizationCode 가 없는 것만 빼면 같다
+// GET /api/auth/social
+Response: 200 { providers: ('apple' | 'google')[], google: { clientId: string | null, iosClientId: string | null } }
 ```
 
 ## 3. 업로드 (T05)
@@ -403,6 +408,10 @@ Request  { isPublished: boolean }      // 쓴 문장이 없으면 공개할 수 
 | POST | `/api/rewards/roulette` | 필수 | 오늘의 룰렛. 서버가 뽑는다 |
 | GET | `/api/rewards/ads/admob` | 서명 | Google 이 부르는 광고 보상 알림 |
 | POST | `/api/episodes/:id/unlock` | 필수 | 회차 열기. 무료 편수, 그다음 포인트 |
+| POST | `/api/rewards/watch` | 필수 | 본 시간. 실제로 흐른 시간까지만 인정한다 (T22) |
+| POST | `/api/rewards/missions` | 필수 | 채운 시청·알림 보너스 받기 (T22) |
+| POST | `/api/membership/google` | 필수 | 앱이 산 Google Play 구독 등록 (T22) |
+| POST | `/api/membership/google/notifications` | 서명 | Google Pub/Sub 이 부르는 갱신·해지·환불 알림 (T22) |
 | POST | `/api/membership/apple` | 필수 | 앱이 산 App Store 구독 등록 |
 | POST | `/api/membership/apple/notifications` | 서명 | Apple 이 부르는 갱신·해지·환불 알림 |
 
@@ -411,11 +420,14 @@ Rewards { balance, freeEpisodesLeft, episodeCost,
           attendance: { points: number[], streakDay, claimedToday },
           roulette: { slots: { points, percent }[], spunToday },
           ads: { isAvailable, points, watchedToday, dailyMax },
-          vip: { isActive, expiresAt: string | null, willRenew },
+          vip: { isActive, expiresAt: string | null, willRenew, store: 'APP_STORE' | 'PLAY_STORE' | null },
+          missions: { kind: 'WATCH_30_MIN' | 'HOME_DRAMA_5_MIN' | 'NOTIFICATIONS_ON', points, progress, goal, isClaimed }[],
+          boost: { multiplier, endsAt } | null,          // 신규 회원 보너스. 출석과 시청 보너스를 곱한다
+          stores: { appStore: boolean, playStore: boolean },   // 결제를 확인해 줄 수 있는 스토어
           storeAccountToken: uuid | null }
 
 // GET /api/rewards/history?limit&cursor
-Response 200 { items: { id, kind: 'ATTENDANCE' | 'ROULETTE' | 'AD_REWARD' | 'EPISODE_UNLOCK', amount, createdAt,
+Response 200 { items: { id, kind: 'ATTENDANCE' | 'ROULETTE' | 'AD_REWARD' | 'EPISODE_UNLOCK' | 'MISSION', amount, createdAt,
                         episode: { id, title } | null }[], nextCursor }       // 쓴 것은 amount 가 음수
 Errors   E_FEED_INVALID_CURSOR
 // 출석, 룰렛
@@ -427,12 +439,22 @@ Errors   E_EPISODE_NOT_FOUND, E_EPISODE_NOT_PUBLISHED, E_SOCIAL_BLOCKED, E_PERM_
 Request  { signedTransaction: string }    // StoreKit 2 의 jwsRepresentation
 Response 200 Rewards
 Errors   E_VALIDATION (서명·앱·상품·계정이 맞지 않음)
+// POST /api/membership/google
+Request  { purchaseToken: string }        // Play 결제 라이브러리의 purchaseToken
+Response 200 Rewards                       // 아직 돈을 내지 않은 구매면 VIP 는 그대로다
+Errors   E_VALIDATION (없는 토큰·상품·계정이 맞지 않음), E_INTERNAL (Google 에 묻지 못함. 다시 보내면 된다)
+// POST /api/rewards/watch
+Request  { episodeId, seconds: int(1..90), isFromHome: boolean }
+Response 204
+// POST /api/rewards/missions
+Request  { kind }
+Response 200 { points, slotIndex: null, rewards }   // 아직이거나 이미 받았으면 points 0
 ```
 
 - 이미 받은 보상과 모자란 포인트는 오류가 아니다. 두 번 눌러도 화면이 깨지지 않는다.
 - 광고 알림은 서명이 맞으면 포인트를 주지 않은 경우에도 200 이다. 아니면 Google 이 다시 보낸다.
 - 앱은 광고를 띄울 때 `userIdentifier` 에 `GET /api/me` 의 `id` 를 넣는다.
-- 앱은 구매할 때 `appAccountToken` 에 `storeAccountToken` 을 넣는다. 다른 회원의 값이 든 거래는 거절한다.
+- 앱은 구매할 때 `appAccountToken`(App Store), `obfuscatedAccountId`(Play)에 `storeAccountToken` 을 넣는다. 다른 회원의 값이 든 거래는 거절한다.
 - `PublicUser.isVip` 은 구독 중일 때만 `true` 로 온다.
 
 ## 8. 신고 · 심사 (T12)

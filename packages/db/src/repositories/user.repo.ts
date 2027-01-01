@@ -203,6 +203,20 @@ export function findUserByEmail(email: string): Promise<User | null> {
   })
 }
 
+/**
+ * 탈퇴하고 아직 지우지 않은(30일) 계정의 이메일인가. 그동안은 같은 주소로 새로
+ * 가입할 수 없고, 메일로 보낸 링크로 되돌리는 길만 있다.
+ */
+export function isEmailLeaving(email: string): Promise<boolean> {
+  return executeDb(async () => {
+    const row = await db.user.findFirst({
+      where: { email, deletedAt: { not: null } },
+      select: { id: true },
+    })
+    return row !== null
+  })
+}
+
 export function findUserByHandle(handle: string): Promise<User | null> {
   return executeDb(async () => {
     const row = await db.user.findFirst({ where: { handle, deletedAt: null } })

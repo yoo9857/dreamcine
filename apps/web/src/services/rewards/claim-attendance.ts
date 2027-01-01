@@ -21,7 +21,7 @@ export async function claimAttendance(
   },
 ): Promise<RewardClaim> {
   assertRewardsEnabled()
-  const points = await dependencies.record(session.userId, rewardDay(now))
+  const points = await dependencies.record(session.userId, rewardDay(now), now)
   return {
     points,
     slotIndex: null,

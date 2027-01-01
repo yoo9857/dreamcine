@@ -17,6 +17,7 @@ describe('counterReconcileJob', () => {
           actual: '3',
         },
       ]),
+      repairWallets: vi.fn().mockResolvedValue([]),
       warn: vi.fn(),
     }
     await expect(counterReconcileJob(new Date(), deps)).resolves.toEqual({
@@ -35,6 +36,7 @@ describe('counterReconcileJob', () => {
   it('is quiet when counters already match', async () => {
     const deps: CounterReconcileDependencies = {
       reconcile: vi.fn().mockResolvedValue([]),
+      repairWallets: vi.fn().mockResolvedValue([]),
       warn: vi.fn(),
     }
     await expect(counterReconcileJob(new Date(), deps)).resolves.toEqual({
@@ -42,5 +44,23 @@ describe('counterReconcileJob', () => {
       corrected: 0,
     })
     expect(deps.warn).not.toHaveBeenCalled()
+  })
+
+  it('restores a balance that drifted from the ledger and says so', async () => {
+    const deps: CounterReconcileDependencies = {
+      reconcile: vi.fn().mockResolvedValue([]),
+      repairWallets: vi
+        .fn()
+        .mockResolvedValue([{ userId: 'u1', before: 500, after: 120 }]),
+      warn: vi.fn(),
+    }
+    await expect(counterReconcileJob(new Date(), deps)).resolves.toEqual({
+      examined: 1,
+      corrected: 1,
+    })
+    expect(deps.warn).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'u1', before: 500, after: 120 }),
+      'wallet balance restored from the ledger',
+    )
   })
 })

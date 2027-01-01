@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  MISSIONS,
   REWARD_POLICY,
   ROULETTE_SLOTS,
+  WATCH_REPORT_MAX_SEC,
   attendanceBoard,
+  boosted,
+  creditWatch,
+  newMemberBoost,
   nextAttendance,
   previewSeconds,
   rewardDay,
@@ -74,5 +79,51 @@ describe('rewards', () => {
     expect(previewSeconds(30)).toBe(9)
     expect(previewSeconds(15)).toBe(5)
     expect(previewSeconds(3600)).toBe(60)
+  })
+
+  it('가입하고 14일 동안만 두 배를 준다', () => {
+    const joined = new Date('2027-01-01T03:00:00.000Z')
+    const last = new Date('2027-01-15T02:59:59.000Z')
+    const over = new Date('2027-01-15T03:00:00.000Z')
+    expect(newMemberBoost(joined, last)).toEqual(over)
+    expect(boosted(10, joined, last)).toBe(20)
+    expect(newMemberBoost(joined, over)).toBeNull()
+    expect(boosted(10, joined, over)).toBe(10)
+  })
+
+  it('실제로 흐른 시간보다 많이 봤다는 말은 받지 않는다', () => {
+    let now = new Date('2027-01-01T03:00:00.000Z')
+    let countedUntil: Date | null = null
+    let total = 0
+    const report = (seconds: number, passed: number) => {
+      now = new Date(now.getTime() + passed * 1000)
+      const result = creditWatch(countedUntil, seconds, now)
+      countedUntil = result.countedUntil
+      total += result.granted
+    }
+    report(60, 0)
+    expect(total).toBe(60)
+    // 1초마다 60초씩 봤다고 100번 말해도, 첫 여유와 흐른 100초까지만 준다.
+    for (let index = 0; index < 100; index += 1) report(60, 1)
+    expect(total).toBe(WATCH_REPORT_MAX_SEC + 100)
+    // 정직하게 1분마다 말하면 그대로 다 받는다.
+    for (let index = 0; index < 10; index += 1) report(60, 60)
+    expect(total).toBe(WATCH_REPORT_MAX_SEC + 100 + 600)
+    // 오래 쉬었다 와도 한 번에 받을 수 있는 몫은 정해져 있다.
+    report(WATCH_REPORT_MAX_SEC, 86_400)
+    expect(total).toBe(WATCH_REPORT_MAX_SEC * 2 + 700)
+  })
+
+  it('거꾸로 간 시계나 음수로는 아무것도 바뀌지 않는다', () => {
+    const now = new Date('2027-01-01T03:00:00.000Z')
+    const later = new Date(now.getTime() + 60_000)
+    expect(creditWatch(later, 60, now).granted).toBe(0)
+    expect(creditWatch(now, -5, later).granted).toBe(0)
+  })
+
+  it('알림 보너스만 한 번뿐이고 곱하지 않는다', () => {
+    const once = Object.entries(MISSIONS).filter(([, rule]) => !rule.isDaily)
+    expect(once.map(([kind]) => kind)).toEqual(['NOTIFICATIONS_ON'])
+    expect(MISSIONS.NOTIFICATIONS_ON.isBoosted).toBe(false)
   })
 })

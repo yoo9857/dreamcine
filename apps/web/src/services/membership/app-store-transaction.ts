@@ -69,6 +69,7 @@ export function readVipTransaction(
 
   return {
     state: {
+      store: 'APP_STORE',
       originalTransactionId: item.originalTransactionId,
       productId: item.productId,
       environment: item.environment === 'Production' ? 'PRODUCTION' : 'SANDBOX',

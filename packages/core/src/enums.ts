@@ -144,10 +144,21 @@ export const PointEntryKind = [
   'ROULETTE',
   'AD_REWARD',
   'EPISODE_UNLOCK',
+  'MISSION',
 ] as const
 
-/** App Store 거래가 일어난 곳 (T21). */
+/** 해내면 받는 보너스 (T22). 앞의 둘은 날마다, 알림은 계정마다 한 번이다. */
+export const MissionKind = [
+  'WATCH_30_MIN',
+  'HOME_DRAMA_5_MIN',
+  'NOTIFICATIONS_ON',
+] as const
+
+/** 스토어 거래가 일어난 곳 (T21). */
 export const StoreEnvironment = ['PRODUCTION', 'SANDBOX'] as const
+
+/** 구독을 판 곳 (T22). */
+export const StoreKind = ['APP_STORE', 'PLAY_STORE'] as const
 
 export const AuthEventKind = [
   'SIGNUP',
@@ -201,5 +212,7 @@ export type SubtitleKind = (typeof SubtitleKind)[number]
 export type SubtitleJobStatus = (typeof SubtitleJobStatus)[number]
 export type PointEntryKind = (typeof PointEntryKind)[number]
 export type StoreEnvironment = (typeof StoreEnvironment)[number]
+export type MissionKind = (typeof MissionKind)[number]
+export type StoreKind = (typeof StoreKind)[number]
 export type AuthEventKind = (typeof AuthEventKind)[number]
 export type DeletionRequestStatus = (typeof DeletionRequestStatus)[number]

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-import { PointEntryKind } from '../enums.js'
+import { MissionKind, PointEntryKind, StoreKind } from '../enums.js'
+import { WATCH_REPORT_MAX_SEC } from '../rules/rewards.js'
 import { PaginationSchema } from './pagination.schema.js'
 
 /** 보너스 화면이 보여 주는 모든 것. 비회원에게는 규칙만 담아 준다. */
@@ -33,8 +34,30 @@ export const RewardsSchema = z.object({
     isActive: z.boolean(),
     expiresAt: z.string().datetime().nullable(),
     willRenew: z.boolean(),
+    /** 산 곳. 관리와 해지는 그 스토어에서만 할 수 있다. (T22) */
+    store: z.enum(StoreKind).nullable(),
   }),
-  /** 구매할 때 App Store 거래에 새겨, 산 사람과 쓰는 사람이 같은지 확인한다. */
+  /** 시청과 알림 보너스. 옛 앱은 모르는 칸이라 지나친다. (T22) */
+  missions: z.array(
+    z.object({
+      kind: z.enum(MissionKind),
+      /** 곱하기 전의 값. */
+      points: z.number().int().positive(),
+      progress: z.number().int().min(0),
+      goal: z.number().int().positive(),
+      isClaimed: z.boolean(),
+    }),
+  ),
+  /** 신규 회원 보너스. 기간이 끝났거나 비회원이면 `null`. */
+  boost: z
+    .object({
+      multiplier: z.number().int().positive(),
+      endsAt: z.string().datetime(),
+    })
+    .nullable(),
+  /** 이 서버가 결제를 확인해 줄 수 있는 스토어. 꺼져 있으면 앱은 구매 단추를 숨긴다. */
+  stores: z.object({ appStore: z.boolean(), playStore: z.boolean() }),
+  /** 구매할 때 스토어 거래에 새겨, 산 사람과 쓰는 사람이 같은지 확인한다. */
   storeAccountToken: z.string().uuid().nullable(),
 })
 
@@ -70,6 +93,26 @@ export const RegisterAppleMembershipSchema = z.object({
   signedTransaction: z.string().min(1).max(20_000),
 })
 
+/** Play 결제 라이브러리가 준 구매 토큰. 상품과 기간은 Google 에 물어서 안다. */
+export const RegisterPlayMembershipSchema = z.object({
+  purchaseToken: z.string().min(1).max(2_000),
+})
+
+/** 앱이 실제로 튼 시간. 얼마를 인정할지는 서버가 정한다. */
+export const ReportWatchSchema = z.object({
+  episodeId: z.string().min(1).max(64),
+  seconds: z.number().int().min(1).max(WATCH_REPORT_MAX_SEC),
+  /** 홈에서 고른 작품인가. */
+  isFromHome: z.boolean(),
+})
+
+export const ClaimMissionSchema = z.object({ kind: z.enum(MissionKind) })
+
+export type RegisterPlayMembershipInput = z.infer<
+  typeof RegisterPlayMembershipSchema
+>
+export type ReportWatchInput = z.infer<typeof ReportWatchSchema>
+export type ClaimMissionInput = z.infer<typeof ClaimMissionSchema>
 export type Rewards = z.infer<typeof RewardsSchema>
 export type RewardClaim = z.infer<typeof RewardClaimSchema>
 export type EpisodeUnlock = z.infer<typeof EpisodeUnlockSchema>

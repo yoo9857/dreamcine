@@ -49,6 +49,8 @@ module.exports = tseslint.config(
       '**/.turbo/**',
       '**/coverage/**',
       '**/dist/**',
+      // Gradle 이 만드는 결과물
+      'native/android/**/build/**',
       '**/playwright-report/**',
       '**/test-results/**',
       '**/.tmp/**',
