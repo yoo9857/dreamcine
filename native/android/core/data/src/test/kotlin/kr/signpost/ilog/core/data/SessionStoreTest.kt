@@ -19,7 +19,7 @@ import org.junit.Test
 class SessionStoreTest {
     private val api = FakeApi()
     private val vault = FakeVault()
-    private val cookies = SessionCookies("https://ilog.info")
+    private val cookies = SessionCookies("https://dreamfixo.com")
     private val google = GoogleCredential("token", "nonce", "김하늘")
 
     private suspend fun TestScope.open(): SessionStore {

@@ -51,7 +51,7 @@ DB 에 있어서 휴대폰을 바꾸거나 앱을 지워도 로그인하면 그�
 3. **서비스 계정:** Google Cloud 에서 만들고 Play Console > 사용자 및 권한에서 "재무 데이터 보기" 와 "주문 및 구독 관리"
    를 준다. `PLAY_PACKAGE_NAME`, `PLAY_SERVICE_ACCOUNT_EMAIL`, `PLAY_SERVICE_ACCOUNT_PRIVATE_KEY` 를 등록한다.
 4. **실시간 개발자 알림:** Pub/Sub 주제를 만들어 Play Console 에 넣고, push 구독의 주소를
-   `https://ilog.info/api/membership/google/notifications` 로, 인증을 켜고 대상 값을 정한다. 그 값과 보내는 서비스
+   `https://dreamfixo.com/api/membership/google/notifications` 로, 인증을 켜고 대상 값을 정한다. 그 값과 보내는 서비스
    계정을 `PLAY_NOTIFICATIONS_AUDIENCE`, `PLAY_NOTIFICATIONS_EMAIL` 에 넣는다.
 5. `REWARDS_ENABLED=true`. T21 의 "켜기 전에 풀어야 하는 것" 이 먼저다.
 

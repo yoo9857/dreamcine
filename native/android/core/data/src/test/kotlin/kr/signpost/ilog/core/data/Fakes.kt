@@ -65,4 +65,4 @@ internal class FakeShop : VipShop {
 
 /** 로그인한 채로 앱을 켠 모습. */
 internal fun signedIn(api: Api, scope: CoroutineScope, vault: FakeVault = FakeVault(StoredSession("t1", haneul))) =
-    SessionStore(api, SessionCookies("https://ilog.info"), vault, scope)
+    SessionStore(api, SessionCookies("https://dreamfixo.com"), vault, scope)

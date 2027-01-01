@@ -88,7 +88,7 @@ async function main() {
       'normal',
       1200,
     ),
-    await text('ilog.info', 64, 565, 23, '#e2d8c8', 'bold'),
+    await text('dreamfixo.com', 64, 565, 23, '#e2d8c8', 'bold'),
   ]
 
   const master = await sharp(background).composite(layers).png().toBuffer()

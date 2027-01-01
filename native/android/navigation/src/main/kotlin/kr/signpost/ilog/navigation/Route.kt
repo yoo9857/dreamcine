@@ -68,14 +68,14 @@ sealed interface Route : NavKey {
     data object DeleteAccount : Route
 
     companion object {
-        /** `ilog://watch/<id>`, `https://ilog.info/series/<id>` 를 화면으로 바꾼다. 모르는 주소는 `null` 이다. */
+        /** `ilog://watch/<id>`, `https://dreamfixo.com/series/<id>` 를 화면으로 바꾼다. 모르는 주소는 `null` 이다. */
         fun parse(link: String): Route? {
             // 밖에서 온 글자라 무엇이든 들어 있을 수 있다. 주소가 아니면 조용히 무시한다.
             val uri = runCatching { URI(link) }.getOrNull() ?: return null
             val path = uri.path.orEmpty().split('/').filter { it.isNotEmpty() }
             val parts = when (uri.scheme) {
                 "ilog" -> listOfNotNull(uri.host) + path
-                "https" -> if (uri.host == "ilog.info") path else return null
+                "https" -> if (uri.host == "dreamfixo.com") path else return null
                 else -> return null
             }
             if (parts == listOf("bonus")) return Bonus

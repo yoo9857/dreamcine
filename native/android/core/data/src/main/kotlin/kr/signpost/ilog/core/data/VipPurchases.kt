@@ -29,7 +29,7 @@ sealed class PurchaseOutcome(val message: String, val isError: Boolean = false) 
     /** 돈은 나갔는데 서버에 알리지 못했다. 앱을 다시 켤 때까지 스스로 계속 알린다. */
     data object Unconfirmed : PurchaseOutcome("결제는 끝났고 확인이 늦어지고 있어요. 앱이 계속 확인하니 다시 결제하지 마세요.")
 
-    data object OtherAccount : PurchaseOutcome("이 구독은 다른 ilog 계정에서 산 것이에요. 그 계정으로 로그인해 주세요.", isError = true)
+    data object OtherAccount : PurchaseOutcome("이 구독은 다른 드림픽소 계정에서 산 것이에요. 그 계정으로 로그인해 주세요.", isError = true)
 
     data object NothingToRestore : PurchaseOutcome("되살릴 구독이 없어요. 구독을 산 Google 계정인지 확인해 주세요.")
 

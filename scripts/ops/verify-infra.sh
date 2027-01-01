@@ -61,7 +61,7 @@ verify_dev() {
 }
 
 verify_https() {
-  local url="${VERIFY_URL:-https://ilog.info}"
+  local url="${VERIFY_URL:-https://dreamfixo.com}"
   local headers
   headers="$(curl --fail --silent --show-error --head --max-time 15 "${url}")"
   assert_header "${headers}" '^strict-transport-security:.*max-age=63072000'

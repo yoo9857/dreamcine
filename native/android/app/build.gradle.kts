@@ -17,14 +17,14 @@ android {
             // `-PilogLab=true` 는 이 PC 의 연습 서버, 연습용 Google 계정, 연습용 가게로 가입부터 결제까지 해 보는 판이다.
             val isLab = providers.gradleProperty("ilogLab").orNull == "true"
             buildConfigField("boolean", "IS_LAB", "$isLab")
-            buildConfigField("String", "ORIGIN", "\"${providers.gradleProperty("ilogOrigin").getOrElse(if (isLab) "http://10.0.2.2:3100" else "https://ilog.info")}\"")
+            buildConfigField("String", "ORIGIN", "\"${providers.gradleProperty("ilogOrigin").getOrElse(if (isLab) "http://10.0.2.2:3100" else "https://dreamfixo.com")}\"")
             // 개발하면서 본 것이 실제 작품의 조회수에 더해지면 안 된다.
             buildConfigField("boolean", "REPORTS_WATCHING", "false")
             // 서버에 크레딧 제도를 켜기 전에는 기기 안의 체험판으로 화면을 만져 본다.
             buildConfigField("boolean", "DEMO_REWARDS", "${!isLab && providers.gradleProperty("ilogRewards").orNull != "server"}")
         }
         release {
-            buildConfigField("String", "ORIGIN", "\"https://ilog.info\"")
+            buildConfigField("String", "ORIGIN", "\"https://dreamfixo.com\"")
             buildConfigField("boolean", "REPORTS_WATCHING", "true")
             isMinifyEnabled = true
             isShrinkResources = true

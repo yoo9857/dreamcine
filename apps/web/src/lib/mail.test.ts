@@ -17,16 +17,16 @@ describe('mailTransportConfigured', () => {
     'accepts a supported SMTP URL: %s',
     (smtpUrl) => {
       process.env.SMTP_URL = smtpUrl
-      process.env.MAIL_FROM = 'noreply@ilog.info'
+      process.env.MAIL_FROM = 'noreply@dreamfixo.com'
 
       expect(mailTransportConfigured()).toBe(true)
     },
   )
 
   it.each([
-    ['', 'noreply@ilog.info'],
-    ['https://smtp.resend.com', 'noreply@ilog.info'],
-    ['not-a-url', 'noreply@ilog.info'],
+    ['', 'noreply@dreamfixo.com'],
+    ['https://smtp.resend.com', 'noreply@dreamfixo.com'],
+    ['not-a-url', 'noreply@dreamfixo.com'],
     ['smtps://resend:key@smtp.resend.com:465', ''],
   ])('rejects an incomplete or invalid configuration', (smtpUrl, from) => {
     process.env.SMTP_URL = smtpUrl

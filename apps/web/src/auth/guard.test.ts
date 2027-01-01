@@ -18,7 +18,7 @@ beforeEach(() => {
     remaining: 9,
     retryAfterSec: 0,
   })
-  process.env.APP_URL = 'https://ilog.info'
+  process.env.APP_URL = 'https://dreamfixo.com'
 })
 
 describe('withCredentialLoginRateLimit', () => {
@@ -53,13 +53,13 @@ describe('withCredentialLoginRateLimit', () => {
     expect(response.status).toBe(429)
     expect(response.headers.get('retry-after')).toBe('417')
     expect(await response.json()).toEqual({
-      url: 'https://ilog.info/login?error=CredentialsSignin&code=credentials',
+      url: 'https://dreamfixo.com/login?error=CredentialsSignin&code=credentials',
     })
     expect(handler).not.toHaveBeenCalled()
   })
 
   it('로그아웃과 OAuth 요청은 제한 대상이 아니다', async () => {
-    const request = new Request('https://ilog.info/api/auth/signout', {
+    const request = new Request('https://dreamfixo.com/api/auth/signout', {
       method: 'POST',
     })
 

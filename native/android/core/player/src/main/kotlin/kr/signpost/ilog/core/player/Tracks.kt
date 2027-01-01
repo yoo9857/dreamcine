@@ -18,7 +18,7 @@ private const val SAVING_BITRATE = 1_200_000
 internal fun Playback.mediaItem(title: String?): MediaItem = MediaItem.Builder()
     .setUri(masterUrl)
     .setMimeType(MimeTypes.APPLICATION_M3U8)
-    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist("ilog").build())
+    .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist("드림픽소").build())
     .setSubtitleConfigurations(subtitles.orEmpty().map { it.configuration() })
     .build()
 

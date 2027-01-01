@@ -98,7 +98,7 @@ private fun HomeContent(state: HomeState, works: PagedState<FeedItem>, model: Ho
                     else -> HeroSkeleton()
                 }
                 // 그림에 빛이 번지는 여백이 있어, 글자가 있는 가운데만 잘라 쓴다. (iPhone 앱과 같은 크기)
-                Image(painterResource(DesignR.drawable.logo), "ilog", Modifier.statusBarsPadding().padding(start = 12.dp, top = 4.dp).size(92.dp, 40.dp).clipToBounds(), contentScale = ContentScale.Crop)
+                Image(painterResource(DesignR.drawable.logo), "드림픽소", Modifier.statusBarsPadding().padding(start = 12.dp, top = 4.dp).size(92.dp, 40.dp).clipToBounds(), contentScale = ContentScale.Crop)
             }
         }
         if (resumable.isNotEmpty()) wide("resume") {

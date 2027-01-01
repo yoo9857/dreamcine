@@ -3,11 +3,11 @@ import Testing
 @testable import Ilog
 
 struct EndpointTests {
-    private let origin = URL(string: "https://ilog.info")!
+    private let origin = URL(string: "https://dreamfixo.com")!
 
     @Test func pathSegmentsCannotEscape() throws {
         let url = try #require(try Endpoint.tag("a/b 호러", cursor: "c+d").request(origin: origin).url)
-        #expect(url.absoluteString.hasPrefix("https://ilog.info/api/tags/a%2Fb%20"))
+        #expect(url.absoluteString.hasPrefix("https://dreamfixo.com/api/tags/a%2Fb%20"))
         #expect(url.path(percentEncoded: true).split(separator: "/").count == 4)
     }
 
@@ -16,7 +16,7 @@ struct EndpointTests {
     }
 
     @Test func writesCarryOriginAndReadsDoNot() throws {
-        #expect(try Endpoint.like("e", on: true).request(origin: origin).value(forHTTPHeaderField: "Origin") == "https://ilog.info")
+        #expect(try Endpoint.like("e", on: true).request(origin: origin).value(forHTTPHeaderField: "Origin") == "https://dreamfixo.com")
         #expect(try Endpoint.me.request(origin: origin).value(forHTTPHeaderField: "Origin") == nil)
     }
 

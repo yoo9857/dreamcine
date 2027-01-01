@@ -160,28 +160,28 @@ describe('createAuthConfig', () => {
   })
 
   it('운영 공개 URL을 인증 리다이렉트 기준으로 사용한다', () => {
-    process.env.APP_URL = 'https://ilog.info'
+    process.env.APP_URL = 'https://dreamfixo.com'
 
     expect(safeAuthRedirect({ url: '/', baseUrl: 'http://0.0.0.0:3000' })).toBe(
-      'https://ilog.info/',
+      'https://dreamfixo.com/',
     )
     expect(
       safeAuthRedirect({
         url: '/browse?from=login',
         baseUrl: 'http://0.0.0.0:3000',
       }),
-    ).toBe('https://ilog.info/browse?from=login')
+    ).toBe('https://dreamfixo.com/browse?from=login')
   })
 
   it('외부 인증 리다이렉트를 공개 홈으로 제한한다', () => {
-    process.env.APP_URL = 'https://ilog.info'
+    process.env.APP_URL = 'https://dreamfixo.com'
 
     expect(
       safeAuthRedirect({
         url: 'https://evil.example/steal',
         baseUrl: 'http://0.0.0.0:3000',
       }),
-    ).toBe('https://ilog.info')
+    ).toBe('https://dreamfixo.com')
   })
 
   it('AUTH_SECRET 이 있으면 넘긴다', () => {

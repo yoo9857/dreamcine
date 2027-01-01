@@ -41,7 +41,7 @@ enum SearchResult: Decodable, Hashable, Sendable, Identifiable {
         case .user(let user, _) where user.handle == "higgsfield": "u/higgsfield"
         default: nil
         }
-        return path.flatMap { URL(string: "https://ilog.info/\($0)") }
+        return path.flatMap { URL(string: "https://dreamfixo.com/\($0)") }
     }
 
     private enum CodingKeys: String, CodingKey { case type, episode, followerCount }

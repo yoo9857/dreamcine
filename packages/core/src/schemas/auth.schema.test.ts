@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { LoginSchema, SignupSchema } from './auth.schema.js'
 
 const validSignup = {
-  email: 'viewer@mail.ilog.info',
+  email: 'viewer@mail.dreamfixo.com',
   password: 'safe-password-123',
   handle: 'viewer_01',
   displayName: 'Viewer',

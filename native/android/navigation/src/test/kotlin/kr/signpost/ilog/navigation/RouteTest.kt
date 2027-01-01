@@ -10,14 +10,14 @@ class RouteTest {
     @Test
     fun `앱과 웹의 주소를 화면으로 바꾼다`() {
         assertEquals(Route.Watch(EpisodeRef("e1")), Route.parse("ilog://watch/e1"))
-        assertEquals(Route.Watch(EpisodeRef("e1")), Route.parse("https://ilog.info/watch/e1"))
-        assertEquals(Route.Series("s1"), Route.parse("https://ilog.info/series/s1/"))
-        assertEquals(Route.Tag("로맨스"), Route.parse("https://ilog.info/tags/%EB%A1%9C%EB%A7%A8%EC%8A%A4"))
+        assertEquals(Route.Watch(EpisodeRef("e1")), Route.parse("https://dreamfixo.com/watch/e1"))
+        assertEquals(Route.Series("s1"), Route.parse("https://dreamfixo.com/series/s1/"))
+        assertEquals(Route.Tag("로맨스"), Route.parse("https://dreamfixo.com/tags/%EB%A1%9C%EB%A7%A8%EC%8A%A4"))
     }
 
     @Test
     fun `모르는 주소는 무시한다`() {
-        val strange = listOf("https://evil.example/watch/e1", "https://ilog.info/admin/x", "https://ilog.info/watch", "ilog://watch/a/b", "javascript:alert(1)", "http://ilog.info/watch/e1", "::", "")
+        val strange = listOf("https://evil.example/watch/e1", "https://dreamfixo.com/admin/x", "https://dreamfixo.com/watch", "ilog://watch/a/b", "javascript:alert(1)", "http://dreamfixo.com/watch/e1", "::", "")
         strange.forEach { assertNull(it, Route.parse(it)) }
     }
 }

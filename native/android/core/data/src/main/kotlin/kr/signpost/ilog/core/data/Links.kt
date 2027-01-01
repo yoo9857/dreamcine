@@ -1,7 +1,7 @@
 package kr.signpost.ilog.core.data
 
 object Links {
-    const val SITE = "https://ilog.info"
+    const val SITE = "https://dreamfixo.com"
     const val TERMS = "$SITE/terms"
     const val PRIVACY = "$SITE/privacy"
     const val NOTICES = "$SITE/notices"

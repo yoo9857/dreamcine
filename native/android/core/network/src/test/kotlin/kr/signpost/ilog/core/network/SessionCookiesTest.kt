@@ -76,7 +76,7 @@ class SessionCookiesTest {
 
     @Test
     fun `HTTPS 에서는 안전한 이름으로만 찾는다`() {
-        val live = SessionCookies("https://ilog.info")
+        val live = SessionCookies("https://dreamfixo.com")
         live.install("abc")
         assertEquals("abc", live.token)
         assertTrue(live.isCurrent("__Secure-authjs.session-token=abc"))

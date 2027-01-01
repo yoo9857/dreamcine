@@ -1,6 +1,6 @@
 # ilog 안드로이드 앱
 
-ilog(`https://ilog.info`)의 네이티브 안드로이드 앱입니다. 웹, iPhone 앱과 같은 서버와 데이터를 쓰고, 화면 구성은 iPhone 앱(`native/ios`)을 따릅니다.
+ilog(`https://dreamfixo.com`)의 네이티브 안드로이드 앱입니다. 웹, iPhone 앱과 같은 서버와 데이터를 쓰고, 화면 구성은 iPhone 앱(`native/ios`)을 따릅니다.
 
 - **언어와 UI:** Kotlin 2.5, Jetpack Compose. 경고도 오류로 처리합니다.
 - **재생:** Media3 ExoPlayer (HLS)
@@ -115,6 +115,6 @@ Android Studio 로 `native/android` 를 엽니다. 명령으로는 JDK 21 이 �
 ## 스토어에 올리기 전에 할 일
 
 - 서명 키를 만들고 안전한 곳에 둔다. 저장소에는 넣지 않는다.
-- `https://ilog.info/...` 링크로 앱을 열려면 서버에 `/.well-known/assetlinks.json` 이 필요하다. 지금은 `ilog://` 만 된다.
+- `https://dreamfixo.com/...` 링크로 앱을 열려면 서버에 `/.well-known/assetlinks.json` 이 필요하다. 지금은 `ilog://` 만 된다.
 - 앱 이름표(`applicationId`)는 `kr.signpost.ilog` 이고, 한 번 올리면 바꿀 수 없다.
 - Google 로그인, 구독 상품, 결제 알림을 켠다. 순서는 `docs/10_TASKS/T22_GOOGLE_PLAY.md` 를 따른다.

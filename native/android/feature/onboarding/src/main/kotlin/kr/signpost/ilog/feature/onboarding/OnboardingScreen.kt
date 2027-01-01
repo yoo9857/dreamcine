@@ -70,7 +70,7 @@ fun OnboardingScreen() {
         Cover()
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).widthIn(max = 520.dp).padding(horizontal = 22.dp).padding(bottom = 20.dp), Arrangement.spacedBy(28.dp), Alignment.CenterHorizontally) {
-                Image(painterResource(R.drawable.logo), "ilog", Modifier.padding(top = 34.dp).height(74.dp))
+                Image(painterResource(R.drawable.logo), "드림픽소", Modifier.padding(top = 34.dp).height(74.dp))
                 AnimatedContent(step, transitionSpec = { fadeIn() + slideInHorizontally { it / 3 } togetherWith fadeOut() }, label = "step") { shown ->
                     when (shown) {
                         Step.Audience -> AudienceStep(audience) { audience = it }
@@ -131,7 +131,7 @@ private fun AudienceStep(selection: Audience?, onSelect: (Audience) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Heading("관람 연령을 골라 주세요", "나이에 맞는 작품만 보여 드려요.\n설정에서 언제든 바꿀 수 있어요.")
         AudiencePicker(selection, onSelect)
-        Note("ilog의 모든 작품에는 전체, 12, 15, 19세 등급이 붙어 있어요. 19세 이상 작품은 로그인하고 생년월일을 확인한 뒤에 볼 수 있어요.")
+        Note("드림픽소의 모든 작품에는 전체, 12, 15, 19세 등급이 붙어 있어요. 19세 이상 작품은 로그인하고 생년월일을 확인한 뒤에 볼 수 있어요.")
     }
 }
 

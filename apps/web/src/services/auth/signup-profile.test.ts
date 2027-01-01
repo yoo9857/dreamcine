@@ -41,7 +41,7 @@ beforeEach(() => {
   mocks.createUser.mockResolvedValue({
     id: 'user_1',
     handle: 'creator_01',
-    email: 'creator@mail.ilog.info',
+    email: 'creator@mail.dreamfixo.com',
   })
   mocks.createToken.mockResolvedValue(undefined)
   mocks.sendVerification.mockResolvedValue(undefined)
@@ -50,7 +50,7 @@ beforeEach(() => {
 describe('signup profile persistence', () => {
   it('stores demographics, purpose, country, and consent history', async () => {
     await signup({
-      email: 'creator@mail.ilog.info',
+      email: 'creator@mail.dreamfixo.com',
       password: 'safe-password-123',
       handle: 'creator_01',
       displayName: 'Creator',
