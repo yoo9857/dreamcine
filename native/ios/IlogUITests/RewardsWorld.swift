@@ -65,7 +65,9 @@ final class RewardsWorld: @unchecked Sendable {
          "attendance":{"points":[10,10,20,20,30,30,100],"streakDay":\(streak),"claimedToday":\(hasClaimed)},
          "roulette":{"slots":[{"points":10,"percent":40},{"points":50,"percent":10},{"points":20,"percent":30},{"points":100,"percent":4},{"points":30,"percent":15},{"points":300,"percent":1}],"spunToday":\(hasSpun)},
          "ads":{"isAvailable":true,"points":50,"watchedToday":\(adsWatched),"dailyMax":10},
-         "vip":{"isActive":\(isVip),"expiresAt":\(isVip ? "\"2027-12-31T00:00:00.000Z\"" : "null"),"willRenew":\(isVip)},
+         "vip":{"isActive":\(isVip),"expiresAt":\(isVip ? "\"2027-12-31T00:00:00.000Z\"" : "null"),"willRenew":\(isVip),"store":\(isVip ? "\"APP_STORE\"" : "null")},
+         "missions":[{"kind":"WATCH_30_MIN","points":30,"progress":4,"goal":30,"isClaimed":false},{"kind":"HOME_DRAMA_5_MIN","points":10,"progress":4,"goal":5,"isClaimed":false}],
+         "boost":null,"stores":{"appStore":true,"playStore":false},
          "storeAccountToken":"3F2504E0-4F89-41D3-9A0C-0305E82C3301"}
         """
     }

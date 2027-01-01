@@ -53,7 +53,8 @@ final class APIClient: Sendable {
 
         guard (200..<300).contains(http.statusCode) else {
             let fault = Self.fault(from: data, response: http)
-            if http.statusCode == 401, sentWithSession { expiration.yield() }
+            // 계정을 지우다 비밀번호를 틀린 것도 401 이다. 그것으로 로그아웃시키지 않는다.
+            if http.statusCode == 401, fault.code != .authInvalidCredentials, sentWithSession { expiration.yield() }
             throw APIError.server(fault)
         }
         if let empty = NoContent() as? Response { return empty }

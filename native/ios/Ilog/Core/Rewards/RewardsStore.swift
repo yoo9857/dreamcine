@@ -29,6 +29,9 @@ final class RewardsStore {
     /// 저장해 둔 값으로 그릴 때도 기한이 지났으면 VIP 가 아니다.
     var isVip: Bool { rewards.map { $0.vip.isActive && ($0.vip.expiresAt ?? .distantFuture) > .now } ?? false }
 
+    /// VIP 를 권해도 되는가. 서버가 App Store 결제를 확인할 수 없으면 팔지 않는다.
+    var offersVip: Bool { rewards.map { !$0.vip.isActive && $0.stores.appStore } ?? false }
+
     /// 제도가 켜져 있는지 한 번이라도 답을 들었는가.
     private(set) var hasAnswered = false
 
@@ -72,6 +75,18 @@ final class RewardsStore {
         let claim = try await backend.claimAttendance()
         rewards = claim.rewards
         return claim.points
+    }
+
+    func claim(_ mission: Mission.Kind) async throws -> Int {
+        let claim = try await backend.claim(mission)
+        rewards = claim.rewards
+        return claim.points
+    }
+
+    /// 제도가 꺼져 있거나 로그인하지 않았으면 세지 않는다.
+    func watched(_ episodeID: String, seconds: Double, isFromHome: Bool) {
+        guard rewards != nil, let viewer = owner ?? (isDemo ? "guest" : nil) else { return }
+        Task { await backend.watched(episodeID, seconds: seconds, isFromHome: isFromHome, by: viewer) }
     }
 
     /// 어느 칸에 멈출지는 서버가 이미 정했다. 합계는 바퀴가 멈춘 뒤 `apply` 로 바꾼다.

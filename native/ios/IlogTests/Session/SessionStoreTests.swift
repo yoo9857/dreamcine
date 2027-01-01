@@ -35,7 +35,7 @@ struct SessionStoreTests {
 
     // MARK: Apple
 
-    private static let credential = AppleCredential(identityToken: "token", authorizationCode: "code", nonce: "raw-nonce", name: "김관객")
+    private static let credential = SocialCredential.apple(AppleCredential(identityToken: "token", authorizationCode: "code", nonce: "raw-nonce", name: "김관객"))
 
     @Test func appleMemberSignsInWithTheSameSession() async throws {
         let server = StubServer { request in
@@ -55,6 +55,27 @@ struct SessionStoreTests {
         let store = SessionStore(api: server.client(), vault: MemoryVault())
         #expect(try await store.signIn(with: Self.credential) == .needsProfile(email: "new@ilog.test"))
         #expect(store.me == nil)
+    }
+
+    @Test func googleMemberSignsInWithTheSameSession() async throws {
+        let server = StubServer { request in
+            request.path == "/api/auth/google" ? .json(#"{"status":"SIGNED_IN"}"#, headers: ["Set-Cookie": "__Secure-authjs.session-token=google; Path=/; Secure; HttpOnly"]) : .json(Fixture.me)
+        }
+        let vault = MemoryVault()
+        let store = SessionStore(api: server.client(), vault: vault)
+        #expect(try await store.signIn(with: .google(GoogleCredential(identityToken: "id", nonce: "raw", name: nil))) == .signedIn)
+        #expect(vault.load()?.token.value == "google")
+        #expect(server.requests.first?.body.contains(#""nonce":"raw""#) == true)
+    }
+
+    @Test func aWrongPasswordWhileDeletingDoesNotSignOut() async throws {
+        let server = StubServer { _ in .fault(401, "E_AUTH_INVALID_CREDENTIALS") }
+        let store = SessionStore(api: server.client(), vault: MemoryVault(try Self.stored()))
+        let watcher = Task { await store.observeExpirations() }
+        await #expect(throws: APIError.self) { try await store.deleteAccount(password: "wrong", reason: nil) }
+        try await Task.sleep(for: .milliseconds(50))
+        watcher.cancel()
+        #expect(store.me?.handle == "tester")
     }
 
     @Test func noncesAreFreshAndOnlyTheHashLeavesTheApp() {

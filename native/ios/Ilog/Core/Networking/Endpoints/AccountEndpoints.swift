@@ -38,16 +38,23 @@ extension Endpoint where Response == AuthRedirect {
 }
 
 private struct AppleBody: Encodable { let identityToken, nonce: String; let authorizationCode: String?; let profile: MemberProfile? }
+private struct GoogleBody: Encodable { let identityToken, nonce: String; let profile: MemberProfile? }
 
 extension Endpoint where Response == SocialProviders {
     /// 서버가 켜 둔 소셜 로그인. 앱은 여기에 있는 버튼만 그린다.
     static var socialProviders: Self { Endpoint(path: ["auth", "social"]) }
 }
 
-extension Endpoint where Response == AppleSignInReply {
-    static func appleSignIn(_ credential: AppleCredential, profile: MemberProfile?) -> Self {
-        Endpoint(method: .post, path: ["auth", "apple"],
-                 body: .json(AppleBody(identityToken: credential.identityToken, nonce: credential.nonce, authorizationCode: credential.authorizationCode, profile: profile)))
+extension Endpoint where Response == SocialReply {
+    /// 처음 온 사람이면 `PROFILE_REQUIRED` 가 온다. 가입 정보를 담아 같은 신원으로 한 번 더 보낸다.
+    static func socialSignIn(_ credential: SocialCredential, profile: MemberProfile?) -> Self {
+        switch credential {
+        case .apple(let apple):
+            Endpoint(method: .post, path: ["auth", "apple"],
+                     body: .json(AppleBody(identityToken: apple.identityToken, nonce: apple.nonce, authorizationCode: apple.authorizationCode, profile: profile)))
+        case .google(let google):
+            Endpoint(method: .post, path: ["auth", "google"], body: .json(GoogleBody(identityToken: google.identityToken, nonce: google.nonce, profile: profile)))
+        }
     }
 }
 

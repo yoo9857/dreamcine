@@ -14,7 +14,13 @@ struct PointHero: View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(isMember ? "내 포인트" : "처음 오셨나요?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
+                    HStack(spacing: 8) {
+                        Text(isMember ? "내 포인트" : "처음 오셨나요?").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.secondary)
+                        if let boost = rewards.boost, boost.daysLeft() > 0 {
+                            Text("신규 \(boost.multiplier)배 · \(boost.daysLeft())일 남음").font(.caption.weight(.bold)).foregroundStyle(Theme.vip)
+                                .padding(.horizontal, 9).padding(.vertical, 4).background(Theme.vip.opacity(0.16), in: .capsule).accessibilityIdentifier("boost")
+                        }
+                    }
                     if isMember { balance } else { Text("\(rewards.freeEpisodesLeft)편을\n무료로 보세요").font(.largeTitle.weight(.heavy)).foregroundStyle(Theme.text) }
                     Text(guide).font(.subheadline).foregroundStyle(Theme.secondary).padding(.top, 2)
                 }

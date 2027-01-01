@@ -35,6 +35,8 @@ struct ContractTests {
         try expectSame(NotificationKind.self, "NotifType")
         try expectSame(ReportReason.self, "ReportReason")
         try expectSame(PointHistoryEntry.Kind.self, "PointEntryKind")
+        try expectSame(Mission.Kind.self, "MissionKind")
+        try expectSame(StoreKind.self, "StoreKind")
     }
 
     @Test func everyErrorCodeIsKnown() throws {
@@ -121,6 +123,7 @@ struct ContractTests {
         let rules = try Self.core("rules/rewards.ts")
         #expect(rules.contains("monthly: '\(VipStore.monthlyID)'"))
         #expect(rules.contains("yearly: '\(VipStore.yearlyID)'"))
+        #expect(rules.contains("WATCH_REPORT_MAX_SEC = \(WatchReports.most)"))
     }
 
     /// 이름이 같으면 웹과 앱이 같은 아이디를 권해야 한다.

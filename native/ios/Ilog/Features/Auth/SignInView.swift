@@ -7,7 +7,7 @@ struct SignInView: View {
     @State private var password = ""
     @State private var error: String?
     @State private var failures = 0
-    @State private var newcomer: AppleNewcomer?
+    @State private var newcomer: SocialNewcomer?
     @FocusState private var isIdentifierFocused: Bool
 
     var body: some View {
@@ -37,7 +37,7 @@ struct SignInView: View {
                 .padding(.horizontal, 24).frame(maxWidth: 460).frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationDestination(item: $newcomer) { AppleProfileView(newcomer: $0) }
+            .navigationDestination(item: $newcomer) { SocialProfileView(newcomer: $0) }
             .background { CinemaBackdrop() }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("닫기", systemImage: "xmark") { dismiss() } } }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)

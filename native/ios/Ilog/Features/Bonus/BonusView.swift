@@ -28,7 +28,8 @@ struct BonusView: View {
     private func points(_ rewards: Rewards) -> some View {
         VStack(spacing: 14) {
             PointHero(rewards: rewards, isMember: session.me != nil || store.isDemo)
-            AttendanceCard(attendance: rewards.attendance, isOpenToAll: store.isDemo)
+            AttendanceCard(attendance: rewards.boostedAttendance, isOpenToAll: store.isDemo)
+            MissionCard(rewards: rewards, isOpenToAll: store.isDemo)
             // 돌려서 뽑는 놀이는 어린 이용자에게 권하지 않는다.
             let hasRoulette = !preferences.audience.mayBeUnderFourteen
             let hasAds = store.offersAds(ads, to: preferences.audience)
@@ -39,7 +40,7 @@ struct BonusView: View {
                 }
                 .frame(minHeight: 176).fixedSize(horizontal: false, vertical: true)
             }
-            VipBanner(vip: rewards.vip)
+            if rewards.vip.isActive || store.offersVip { VipBanner(vip: rewards.vip) }
             tierRow
             VStack(spacing: 2) {
                 if store.isDemo { Text("체험판 · 이 기기에서만 쌓이는 연습용 포인트예요").foregroundStyle(Theme.vip) }

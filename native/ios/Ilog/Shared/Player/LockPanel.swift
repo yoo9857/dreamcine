@@ -36,7 +36,7 @@ struct LockPanel: View {
         Text(detail).font(.footnote).foregroundStyle(.white.opacity(0.75)).multilineTextAlignment(.center)
         HStack(spacing: 10) {
             main
-            Button { router.sheet = .membership } label: { Label("VIP로 모두 보기", systemImage: "crown.fill") }.buttonStyle(.vip).accessibilityIdentifier("lock-vip")
+            if store.offersVip { Button { router.sheet = .membership } label: { Label("VIP로 모두 보기", systemImage: "crown.fill") }.buttonStyle(.vip).accessibilityIdentifier("lock-vip") }
         }
         .padding(.top, 4)
     }

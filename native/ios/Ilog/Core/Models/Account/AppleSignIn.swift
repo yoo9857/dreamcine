@@ -20,14 +20,3 @@ struct AppleCredential: Sendable {
 
     static func hash(_ nonce: String) -> String { SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined() }
 }
-
-struct AppleSignInReply: Decodable, Sendable {
-    enum Status: String, OpenEnum {
-        case signedIn = "SIGNED_IN", profileRequired = "PROFILE_REQUIRED", unknown
-        static let fallback = Status.unknown
-    }
-    let status: Status
-    let email: String?
-}
-
-struct SocialProviders: Decodable, Sendable { let providers: [String] }

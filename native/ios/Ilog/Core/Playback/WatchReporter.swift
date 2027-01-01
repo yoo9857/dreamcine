@@ -8,6 +8,8 @@ final class WatchReporter {
     var onWatched: (Watched) -> Void
     /// 실제로 본 시간과 끝까지 본 것.
     var onActivity: (ActivityLog.Event) -> Void = { _ in }
+    /// 홈에서 연 작품인가. 홈에서 보는 보너스를 셀 때 쓴다.
+    var isFromHome = false
     /// 훑어보기의 소리 없는 재생은 본 것으로 치지 않는다.
     var isPaused = false
 

@@ -27,7 +27,7 @@ struct ProfileMenu: View {
     var body: some View {
         VStack(spacing: 0) {
             // 포인트 제도를 켠 서버에서만 보인다.
-            if let vip = rewards.rewards?.vip {
+            if let vip = rewards.rewards?.vip, vip.isActive || rewards.offersVip {
                 Button { router.sheet = .membership } label: {
                     HStack(spacing: 14) {
                         Image(systemName: "crown.fill").foregroundStyle(Theme.vipGradient).frame(width: 28)

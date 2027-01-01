@@ -7,6 +7,8 @@ enum Links {
     static let creatorApply = site.appending(path: "creator-apply")
     static let notices = site.appending(path: "notices")
     static let openCalls = site.appending(path: "events")
+    /// 안드로이드에서 산 구독을 관리하는 곳.
+    static let playSubscriptions = URL(string: "https://play.google.com/store/account/subscriptions")!
     /// 웹의 `content/contact.ts` 와 같은 주소.
     static let support = URL(string: "mailto:ilogworld@gmail.com")!
     /// 부적절한 광고를 알릴 수 있어야 한다. (App Store 심사 지침 2.5.18)
