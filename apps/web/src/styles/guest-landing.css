@@ -92,11 +92,9 @@ body:has(.guest-landing) .aidream-theme-control {
 }
 
 .guest-wordmark .brand-left-logo {
-  width: clamp(132px, 13vw, 168px);
+  width: 50px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 24px rgb(255 30 30 / 22%));
-  mix-blend-mode: screen;
 }
 
 .guest-wordmark .brand-app-icon {
@@ -1131,7 +1129,7 @@ body:has(.guest-landing) .aidream-theme-control {
     font-size: 24px;
   }
   .guest-wordmark .brand-left-logo {
-    width: 128px;
+    width: 42px;
   }
   .guest-header nav a {
     min-height: 38px;

@@ -45,10 +45,9 @@
   letter-spacing: -0.07em;
 }
 .discovery-wordmark .brand-left-logo {
-  width: clamp(122px, 10vw, 150px);
+  width: 44px;
   height: auto;
   object-fit: contain;
-  mix-blend-mode: screen;
 }
 .discovery-wordmark .brand-app-icon {
   flex: none;
@@ -920,9 +919,8 @@
 }
 
 .discovery-footer-brand .brand-left-logo {
-  width: clamp(125px, 11vw, 165px);
+  width: 50px;
   height: auto;
-  mix-blend-mode: screen;
 }
 
 .discovery-footer-brand > p {
@@ -1326,7 +1324,7 @@
     font-size: 21px;
   }
   .discovery-wordmark .brand-left-logo {
-    width: 90px;
+    width: 36px;
   }
   .discovery-search {
     min-height: 44px;

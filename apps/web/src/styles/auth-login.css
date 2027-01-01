@@ -40,11 +40,9 @@
 }
 
 .ilog-login-brand img {
-  width: clamp(128px, 12vw, 160px);
+  width: 50px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 22px rgb(255 30 30 / 23%));
-  mix-blend-mode: screen;
 }
 
 .ilog-login-brand b,
@@ -677,7 +675,7 @@ button.ilog-signup-aside {
   }
 
   .ilog-signup-page .ilog-login-brand img {
-    width: 122px;
+    width: 42px;
   }
 
   .ilog-signup-page .ilog-login-form-panel {
@@ -814,7 +812,7 @@ button.ilog-signup-aside {
   }
 
   .ilog-login-brand img {
-    width: 128px;
+    width: 42px;
     height: auto;
   }
 

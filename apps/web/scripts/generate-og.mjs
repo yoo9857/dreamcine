@@ -65,14 +65,14 @@ async function main() {
     <rect width="1200" height="630" fill="url(#bottom)"/>
   `)
 
-  const logo = await sharp(path.join(web, 'public/brand/leftlogo-display.webp'))
-    .resize(540 * scale, 180 * scale)
+  const logo = await sharp(path.join(web, 'public/brand/dreamfixo-mark.svg'))
+    .resize({ height: 92 * scale })
     .png()
     .toBuffer()
 
   const layers = [
     { input: atmosphere, left: 0, top: 0 },
-    { input: logo, left: 0, top: 14 * scale },
+    { input: logo, left: 64 * scale, top: 76 * scale },
     await text('AI 영화·드라마 플랫폼', 64, 195, 34, '#f4b19e', 'bold'),
     ...(await Promise.all(
       headlines.map(([copy, y, size]) =>

@@ -130,10 +130,9 @@
 
 .aidream-rail-brand img {
   display: block;
-  width: 100%;
+  width: 30px;
   height: auto;
   object-fit: contain;
-  mix-blend-mode: screen;
 }
 
 .aidream-rail-links {

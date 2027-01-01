@@ -9,11 +9,10 @@ export function LeftBrandLogo({
   return (
     <>
       <Image
-        src="/brand/leftlogo-display.webp"
+        src="/brand/dreamfixo-mark.svg"
         alt=""
-        width={180}
-        height={60}
-        sizes="(max-width: 767px) 128px, 160px"
+        width={220}
+        height={192}
         priority={priority}
         unoptimized
         className="brand-left-logo"

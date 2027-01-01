@@ -90,16 +90,13 @@ body:has(.studio-shell) .help-chat:not([data-open='true']) .help-chat-launcher {
   padding: 0 9px 14px;
 }
 .studio-brand-row a {
-  width: 76px;
+  width: 38px;
   display: block;
 }
 .studio-brand-row img,
 .studio-brand-row svg {
   max-width: 100%;
   height: auto;
-}
-.studio-brand-row img {
-  mix-blend-mode: screen;
 }
 .studio-shell input::placeholder,
 .studio-shell textarea::placeholder {
@@ -191,10 +188,12 @@ body:has(.studio-shell) .help-chat:not([data-open='true']) .help-chat-launcher {
   display: none;
   width: 64px;
 }
+.studio-topbar-brand {
+  width: 36px;
+}
 .studio-topbar-brand img {
   max-width: 100%;
   height: auto;
-  mix-blend-mode: screen;
 }
 .studio-topbar-create {
   display: inline-flex;
