@@ -1,6 +1,11 @@
 'use client'
 
-import { HANDLE_MAX_LEN, SignupSchema, suggestHandle } from '@aidream/core'
+import {
+  HANDLE_MAX_LEN,
+  SignupSchema,
+  SocialProfileSchema,
+  suggestHandle,
+} from '@aidream/core'
 import { Button, Checkbox, Input } from '@aidream/ui'
 import Link from 'next/link'
 import React, { useState, type ReactNode } from 'react'
@@ -15,6 +20,7 @@ import { readApiError, staticMessageFor } from '@/src/lib/error-messages'
 import { safeNextPath } from '@/src/lib/next-path'
 
 import { useEarlyInput, useFormReady } from './early-input'
+import { GoogleButton } from './GoogleButton'
 import { signupCopy, type SignupCopy, type SignupLocale } from './signup-copy'
 import { SignupWait, type SignupAccount } from './SignupWait'
 import { requestFreeHandle, useFreeHandle } from './use-free-handle'
@@ -29,6 +35,13 @@ interface SignupValues {
   handle: string | null
   acceptTerms: boolean
   marketingConsent: boolean
+}
+
+/** Google 이 신원을 확인해 준 사람. 이메일과 비밀번호는 묻지 않는다. */
+export interface GoogleSignup {
+  readonly email: string
+  readonly identityToken: string
+  readonly nonce: string
 }
 
 interface CreatedAccount {
@@ -62,23 +75,23 @@ function isoDate(digits: string): string {
 }
 
 /** 서버와 같은 스키마로 검사하고, 문구만 화면 언어로 바꾼다. */
-function signupResolver(copy: SignupCopy): Resolver<SignupValues> {
+function signupResolver(
+  copy: SignupCopy,
+  google: boolean,
+): Resolver<SignupValues> {
   return (values) => {
-    const parsed = SignupSchema.safeParse({
+    const schema = google ? SocialProfileSchema : SignupSchema
+    const parsed = schema.safeParse({
       ...values,
       birthDate: isoDate(values.birthDate),
       handle: values.handle ?? 'from_name',
     })
     if (parsed.success) {
-      const { email, password, displayName, birthDate, handle } = parsed.data
       return {
         values: {
           ...values,
-          email,
-          password,
-          displayName,
-          birthDate,
-          handle: values.handle === null ? null : handle,
+          ...parsed.data,
+          handle: values.handle === null ? null : parsed.data.handle,
         },
         errors: {},
       }
@@ -109,11 +122,17 @@ function errorProp(message: string | undefined): { error?: string } {
 }
 
 export function SignupForm({
+  google,
+  googleClientId = null,
   initialEmail = '',
   locale = 'ko',
   market = 'kr',
   nextPath,
 }: {
+  /** Google 에서 돌아온 사람의 남은 가입. */
+  readonly google?: GoogleSignup
+  /** `null` 이면 이 서버에서 Google 로그인을 켜지 않았다. */
+  readonly googleClientId?: string | null
   readonly initialEmail?: string
   readonly locale?: SignupLocale
   readonly market?: 'kr' | 'us'
@@ -131,6 +150,7 @@ export function SignupForm({
   const [failure, setFailure] = useState<string | null>(null)
   const [emailTaken, setEmailTaken] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [entering, setEntering] = useState(false)
   const {
     register,
     control,
@@ -142,7 +162,7 @@ export function SignupForm({
     watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupValues>({
-    resolver: signupResolver(copy),
+    resolver: signupResolver(copy, google !== undefined),
     defaultValues: {
       email: initialEmail,
       password: '',
@@ -195,15 +215,28 @@ export function SignupForm({
     values: SignupValues,
     handle: string,
   ): Promise<{ created: CreatedAccount | null; problem: ApiProblem | null }> {
-    const response = await fetch('/api/auth/signup', {
+    const { displayName, birthDate, acceptTerms, marketingConsent } = values
+    const [path, sent] =
+      google === undefined
+        ? ['/api/auth/signup', { ...values, handle, lang: locale, market }]
+        : [
+            '/api/auth/google',
+            {
+              identityToken: google.identityToken,
+              nonce: google.nonce,
+              profile: {
+                handle,
+                displayName,
+                birthDate,
+                acceptTerms,
+                marketingConsent,
+              },
+            },
+          ]
+    const response = await fetch(path, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        ...values,
-        handle,
-        lang: locale,
-        market,
-      }),
+      body: JSON.stringify(sent),
     }).catch(() => null)
     const body: unknown = await response?.json().catch(() => null)
     return response?.ok === true
@@ -232,6 +265,12 @@ export function SignupForm({
     }
 
     const { created, problem } = result
+    if (created !== null && google !== undefined) {
+      // 서버가 준 세션으로 처음부터 그리게 한다.
+      setEntering(true)
+      window.location.replace(destination)
+      return
+    }
     if (created !== null) {
       setAccount({
         userId: created.id ?? '',
@@ -245,7 +284,7 @@ export function SignupForm({
       return
     }
 
-    if (problem?.code === 'E_USER_EMAIL_TAKEN') {
+    if (problem?.code === 'E_USER_EMAIL_TAKEN' && google === undefined) {
       setEmailTaken(true)
       setError('email', { type: 'server', message: copy.errors.emailTaken })
       setFocus('email')
@@ -312,61 +351,77 @@ export function SignupForm({
       className="ilog-login-form ilog-signup-form"
     >
       <header className="ilog-login-form-heading">
-        <h1>{copy.title}</h1>
-        <p>{copy.subtitle}</p>
+        <h1>{google === undefined ? copy.title : copy.googleTitle}</h1>
+        <p>
+          {google === undefined
+            ? copy.subtitle
+            : copy.googleSubtitle(google.email)}
+        </p>
       </header>
 
-      <div className="ilog-signup-fields">
-        <div className="ilog-signup-field">
-          <Input
-            label={copy.email}
-            type="email"
-            size="lg"
-            autoComplete="email"
-            placeholder="name@domain.com"
-            className="ilog-login-input"
-            {...errorProp(errors.email?.message)}
-            {...register('email', {
-              onChange: () => {
-                setEmailTaken(false)
-              },
-            })}
-          />
-          {emailTaken && errors.email !== undefined ? (
-            <p className="ilog-signup-taken">
-              <Link href={loginHref}>{copy.login}</Link>
-              <button type="button" onClick={() => void resendToExisting()}>
-                {copy.resend}
-              </button>
-            </p>
-          ) : null}
-        </div>
+      {google !== undefined || googleClientId === null ? null : (
+        <GoogleButton
+          clientId={googleClientId}
+          locale={locale}
+          next={destination}
+        />
+      )}
 
-        <div className="ilog-signup-field">
-          <Input
-            label={copy.password}
-            type={showPassword ? 'text' : 'password'}
-            size="lg"
-            autoComplete="new-password"
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder={copy.passwordPlaceholder}
-            className="ilog-login-input"
-            {...errorProp(errors.password?.message)}
-            {...register('password')}
-          />
-          <button
-            type="button"
-            className="ilog-signup-aside"
-            aria-pressed={showPassword}
-            aria-label={`${copy.password} ${copy.showPassword}`}
-            onClick={() => {
-              setShowPassword((shown) => !shown)
-            }}
-          >
-            {showPassword ? copy.hidePassword : copy.showPassword}
-          </button>
-        </div>
+      <div className="ilog-signup-fields">
+        {google === undefined ? (
+          <>
+            <div className="ilog-signup-field">
+              <Input
+                label={copy.email}
+                type="email"
+                size="lg"
+                autoComplete="email"
+                placeholder="name@domain.com"
+                className="ilog-login-input"
+                {...errorProp(errors.email?.message)}
+                {...register('email', {
+                  onChange: () => {
+                    setEmailTaken(false)
+                  },
+                })}
+              />
+              {emailTaken && errors.email !== undefined ? (
+                <p className="ilog-signup-taken">
+                  <Link href={loginHref}>{copy.login}</Link>
+                  <button type="button" onClick={() => void resendToExisting()}>
+                    {copy.resend}
+                  </button>
+                </p>
+              ) : null}
+            </div>
+
+            <div className="ilog-signup-field">
+              <Input
+                label={copy.password}
+                type={showPassword ? 'text' : 'password'}
+                size="lg"
+                autoComplete="new-password"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={copy.passwordPlaceholder}
+                className="ilog-login-input"
+                {...errorProp(errors.password?.message)}
+                {...register('password')}
+              />
+              <button
+                type="button"
+                className="ilog-signup-aside"
+                aria-pressed={showPassword}
+                aria-label={`${copy.password} ${copy.showPassword}`}
+                onClick={() => {
+                  setShowPassword((shown) => !shown)
+                }}
+              >
+                {showPassword ? copy.hidePassword : copy.showPassword}
+              </button>
+            </div>
+          </>
+        ) : null}
 
         <div className="ilog-signup-field">
           <Input
@@ -509,7 +564,7 @@ export function SignupForm({
         type="submit"
         size="lg"
         disabled={!ready}
-        loading={isSubmitting}
+        loading={isSubmitting || entering}
         fullWidth
         className="ilog-login-submit"
       >

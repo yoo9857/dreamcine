@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- 버전은 우리가 정한 때에 올린다. 새 버전이 나왔다고 빌드가 멈추면 안 된다. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <!-- 한국어 하나로 시작한다. 번역을 시작하는 날 글을 자원으로 옮긴다. -->
+    <issue id="HardcodedText" severity="ignore" />
+    <!-- 아이콘은 정해진 것 하나만 쓴다. 단색 아이콘은 디자인이 정해지면 넣는다. -->
+    <issue id="MonochromeLauncherIcon" severity="ignore" />
+</lint>

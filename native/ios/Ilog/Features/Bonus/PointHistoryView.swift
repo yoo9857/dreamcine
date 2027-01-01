@@ -64,6 +64,7 @@ private struct PointRow: View {
         case .roulette: "행운 룰렛"
         case .ad: "광고 시청"
         case .unlock: entry.episode.map { "\($0.title) 열기" } ?? "회차 열기"
+        case .mission: "시청과 알림 보너스"
         case .unknown: "포인트"
         }
     }
@@ -74,6 +75,7 @@ private struct PointRow: View {
         case .roulette: "circle.hexagongrid.fill"
         case .ad: "play.rectangle.fill"
         case .unlock: "lock.open.fill"
+        case .mission: "gift.fill"
         case .unknown: "p.circle.fill"
         }
     }

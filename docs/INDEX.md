@@ -68,7 +68,8 @@ docs/
 │  ├─ T18_DIRECT_MESSAGES.md    독자·작가 1:1 메시지 (ISS-023)
 │  ├─ T19_SUBTITLES.md          외국어 영상 한국어 자막 제작 (ISS-024)
 │  ├─ T20_APPLE_SIGN_IN.md      iOS 앱의 Apple 로그인 (ISS-025)
-│  └─ T21_REWARDS_VIP.md        VIP 구독 · 포인트 · 출석 · 룰렛 · 광고 보상
+│  ├─ T21_REWARDS_VIP.md        VIP 구독 · 포인트 · 출석 · 룰렛 · 광고 보상
+│  └─ T22_GOOGLE_PLAY.md        안드로이드 앱의 Google 로그인 · Play 구독 · 시청 보너스
 │
 └─ 20_OPS/                      ← 운영 · 예외 · 유지보수
    ├─ O01_DEPLOY.md             Akamai VPS 배포 · 무중단 전환 · 롤백

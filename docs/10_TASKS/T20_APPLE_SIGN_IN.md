@@ -28,7 +28,7 @@
 |---|---|
 | `apps/web/src/auth/identity-token.ts` | 신원 토큰 검증. 공급자에 매이지 않아 Google 도 같은 함수를 쓸 수 있다 |
 | `apps/web/src/auth/apple.ts` | Apple 의 주소, 코드 교환, 연결 끊기 |
-| `apps/web/src/services/auth/sign-in-with-apple.ts` | 로그인·연결·가입 판단 |
+| `apps/web/src/services/auth/sign-in-with-social.ts` | 로그인·연결·가입 판단. Google(T22)과 함께 쓴다 |
 | `apps/web/app/api/auth/apple/route.ts` | HTTP |
 | `apps/web/app/api/auth/social/route.ts` | 켜 둔 공급자 목록. 앱이 이것을 보고 버튼을 그린다 |
 

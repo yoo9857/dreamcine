@@ -1,9 +1,11 @@
-# Resend DNS 설정 — ilog.info
+# Resend DNS 설정 — dreamfixo.com
+
+2027년 1월 1일에 등록하고 인증을 마쳤습니다. 이전 도메인은 Resend 에서 지웠습니다.
 
 ## Resend 도메인 설정
 
 ```text
-Domain: ilog.info
+Domain: dreamfixo.com
 Region: Tokyo (ap-northeast-1)
 Custom Return-Path: send
 Click Tracking: Disabled
@@ -13,36 +15,29 @@ Receiving: Disabled
 
 ## 1. DKIM
 
-Linode의 `Domains` → `ilog.info` → `TXT Record`에서 추가합니다.
+Linode의 `Domains` → `dreamfixo.com` → `TXT Record`에서 추가합니다. 값이 길어 입력하다
+글자가 빠지기 쉬우므로, 저장한 뒤 실제 DNS 값과 글자 단위로 비교합니다.
 
 ```text
 Hostname: resend._domainkey
-Value: p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDknwqpHkil8V0Vkyn2tyy3YSPH737ekfBr9X/rJIzvqGxZB+YU5+yFBrl+0Sl4NzHcV7QP/PYnE7jRVkvpkLq7mh6u02tze2QwH3akSBsppCW5wP4yCP3Exm6aCkmuwkVAM13RZvct94xSPYrScbizc3K1OcYvoJMinNqqwp0iWwIDAQAB
+Value: p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC12baSGe336NyHTYBUUqKXP5/T6oV2WmBTrQvikME1dBPhWmODhSivHWd4o/WZG+yLB7FQX0jKMK3WYuW1ess+M0bUuhaEuyoAKGAifZ1sNO9zZo+jCekzaR4gK6PsHCR1CnbIo6OdMC3Iab5vFS2AT43B+pR6WZE6htpyUwcbbQIDAQAB
 TTL: Default
 ```
 
-## 2. 발송용 MX
+## 2. 발송 경로
 
-Linode의 `MX Record`에서 추가합니다.
-
-```text
-Mail Server: feedback-smtp.ap-northeast-1.amazonses.com
-Preference: 10
-Subdomain: send
-TTL: Default
-```
-
-## 3. SPF
-
-Linode의 `TXT Record`에서 추가합니다.
+Linode의 `CNAME Record`에서 두 개를 추가합니다. 같은 이름(`send`)의 MX 나 TXT 가 있으면
+CNAME 과 함께 둘 수 없으므로 먼저 지웁니다.
 
 ```text
+Hostname: rsend
+Alias to: rsend-apne1.forge.rmta.net
+
 Hostname: send
-Value: v=spf1 include:amazonses.com ~all
-TTL: Default
+Alias to: send.forge.rmta.net
 ```
 
-## 4. DMARC
+## 3. DMARC
 
 Linode의 `TXT Record`에서 추가합니다.
 
@@ -66,13 +61,13 @@ Resend에서 `Sending access` 권한의 API 키를 생성한 뒤 `apps/web/.env.
 ```env
 APP_URL=http://localhost:3000
 SMTP_URL=smtps://resend:RESEND_API_KEY@smtp.resend.com:465
-MAIL_FROM=noreply@ilog.info
+MAIL_FROM=noreply@dreamfixo.com
 ```
 
 운영 서버에서는 실제 서비스 주소를 사용합니다.
 
 ```env
-APP_URL=https://ilog.info
+APP_URL=https://dreamfixo.com
 ```
 
 API 키는 문서나 Git에 저장하지 않습니다.

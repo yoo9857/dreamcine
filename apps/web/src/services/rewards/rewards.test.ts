@@ -11,10 +11,12 @@ import type { AdCallback } from '@/src/lib/admob-callback'
 import { routeSessionFixture } from '@/src/test-support/session-fixtures'
 
 import { claimAttendance } from './claim-attendance'
+import { claimMission } from './claim-mission'
 import { getPlaybackAccess } from './get-playback-access'
 import { getRewards } from './get-rewards'
 import { grantAdReward } from './grant-ad-reward'
 import { listPointHistory } from './list-point-history'
+import { reportWatch } from './report-watch'
 import { spinRoulette } from './spin-roulette'
 import { unlockEpisode, type UnlockEpisodeDependencies } from './unlock-episode'
 
@@ -26,11 +28,15 @@ const rewards = vi.fn().mockResolvedValue(REWARDS)
 
 const STATE: RewardStateRecord = {
   balance: 130,
+  earnedToday: 60,
   freeUsed: 3,
   attendance: { streakDay: 2, lastDay: '2026-12-30' },
   spunToday: true,
   adsToday: 4,
-  vip: { expiresAt: LATER, willRenew: true },
+  vip: { expiresAt: LATER, willRenew: true, store: 'PLAY_STORE' },
+  joinedAt: new Date('2026-12-30T03:00:00.000Z'),
+  watch: { watchedSec: 1_259, homeSec: 400 },
+  missionsClaimed: ['NOTIFICATIONS_ON'],
 }
 
 const EPISODE: PlaybackEpisodeRecord = {
@@ -60,13 +66,31 @@ describe('getRewards', () => {
     expect(RewardsSchema.parse(result)).toEqual(result)
     expect(result).toMatchObject({
       balance: 130,
+      earnedToday: 60,
       freeEpisodesLeft: 7,
       attendance: { streakDay: 2, claimedToday: false },
       roulette: { spunToday: true },
       ads: { isAvailable: true, watchedToday: 4 },
-      vip: { isActive: true, expiresAt: LATER.toISOString(), willRenew: true },
+      vip: {
+        isActive: true,
+        expiresAt: LATER.toISOString(),
+        willRenew: true,
+        store: 'PLAY_STORE',
+      },
     })
     expect(result.storeAccountToken).not.toBeNull()
+    expect(
+      result.missions.map((item) => [item.progress, item.isClaimed]),
+    ).toEqual([
+      [20, false],
+      [5, false],
+      [1, true],
+    ])
+    expect(result.boost).toEqual({
+      multiplier: 2,
+      endsAt: '2027-01-13T03:00:00.000Z',
+    })
+    expect(result.stores).toEqual({ appStore: false, playStore: false })
   })
 
   it('shows a guest the rules without reading anything', async () => {
@@ -76,10 +100,19 @@ describe('getRewards', () => {
     expect(readState).not.toHaveBeenCalled()
     expect(result).toMatchObject({
       balance: 0,
+      earnedToday: 0,
       freeEpisodesLeft: REWARD_POLICY.FREE_EPISODES,
-      vip: { isActive: false, expiresAt: null, willRenew: false },
+      vip: { isActive: false, expiresAt: null, willRenew: false, store: null },
       storeAccountToken: null,
+      boost: null,
     })
+  })
+
+  it('ends the new member bonus after fourteen days', async () => {
+    const result = await getRewards(SESSION.userId, LATER, {
+      readState: vi.fn().mockResolvedValue(STATE),
+    })
+    expect(result.boost).toBeNull()
   })
 
   it('hides ads until a unit is registered', async () => {
@@ -103,7 +136,7 @@ describe('claimAttendance and spinRoulette', () => {
     await expect(
       claimAttendance(SESSION, evening, { record, rewards }),
     ).resolves.toEqual({ points: 20, slotIndex: null, rewards: REWARDS })
-    expect(record).toHaveBeenCalledWith(SESSION.userId, '2027-01-01')
+    expect(record).toHaveBeenCalledWith(SESSION.userId, '2027-01-01', evening)
     await expect(
       claimAttendance(SESSION, evening, { record, rewards }),
     ).resolves.toMatchObject({ points: 0 })
@@ -380,5 +413,62 @@ describe('listPointHistory', () => {
       'E_NOT_FOUND',
     )
     expect(read).not.toHaveBeenCalled()
+  })
+})
+
+describe('missions', () => {
+  it('pays what the ledger granted, and nothing without an error', async () => {
+    const record = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 'GRANTED', points: 60 })
+      .mockResolvedValueOnce({ status: 'NOT_YET' })
+    const claim = () =>
+      claimMission(SESSION, { kind: 'WATCH_30_MIN' }, NOW, { record, rewards })
+    await expect(claim()).resolves.toMatchObject({ points: 60 })
+    await expect(claim()).resolves.toMatchObject({ points: 0 })
+    expect(record).toHaveBeenCalledWith(
+      SESSION.userId,
+      'WATCH_30_MIN',
+      '2026-12-31',
+      NOW,
+    )
+  })
+
+  it.each([
+    ['SERIES', true, true],
+    ['FILM', true, true],
+    ['COMMERCIAL', true, false],
+    ['SERIES', false, false],
+  ])(
+    'counts a %s from home %s as drama: %s',
+    async (workType, isFromHome, isHomeDrama) => {
+      const add = vi.fn()
+      await reportWatch(
+        SESSION,
+        { episodeId: 'e1', seconds: 60, isFromHome },
+        NOW,
+        { workTypeOf: vi.fn().mockResolvedValue(workType), add },
+      )
+      expect(add).toHaveBeenCalledWith(
+        SESSION.userId,
+        '2026-12-31',
+        60,
+        isHomeDrama,
+        NOW,
+      )
+    },
+  )
+
+  it('does not count a work nobody can see', async () => {
+    const add = vi.fn()
+    await expect(
+      reportWatch(
+        SESSION,
+        { episodeId: 'gone', seconds: 60, isFromHome: true },
+        NOW,
+        { workTypeOf: vi.fn().mockResolvedValue(null), add },
+      ),
+    ).rejects.toMatchObject({ code: 'E_EPISODE_NOT_FOUND' })
+    expect(add).not.toHaveBeenCalled()
   })
 })

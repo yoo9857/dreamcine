@@ -69,6 +69,7 @@ describe('registerAppleMembership', () => {
     const deps = registering(TRANSACTION)
     await expect(register(deps)).resolves.toBe(REWARDS)
     expect(deps.register).toHaveBeenCalledWith(SESSION.userId, {
+      store: 'APP_STORE',
       originalTransactionId: '1000',
       productId: VIP_PRODUCTS.monthly,
       environment: 'PRODUCTION',

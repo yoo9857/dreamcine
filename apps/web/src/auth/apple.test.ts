@@ -26,7 +26,7 @@ afterEach(() => {
 
 describe('apple sign-in configuration', () => {
   it('is off until a client id is configured', () => {
-    expect(appleIssuer()?.audience).toBe('kr.signpost.ilog')
+    expect(appleIssuer()?.audiences).toEqual(['kr.signpost.ilog'])
     vi.stubEnv('APPLE_SIGN_IN_CLIENT_ID', '')
     expect(appleIssuer()).toBeNull()
   })

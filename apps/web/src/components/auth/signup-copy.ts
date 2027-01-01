@@ -3,6 +3,8 @@ export type SignupLocale = 'ko' | 'en'
 const KO = {
   title: '회원가입',
   subtitle: '이메일을 확인하면 바로 시작할 수 있어요.',
+  googleTitle: '거의 다 됐어요',
+  googleSubtitle: (email: string) => `${email} 계정으로 가입해요.`,
   email: '이메일',
   password: '비밀번호',
   passwordPlaceholder: '10자 이상',
@@ -60,6 +62,8 @@ const KO = {
 const EN: typeof KO = {
   title: 'Create your account',
   subtitle: 'Confirm your email and you are in.',
+  googleTitle: 'Almost there',
+  googleSubtitle: (email: string) => `Signing up with ${email}.`,
   email: 'Email',
   password: 'Password',
   passwordPlaceholder: 'At least 10 characters',

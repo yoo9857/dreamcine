@@ -14,13 +14,17 @@ import { safeNextPath as toSafeNextPath } from '@/src/lib/next-path'
 import { zodResolver } from '@/src/lib/zod-resolver'
 
 import { useEarlyInput, useFormReady } from './early-input'
+import { GoogleButton } from './GoogleButton'
 
 const FORM_ID = 'login-form'
 
 export function LoginForm({
+  googleClientId = null,
   locale = 'ko',
   nextPath,
 }: {
+  /** `null` 이면 이 서버에서 Google 로그인을 켜지 않았다. */
+  readonly googleClientId?: string | null
   readonly locale?: 'ko' | 'en'
   readonly nextPath?: string
 }): ReactNode {
@@ -136,6 +140,14 @@ export function LoginForm({
           >
             {failure}
           </p>
+        )}
+
+        {googleClientId === null ? null : (
+          <GoogleButton
+            clientId={googleClientId}
+            locale={locale}
+            {...(safeNextPath === undefined ? {} : { next: safeNextPath })}
+          />
         )}
 
         <Stack gap={4}>

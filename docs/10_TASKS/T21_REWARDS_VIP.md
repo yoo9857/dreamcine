@@ -76,9 +76,9 @@ VIP 는 포인트 없이 모두 보고 광고를 만나지 않는다.
 1. **App Store Connect:** 유료 앱 계약과 계좌, 세금 정보를 마친다. 구독 그룹 하나에
    `kr.signpost.ilog.vip.monthly`(1개월), `kr.signpost.ilog.vip.yearly`(1년)를 만든다. 가족 공유는 끈다.
 2. **App Store 서버 알림:** 버전 2, 운영과 샌드박스 주소 모두
-   `https://ilog.info/api/membership/apple/notifications` 로 등록하고 시험 알림을 보내 200 을 확인한다.
+   `https://dreamfixo.com/api/membership/apple/notifications` 로 등록하고 시험 알림을 보내 200 을 확인한다.
 3. **AdMob:** iOS 앱과 보상형 광고 단위를 만들고, 서버 측 확인(SSV) 주소에
-   `https://ilog.info/api/rewards/ads/admob` 를 넣어 "주소 확인" 을 누른다. 4번을 먼저 해야 통과한다.
+   `https://dreamfixo.com/api/rewards/ads/admob` 를 넣어 "주소 확인" 을 누른다. 4번을 먼저 해야 통과한다.
 4. 웹에 아래 값을 등록하고 다시 띄운다.
    `REWARDS_ENABLED=true`, `APP_STORE_BUNDLE_ID=kr.signpost.ilog`,
    `ADMOB_REWARDED_UNIT_ID`(`ca-app-pub-…/…` 전체).

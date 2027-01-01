@@ -19,7 +19,7 @@ final class AppleSignInTests: XCTestCase {
         let name = app.textFields["name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
         XCTAssertEqual(name.value as? String, "김관객")
-        XCTAssertFalse(app.buttons["apple-finish"].isEnabled)
+        XCTAssertFalse(app.buttons["social-finish"].isEnabled)
         app.buttons["edit-handle"].tap()
         let handle = app.textFields["handle"]
         XCTAssertTrue(handle.waitForExistence(timeout: 5))
@@ -29,11 +29,11 @@ final class AppleSignInTests: XCTestCase {
         app.textFields["birth-date"].typeText("19950615")
         app.acceptTerms()
         keepShot("41-apple-profile")
-        app.buttons["apple-finish"].tap()
+        app.buttons["social-finish"].tap()
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS '쓸 수 없는 아이디'")).firstMatch.waitForExistence(timeout: 5))
         handle.tap()
         handle.typeText("2\n")
-        app.buttons["apple-finish"].tap()
+        app.buttons["social-finish"].tap()
         XCTAssertTrue(app.staticTexts["테스터"].waitForExistence(timeout: 15))
     }
 }

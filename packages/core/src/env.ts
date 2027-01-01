@@ -11,6 +11,8 @@ export const ServerEnvSchema = z.object({
   AUTH_SECRET: z.string().min(32),
   AUTH_GOOGLE_ID: z.string().optional(),
   AUTH_GOOGLE_SECRET: z.string().optional(),
+  // 앱의 Google 로그인은 AUTH_GOOGLE_ID(웹 클라이언트 ID)로 켜진다. 아이폰 앱은 자기 ID 를 하나 더 쓴다.
+  GOOGLE_SIGN_IN_IOS_CLIENT_ID: z.string().optional(),
 
   // Apple 로 로그인. CLIENT_ID 가 있어야 켜진다. 나머지 셋은 탈퇴 때 연결을 끊는 데 쓴다.
   APPLE_SIGN_IN_CLIENT_ID: z.string().optional(),
@@ -22,6 +24,13 @@ export const ServerEnvSchema = z.object({
   REWARDS_ENABLED: z.enum(['true', 'false']).default('false'),
   APP_STORE_BUNDLE_ID: z.string().optional(),
   ADMOB_REWARDED_UNIT_ID: z.string().optional(),
+
+  // Google Play 구독 확인. 앞의 셋이 모두 있어야 켜지고, 뒤의 둘은 갱신·환불 알림을 받는 데 쓴다. (T22)
+  PLAY_PACKAGE_NAME: z.string().optional(),
+  PLAY_SERVICE_ACCOUNT_EMAIL: z.string().optional(),
+  PLAY_SERVICE_ACCOUNT_PRIVATE_KEY: z.string().optional(),
+  PLAY_NOTIFICATIONS_AUDIENCE: z.string().optional(),
+  PLAY_NOTIFICATIONS_EMAIL: z.string().optional(),
 
   S3_ENDPOINT: z.string().url(),
   S3_REGION: z.string().min(1),

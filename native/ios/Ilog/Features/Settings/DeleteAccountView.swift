@@ -11,6 +11,7 @@ struct DeleteAccountView: View {
     @State private var confirms = false
     @State private var isManaging = false
 
+    private var isFromPlay: Bool { rewards.rewards?.vip.store == .playStore }
     /// 비밀번호 없이 만든 계정에는 묻지 않는다.
     private var needsPassword: Bool { session.me?.hasPassword ?? true }
 
@@ -22,8 +23,8 @@ struct DeleteAccountView: View {
                 if rewards.isVip {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("VIP 구독은 따로 해지해야 해요", systemImage: "crown.fill").font(.headline).foregroundStyle(Theme.vip)
-                        Text("구독은 App Store가 관리해서, 계정을 지워도 결제는 멈추지 않아요. 먼저 해지해 주세요.").font(.subheadline).foregroundStyle(Theme.secondary)
-                        Button("구독 관리") { isManaging = true }.buttonStyle(.vip)
+                        Text("구독은 \(isFromPlay ? "Google Play" : "App Store")가 관리해서, 계정을 지워도 결제는 멈추지 않아요. 먼저 해지해 주세요.").font(.subheadline).foregroundStyle(Theme.secondary)
+                        if isFromPlay { Link("구독 관리", destination: Links.playSubscriptions).buttonStyle(.vip) } else { Button("구독 관리") { isManaging = true }.buttonStyle(.vip) }
                     }
                     .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Theme.elevated, in: .rect(cornerRadius: Theme.Radius.medium))
                 }

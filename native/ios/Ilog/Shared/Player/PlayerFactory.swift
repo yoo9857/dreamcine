@@ -15,7 +15,11 @@ struct PlayerFactory {
         if rewards.isVip { player.warmSeconds = 12 }
         if rewards.canPlayDownloads { player.localFile = downloads.episode(ref.id)?.file }
         let isSamePerson = ownership()
-        player.reporter.onActivity = { [activity] event in if isSamePerson() { activity.record(event) } }
+        player.reporter.onActivity = { [activity, rewards, weak reporter = player.reporter] event in
+            guard isSamePerson() else { return }
+            activity.record(event)
+            if case .watched(let seconds) = event { rewards.watched(ref.id, seconds: seconds, isFromHome: reporter?.isFromHome == true) }
+        }
         return player
     }
 

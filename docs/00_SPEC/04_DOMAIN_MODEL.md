@@ -41,7 +41,8 @@ User ──┬──< Series ──< Season ──< Episode >── VideoAsset �
        ├──1 PointWallet               (포인트 잔액·출석, T21)
        ├──< PointEntry                (포인트 장부, T21)
        ├──< EpisodeUnlock >── Episode (연 회차, T21)
-       ├──< Membership                (App Store 구독, T21)
+       ├──< Membership                (App Store·Play 구독, T21·T22)
+       ├──< WatchDay                  (하루 시청 시간, T22)
        └──> Episode                   (채널 트레일러)
 ```
 
@@ -248,6 +249,7 @@ enum PointEntryKind {
   ROULETTE
   AD_REWARD
   EPISODE_UNLOCK
+  MISSION
 }
 
 /// 회차를 무엇으로 열었는가 (T21).
@@ -257,6 +259,11 @@ enum EpisodeUnlockSource {
 }
 
 /// App Store 거래가 일어난 곳. 심사와 TestFlight 의 구매는 SANDBOX 다.
+enum StoreKind {
+  APP_STORE
+  PLAY_STORE
+}
+
 enum StoreEnvironment {
   PRODUCTION
   SANDBOX
@@ -383,6 +390,7 @@ model User {
   pointEntries       PointEntry[]
   episodeUnlocks     EpisodeUnlock[]
   memberships        Membership[]
+  watchDays          WatchDay[]
   playlists       Playlist[]
   credits         Credit[]
 
@@ -1221,7 +1229,11 @@ model EpisodeUnlock {
 model Membership {
   id                    String           @id @default(cuid())
   userId                String           @map("user_id")
+  store                 StoreKind        @default(APP_STORE)
+  /// App Store 는 원거래 번호, Play 는 구매 토큰의 SHA-256.
   originalTransactionId String           @unique @map("original_transaction_id") @db.VarChar(64)
+  /// Play 에만 있다. 상태를 다시 물을 때 쓴다.
+  purchaseToken         String?          @map("purchase_token")
   productId             String           @map("product_id") @db.VarChar(120)
   environment           StoreEnvironment
   /// 지금 반영된 기간을 산 때. 지난 기간의 거래가 뒤늦게 와도 덮지 못한다.
@@ -1229,7 +1241,7 @@ model Membership {
   expiresAt             DateTime         @map("expires_at")
   revokedAt             DateTime?        @map("revoked_at")
   willRenew             Boolean          @default(true) @map("will_renew")
-  /// Apple 이 이 상태에 서명한 때. 늦게 도착한 옛 알림을 가려낸다.
+  /// 스토어가 이 상태를 말해 준 때. 늦게 도착한 옛 알림을 가려낸다.
   signedAt              DateTime         @map("signed_at")
   createdAt             DateTime         @default(now()) @map("created_at")
   updatedAt             DateTime         @updatedAt @map("updated_at")
@@ -1238,6 +1250,23 @@ model Membership {
 
   @@index([userId, expiresAt])
   @@map("membership")
+}
+
+/// 하루에 실제로 본 시간 (T22). 보너스를 줄 만큼만 세고, 지난 날의 것은 지운다.
+model WatchDay {
+  userId       String   @map("user_id")
+  /// 한국 날짜. YYYY-MM-DD
+  day          String   @db.Char(10)
+  watchedSec   Int      @default(0) @map("watched_sec")
+  /// 홈에서 고른 드라마와 영화를 본 시간.
+  homeSec      Int      @default(0) @map("home_sec")
+  /// 여기까지 셈했다. 실제로 흐른 시간보다 많이 주지 않으려고 둔다.
+  countedUntil DateTime @map("counted_until")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@map("watch_day")
 }
 ```
 

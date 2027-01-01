@@ -206,6 +206,61 @@
   background: rgb(255 255 255 / 9%);
 }
 
+.ilog-login-google {
+  display: grid;
+  gap: 20px;
+}
+
+/* 색과 표시는 Google 이 정한 어두운 단추를 따른다. */
+.ilog-login-google button {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #8e918f;
+  border-radius: 14px;
+  color: #e3e3e3;
+  background: #131314;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 180ms ease;
+}
+
+.ilog-login-google .red {
+  fill: #ea4335;
+}
+
+.ilog-login-google .blue {
+  fill: #4285f4;
+}
+
+.ilog-login-google .yellow {
+  fill: #fbbc05;
+}
+
+.ilog-login-google .green {
+  fill: #34a853;
+}
+
+.ilog-login-google button:hover {
+  background: #202123;
+}
+
+.ilog-login-google p {
+  color: #ff9a9a;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ilog-login-google-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #e8edf0;
+  font-size: 15px;
+}
+
 .ilog-login-signup-link {
   min-height: 52px;
   display: flex;

@@ -32,6 +32,11 @@ export default function PrivacyPage(): ReactNode {
                 성별, 이용 목적, 국가를 처리하며 선택 동의한 경우에만 마케팅
                 이메일을 보냅니다.
               </p>
+              <p>
+                Google 계정으로 가입하거나 로그인하면 Google이 확인한 이메일과
+                계정 식별값을 받아 본인 확인에만 사용합니다. Google 비밀번호는
+                받지 않습니다.
+              </p>
             </div>
             <div>
               <h3>회원 간 메시지</h3>

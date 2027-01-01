@@ -82,6 +82,32 @@ struct RewardsStoreTests {
         #expect(offline.rewards?.balance == 70)
     }
 
+    @Test func theNewMemberBonusEndsOnTime() throws {
+        let start = Date(timeIntervalSince1970: 1_798_729_200)
+        let end = start.addingTimeInterval(3 * 86_400).formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+        let rewards = try JSONDecoder.ilog.decode(Rewards.self, from: Data(RewardsFixture.json(boostUntil: end).utf8))
+        #expect(rewards.worth(20, now: start) == 40)
+        #expect(rewards.worth(20, daysAhead: 2, now: start) == 40)
+        #expect(rewards.worth(20, daysAhead: 3, now: start) == 20)
+        #expect(rewards.boost?.daysLeft(now: start) == 3)
+        #expect(try RewardsFixture.rewards().worth(20) == 20)
+    }
+
+    @Test func bonusesThisVersionDoesNotKnowAreKeptApart() throws {
+        let rewards = try RewardsFixture.rewards()
+        #expect(rewards.missions.map(\.kind) == [.watchToday, .homeDrama, .unknown])
+        #expect(rewards.missions.map(\.isDone) == [true, false, false])
+    }
+
+    @Test func vipIsNotSoldWhereTheServerCannotCheckIt() async {
+        let closed = RewardsStore(api: StubServer { _ in .json(RewardsFixture.json(sellsVip: false)) }.client(), defaults: defaults())
+        await closed.refresh()
+        #expect(!closed.offersVip)
+        let open = RewardsStore(api: StubServer { _ in .json(RewardsFixture.json()) }.client(), defaults: defaults())
+        await open.refresh()
+        #expect(open.offersVip)
+    }
+
     @Test func theRewardDayFollowsKorea() {
         #expect(RewardsMemory.day(Date(timeIntervalSince1970: 1_798_729_199)) == "2026-12-31")
         #expect(RewardsMemory.day(Date(timeIntervalSince1970: 1_798_729_200)) == "2027-01-01")

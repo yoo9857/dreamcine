@@ -2,14 +2,18 @@ import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { hashNonce, verifyIdentityToken } from './identity-token.js'
+import {
+  hashNonce,
+  verifyIdentityToken,
+  verifyServiceToken,
+} from './identity-token.js'
 
 const NOW = new Date('2026-12-31T00:00:00.000Z')
 const NOW_SEC = NOW.getTime() / 1000
 const NONCE = 'a-random-nonce-from-the-app'
 const ISSUER = {
   issuers: ['https://appleid.apple.com'],
-  audience: 'kr.signpost.ilog',
+  audiences: ['kr.signpost.ilog', 'kr.signpost.ilog.ios'],
   keysUrl: 'https://keys.test',
 }
 const trusted = generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -53,7 +57,19 @@ describe('verifyIdentityToken', () => {
       subject: 'apple-user-1',
       email: 'viewer@example.com',
       emailVerified: true,
+      hostedDomain: null,
     })
+  })
+
+  it('accepts either app and keeps the company domain', async () => {
+    await expect(
+      verifyIdentityToken(
+        token({ aud: 'kr.signpost.ilog.ios', hd: 'signpost.test' }),
+        NONCE,
+        ISSUER,
+        dependencies,
+      ),
+    ).resolves.toMatchObject({ hostedDomain: 'signpost.test' })
   })
 
   it.each([
@@ -76,5 +92,27 @@ describe('verifyIdentityToken', () => {
       code: 'E_AUTH_OAUTH_FAILED',
       detail: { reason },
     })
+  })
+})
+
+describe('verifyServiceToken', () => {
+  it('needs no nonce and lives for an hour', async () => {
+    await expect(
+      verifyServiceToken(
+        token({ nonce: undefined, iat: NOW_SEC - 50 * 60 }),
+        ISSUER,
+        dependencies,
+      ),
+    ).resolves.toMatchObject({ email: 'viewer@example.com' })
+  })
+
+  it.each([
+    ['token-expired', token({ iat: NOW_SEC - 62 * 60 })],
+    ['audience-mismatch', token({ aud: 'com.other.app' })],
+    ['signature-invalid', token({}, {}, stranger.privateKey)],
+  ])('rejects with %s', async (reason, value) => {
+    await expect(
+      verifyServiceToken(value, ISSUER, dependencies),
+    ).rejects.toMatchObject({ detail: { reason } })
   })
 })

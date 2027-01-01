@@ -61,8 +61,13 @@ final class VipStore {
 
     /// 갱신, 보호자 승인, 결제 직후 앱이 꺼진 경우가 여기로 온다.
     func listen() async {
-        for await result in Transaction.unfinished where Self.isVip(result) { try? await deliver(result) }
+        await redeliver()
         for await result in Transaction.updates where Self.isVip(result) { try? await deliver(result) }
+    }
+
+    /// 서버가 아직 받지 못한 구매를 다시 보낸다.
+    func redeliver() async {
+        for await result in Transaction.unfinished where Self.isVip(result) { try? await deliver(result) }
     }
 
     private static func isVip(_ result: VerificationResult<Transaction>) -> Bool { [monthlyID, yearlyID].contains(result.unsafePayloadValue.productID) }

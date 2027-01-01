@@ -20,7 +20,7 @@ struct MembershipView: View {
                 VStack(spacing: 18) {
                     header
                     BenefitGrid()
-                    if !rewards.isVip { plans }
+                    if rewards.offersVip { plans }
                     InlineError(message: message)
                     small
                 }
@@ -67,10 +67,14 @@ struct MembershipView: View {
     }
 
     @ViewBuilder private var action: some View {
-        if rewards.isVip {
+        if rewards.isVip, rewards.rewards?.vip.store == .playStore {
+            Link(destination: Links.playSubscriptions) { Text("Google Play에서 구독 관리").frame(maxWidth: .infinity) }.buttonStyle(.quiet)
+        } else if rewards.isVip {
             Button { isManaging = true } label: { Text("구독 관리").frame(maxWidth: .infinity) }.buttonStyle(.quiet)
         } else if session.me == nil {
             Button { router.sheet = .signIn } label: { Text("로그인하고 시작하기").frame(maxWidth: .infinity) }.buttonStyle(.primary)
+        } else if !rewards.offersVip {
+            Text("지금은 VIP를 새로 시작할 수 없어요. 잠시 뒤 다시 확인해 주세요.").font(.subheadline).foregroundStyle(Theme.secondary)
         } else {
             AsyncButton(action: buy) { Text(selected.map { "\(isYearly ? "매년" : "매월") \($0.displayPrice)로 시작하기" } ?? "불러오는 중").frame(maxWidth: .infinity) }
                 .buttonStyle(.vip).disabled(selected == nil || rewards.rewards?.storeAccountToken == nil).accessibilityIdentifier("buy-vip")
@@ -90,6 +94,9 @@ struct MembershipView: View {
         .font(.caption).foregroundStyle(Theme.muted)
     }
 
+    /// 서버는 산 사람과 쓰는 사람이 다르면 받지 않는다.
+    private static let otherAccount = "이 구독은 다른 드림픽소 계정에서 산 것이에요. 그 계정으로 로그인해 주세요."
+
     private func buy() async {
         guard let selected, let account = rewards.rewards?.storeAccountToken else { return }
         message = nil
@@ -99,6 +106,8 @@ struct MembershipView: View {
             case .waitingForApproval: message = "보호자의 승인을 기다리고 있어요. 승인되면 자동으로 시작돼요."
             case .cancelled: break
             }
+        } catch let error as APIError where error.code == .validation {
+            message = Self.otherAccount
         } catch {
             message = "결제를 마쳤는데 VIP가 켜지지 않았다면 잠시 뒤 ‘구매 복원’을 눌러 주세요. 다시 결제하지 않아도 돼요."
         }
@@ -109,6 +118,8 @@ struct MembershipView: View {
         message = nil
         do {
             message = try await store.restore() ? nil : "이 App Store 계정에는 이어 쓸 구독이 없어요."
+        } catch let error as APIError where error.code == .validation {
+            message = Self.otherAccount
         } catch {
             message = "구매 내역을 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요."
         }

@@ -14,7 +14,7 @@
 | 세션 수명 | 30일, 접근 시 갱신(rolling) | |
 | 비밀번호 해시 | **argon2id** (`@node-rs/argon2`) | bcrypt 대비 메모리 하드 |
 | argon2 파라미터 | `memoryCost: 19456, timeCost: 2, parallelism: 1` | OWASP 권장값 |
-| 소셜 로그인 | Apple (iOS 앱), Google | Apple 은 ISS-025. 앱이 받은 신원 토큰을 서버가 검증한다 |
+| 소셜 로그인 | Apple (iOS 앱), Google (안드로이드·iOS 앱) | ISS-025, ISS-027. 앱이 받은 신원 토큰을 서버가 검증한다 |
 | 이메일 인증 | 필수. 미인증 시 업로드/댓글 차단 | 스팸 방지 |
 
 **JWT 세션을 쓰지 않는 이유**: 계정 정지가 즉시 반영되지 않는다.

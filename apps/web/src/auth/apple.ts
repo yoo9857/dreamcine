@@ -22,7 +22,7 @@ export function appleIssuer(): IdentityIssuer | null {
     ? null
     : {
         issuers: [APPLE_ISSUER],
-        audience,
+        audiences: [audience],
         keysUrl: `${APPLE_ISSUER}/auth/keys`,
       }
 }

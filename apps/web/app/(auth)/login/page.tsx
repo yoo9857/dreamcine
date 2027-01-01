@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
+import { googleClientId } from '@/src/auth/google'
 import { LoginForm } from '@/src/components/auth/LoginForm'
 import { LeftBrandLogo } from '@/src/components/brand/LeftBrandLogo'
 import { CinematicHeroMotion } from '@/src/components/motion/CinematicHeroMotion'
@@ -45,6 +46,7 @@ export default async function LoginPage({
         >
           <div className="ilog-login-form-shell">
             <LoginForm
+              googleClientId={googleClientId()}
               locale={locale}
               {...(next === undefined ? {} : { nextPath: next })}
             />

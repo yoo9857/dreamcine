@@ -62,11 +62,11 @@ final class SessionStore {
         adopt(try await api.send(.me))
     }
 
-    enum AppleResult: Equatable { case signedIn, needsProfile(email: String) }
+    enum SocialResult: Equatable { case signedIn, needsProfile(email: String) }
 
     /// 처음 온 사람이면 가입 정보를 받아 같은 신원으로 한 번 더 부른다.
-    func signIn(with credential: AppleCredential, profile: MemberProfile? = nil) async throws -> AppleResult {
-        let reply = try await api.send(.appleSignIn(credential, profile: profile))
+    func signIn(with credential: SocialCredential, profile: MemberProfile? = nil) async throws -> SocialResult {
+        let reply = try await api.send(.socialSignIn(credential, profile: profile))
         switch reply.status {
         case .profileRequired: return .needsProfile(email: reply.email ?? "")
         case .signedIn:

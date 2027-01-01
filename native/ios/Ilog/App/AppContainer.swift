@@ -89,6 +89,8 @@ final class AppContainer {
     func becameActive() async {
         // 날짜가 바뀌었거나 다른 기기에서 구독했을 수 있다.
         await rewards.refresh()
+        // 결제한 순간 서버에 닿지 못했다면 앱을 다시 켜지 않아도 여기서 이어 보낸다.
+        if storeListener != nil { await vip.redeliver() }
         await alerts.refreshPermission()
         alerts.clearBadge()
         alerts.markSeen(await gatherNews(), audience: preferences.audience)
@@ -96,7 +98,7 @@ final class AppContainer {
 
     func enteredBackground() async {
         alerts.requestBackgroundRefresh()
-        await alerts.plan(joinedAt: session.me?.createdAt, attendance: session.me == nil ? nil : rewards.rewards?.attendance, unfinished: history.resumable.first)
+        await alerts.plan(joinedAt: session.me?.createdAt, attendance: session.me == nil ? nil : rewards.rewards?.boostedAttendance, unfinished: history.resumable.first)
     }
 
     /// 하나를 못 가져와도 나머지로 알린다.

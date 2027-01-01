@@ -142,6 +142,11 @@ export const AppleSignInSchema = z.object({
   profile: SocialProfileSchema.optional(),
 })
 
+/** 앱의 "Google로 계속하기" (T22). `nonce` 를 쓰는 법은 Apple 과 같다. */
+export const GoogleSignInSchema = AppleSignInSchema.omit({
+  authorizationCode: true,
+})
+
 export const LoginSchema = z.object({
   email: LoginIdentifierSchema,
   password: z.string().min(1),
@@ -177,3 +182,4 @@ export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>
 
 export type SocialProfileInput = z.infer<typeof SocialProfileSchema>
 export type AppleSignInInput = z.infer<typeof AppleSignInSchema>
+export type GoogleSignInInput = z.infer<typeof GoogleSignInSchema>

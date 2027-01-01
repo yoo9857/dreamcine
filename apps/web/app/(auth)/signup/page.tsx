@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import '@/src/components/creator/creator-fonts.css'
+import { googleClientId } from '@/src/auth/google'
 import { SignupForm } from '@/src/components/auth/SignupForm'
 import { LeftBrandLogo } from '@/src/components/brand/LeftBrandLogo'
 import { CinematicHeroMotion } from '@/src/components/motion/CinematicHeroMotion'
@@ -52,6 +53,7 @@ export default async function SignupPage({
         >
           <div className="ilog-login-form-shell ilog-signup-form-shell">
             <SignupForm
+              googleClientId={googleClientId()}
               initialEmail={email ?? ''}
               locale={locale}
               market={market}

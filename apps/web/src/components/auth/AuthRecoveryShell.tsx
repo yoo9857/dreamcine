@@ -12,9 +12,10 @@ export function AuthRecoveryShell({
 }: {
   readonly children: ReactNode
   readonly english: boolean
-  readonly mode?: 'recovery' | 'verification'
+  readonly mode?: 'recovery' | 'verification' | 'google'
 }): ReactNode {
   const verification = mode === 'verification'
+  const google = mode === 'google'
   return (
     <main className="ilog-login-page">
       <header className="ilog-login-header">
@@ -30,13 +31,15 @@ export function AuthRecoveryShell({
         <section
           className="ilog-login-form-panel"
           aria-label={
-            verification
-              ? english
-                ? 'Email verification'
-                : '이메일 인증'
-              : english
-                ? 'Account recovery'
-                : '계정 복구'
+            google
+              ? 'Google 로그인'
+              : verification
+                ? english
+                  ? 'Email verification'
+                  : '이메일 인증'
+                : english
+                  ? 'Account recovery'
+                  : '계정 복구'
           }
         >
           <div className="ilog-login-form-shell">{children}</div>
@@ -47,7 +50,13 @@ export function AuthRecoveryShell({
           aria-hidden="true"
         >
           <CinematicHeroMotion
-            chapter={verification ? '03 / VERIFY' : '02 / RECOVER'}
+            chapter={
+              google
+                ? '01 / ENTER'
+                : verification
+                  ? '03 / VERIFY'
+                  : '02 / RECOVER'
+            }
             label={verification ? 'CONFIRM YOUR ENTRY' : 'RETURN TO YOUR STORY'}
           />
           <Image
