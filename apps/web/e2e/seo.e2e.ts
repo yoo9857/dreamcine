@@ -22,7 +22,7 @@ test('home serves canonical identity and useful content before JavaScript', asyn
   expect(html).toContain(`${baseURL ?? 'http://127.0.0.1:3000'}/`)
   expect(html).toContain('application/ld+json')
   expect(html.split('</head>')[0]).toContain(
-    '<meta name="naver-site-verification" content="11bc2d88416b0daf74f2d77993bddeff9b94bb92"',
+    '<meta name="naver-site-verification" content="8bb28282c91b2b4e57d7ae89f7f6a80a1fe2878e"',
   )
   expect(html).toContain('https://schema.org')
   expect(html).toContain('#organization')

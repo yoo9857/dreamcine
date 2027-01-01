@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: '드림픽소',
   other: {
-    'naver-site-verification': '11bc2d88416b0daf74f2d77993bddeff9b94bb92',
+    'naver-site-verification': '8bb28282c91b2b4e57d7ae89f7f6a80a1fe2878e',
   },
   // 전화번호 자동 링크는 모바일에서 제목·설명을 링크로 깨뜨린다.
   formatDetection: { telephone: false, address: false, email: false },
