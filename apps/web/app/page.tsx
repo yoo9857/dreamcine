@@ -14,7 +14,7 @@ import { getFeed } from '@/src/services/feed/get-feed'
 import { JsonLd } from '@/src/components/seo/JsonLd'
 import {
   HOME_FAQ,
-  SITE_DESCRIPTION,
+  HOME_INTRO,
   homeMetadata,
   siteJsonLd,
 } from '@/src/lib/seo/site'
@@ -202,7 +202,7 @@ function GuestLanding({
         <div className="guest-section-heading">
           <p>ABOUT DREAMFIXO</p>
           <h2 id="guest-faq-title">드림픽소 이용 안내</h2>
-          <p>{SITE_DESCRIPTION}</p>
+          <p>{HOME_INTRO}</p>
         </div>
         <nav aria-label="공개 콘텐츠 둘러보기">
           <Link href="/works">작품 둘러보기</Link>

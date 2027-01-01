@@ -5,9 +5,12 @@ import { absoluteUrlOrNull } from '../site-url'
 import type { JsonLdDocument } from './json-ld'
 import ogImage from './og-image.json'
 
-export const SITE_TITLE =
-  '드림픽소(Dreamfixo) | AI 영화·드라마와 크리에이터를 만나는 영상 플랫폼'
+/** 네이버 웹마스터 도구가 권하는 길이는 제목 40자·설명 80자 이내다. */
+export const SITE_TITLE = '드림픽소(Dreamfixo) | AI 영화·드라마 영상 플랫폼'
 export const SITE_DESCRIPTION =
+  '드림픽소는 AI 영화와 드라마를 감상하고 크리에이터와 소통하는 영상 플랫폼입니다. 나만의 시리즈도 공개해 보세요.'
+/** 첫 화면에 보이는 소개. 검색 결과용 설명보다 자세하다. */
+export const HOME_INTRO =
   '드림픽소는 AI 영화와 드라마, 새로운 영상 작품을 발견하고 크리에이터와 소통하는 영상 플랫폼입니다. 작품을 감상하고 좋아요와 리뷰를 남기거나, 나만의 시리즈와 에피소드를 공개하세요.'
 export const RSS_PATH = '/feed.xml'
 export const DEFAULT_OG_IMAGE = `${ogImage.path}?v=${ogImage.revision}`

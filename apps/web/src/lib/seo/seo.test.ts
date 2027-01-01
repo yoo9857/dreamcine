@@ -7,6 +7,8 @@ import { absoluteUrl, absoluteUrlOrNull, siteOrigin } from '@/src/lib/site-url'
 import { isNonIndexablePath } from './indexing'
 import {
   DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
   homeMetadata,
   publicPageMetadata,
   siteJsonLd,
@@ -36,6 +38,10 @@ describe('public discovery contracts', () => {
     expect(text).toContain('Disallow: /studio\n')
     expect(text).toContain('Sitemap: https://dreamfixo.com/sitemap.xml\n')
     expect(text.match(/#DaumWebMasterTool:/gu)).toHaveLength(1)
+  })
+  it('keeps the search title and description within what Naver shows', () => {
+    expect(Array.from(SITE_TITLE).length).toBeLessThanOrEqual(40)
+    expect(Array.from(SITE_DESCRIPTION).length).toBeLessThanOrEqual(80)
   })
   it('uses one origin for canonical URLs, social cards, brand identity and sitemap', async () => {
     expect(siteOrigin()).toBe('https://dreamfixo.com')
