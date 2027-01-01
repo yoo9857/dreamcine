@@ -22,6 +22,8 @@ data class Rewards(
     val missions: List<Mission> = emptyList(),
     val boost: Boost? = null,
     val stores: OpenStores? = null,
+    /** 오늘 받은 것의 합. 쓴 것은 빼지 않는다. 옛 서버는 보내지 않는다. */
+    val earnedToday: Int? = null,
     /** 구매에 함께 적는 값. 서버가 누구의 구매인지 이것으로 안다. 사람을 알아볼 수 있는 정보가 아니다. */
     val storeAccountToken: String? = null,
 ) {

@@ -28,6 +28,8 @@ object Type {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
 
+    /** 화면에서 가장 먼저 읽혀야 하는 수 하나에만 쓴다. */
+    val display = style(42, 48, FontWeight.ExtraBold, (-0.025).em)
     val largeTitle = style(32, 39, FontWeight.ExtraBold, (-0.02).em)
     val title = style(27, 34, FontWeight.Bold, (-0.015).em)
     val title2 = style(22, 28, FontWeight.Bold, (-0.01).em)

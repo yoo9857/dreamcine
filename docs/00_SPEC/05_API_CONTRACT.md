@@ -416,7 +416,7 @@ Request  { isPublished: boolean }      // 쓴 문장이 없으면 공개할 수 
 | POST | `/api/membership/apple/notifications` | 서명 | Apple 이 부르는 갱신·해지·환불 알림 |
 
 ```ts
-Rewards { balance, freeEpisodesLeft, episodeCost,
+Rewards { balance, earnedToday, freeEpisodesLeft, episodeCost,   // earnedToday: 오늘 받은 합. 쓴 것은 빼지 않는다
           attendance: { points: number[], streakDay, claimedToday },
           roulette: { slots: { points, percent }[], spunToday },
           ads: { isAvailable, points, watchedToday, dailyMax },

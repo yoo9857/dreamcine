@@ -479,6 +479,7 @@ describe('missions and the new member bonus', () => {
       context.repo.readRewardState(userId, DAY, NOW),
     ).resolves.toMatchObject({
       missionsClaimed: ['WATCH_30_MIN', 'HOME_DRAMA_5_MIN'],
+      earnedToday: 40,
     })
   })
 
@@ -495,6 +496,8 @@ describe('missions and the new member bonus', () => {
     ).resolves.toMatchObject({
       watch: { watchedSec: 30 },
       missionsClaimed: ['NOTIFICATIONS_ON'],
+      balance: 50,
+      earnedToday: 0,
     })
     await expect(
       context.repo.claimMission(userId, 'NOTIFICATIONS_ON', tomorrow, NOW),

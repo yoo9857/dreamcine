@@ -7,6 +7,8 @@ import { PaginationSchema } from './pagination.schema.js'
 /** 보너스 화면이 보여 주는 모든 것. 비회원에게는 규칙만 담아 준다. */
 export const RewardsSchema = z.object({
   balance: z.number().int().min(0),
+  /** 오늘(한국 날짜) 받은 것의 합. 쓴 것은 빼지 않는다. 옛 앱은 모르는 칸이라 지나친다. (T22) */
+  earnedToday: z.number().int().min(0),
   freeEpisodesLeft: z.number().int().min(0),
   episodeCost: z.number().int().positive(),
   attendance: z.object({

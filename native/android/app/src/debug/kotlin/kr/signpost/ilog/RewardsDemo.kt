@@ -7,6 +7,7 @@ import java.time.ZoneId
 import java.util.UUID
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -142,6 +143,7 @@ internal class RewardsDemo(private val saved: SharedPreferences) : RewardsBacken
             AdMission(isAvailable = true, AD_POINTS, now.adsWatched, AD_DAILY_MAX),
             missions(now),
             Boost(2, ends).takeIf { it.endsAt > Clock.System.now() },
+            earnedToday = state.history.filter { it.amount > 0 && it.createdAt.toJavaInstant().atZone(KOREA).toLocalDate() == today() }.sumOf { it.amount },
         )
     }
 

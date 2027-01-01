@@ -7,15 +7,18 @@ import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,7 +43,6 @@ import kr.signpost.ilog.designsystem.LimitedFontScale
 import kr.signpost.ilog.designsystem.Theme
 import kr.signpost.ilog.designsystem.Type
 import kr.signpost.ilog.designsystem.bold
-import kr.signpost.ilog.designsystem.heavy
 import kr.signpost.ilog.designsystem.pressable
 import kr.signpost.ilog.designsystem.semibold
 import kr.signpost.ilog.designsystem.tabular
@@ -98,27 +101,43 @@ private fun Balance(rewards: Rewards) {
         }
     }
     val shown by animateIntAsState(rewards.balance, tween(700), label = "balance")
-    val cost = maxOf(1, rewards.episodeCost)
-    val rest = rewards.balance % cost
-    // 딱 한 편 값이 모였을 때 막대가 비어 보이면 안 된다.
-    val filled by animateFloatAsState(if (rest == 0 && rewards.balance > 0) 1f else rest.toFloat() / cost, tween(700), label = "filled")
-    val note = when {
-        rewards.vip.isActive -> "VIP라서 쓰지 않고 모두 볼 수 있어요"
-        rewards.balance < cost -> "${rewards.toNextEpisode} 더 모으면 한 편을 볼 수 있어요"
-        else -> "${rewards.toNextEpisode} 더 모으면 한 편 더 볼 수 있어요"
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
+                FlowRow(Modifier.clearAndSetSemantics { contentDescription = "${rewards.balance} 크레딧" }, Arrangement.spacedBy(5.dp)) {
+                    Text(numbers.format(shown), Modifier.alignByBaseline(), style = Type.display.tabular)
+                    Text("크레딧", Modifier.alignByBaseline(), style = Type.headline)
+                }
+                rewards.earnedToday?.let {
+                    Text(if (it > 0) "오늘 +${numbers.format(it)}" else "오늘은 아직 안 모았어요", style = Type.subheadline.semibold.tabular, color = if (it > 0) Theme.vip else Theme.muted)
+                }
+            }
+            Coins(Modifier.graphicsLayer {
+                scaleX = bounce.value
+                scaleY = bounce.value
+            })
+        }
+        Gauge(EpisodeGauge.of(rewards))
     }
-    Row(Modifier.padding(start = 16.dp, end = 12.dp, bottom = 16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), Arrangement.spacedBy(9.dp)) {
-            Text(numbers.format(shown), Modifier.clearAndSetSemantics { contentDescription = "${rewards.balance} 크레딧" }, style = Type.largeTitle.heavy.tabular)
-            Box(Modifier.fillMaxWidth().height(6.dp).background(Theme.veil(0.09f), CircleShape)) {
+}
+
+/** 한 편 값까지 얼마나 왔는가. 막대 끝의 재생 표시가 목표이고, 한 편 값이 모이면 켜진다. */
+@Composable
+private fun Gauge(gauge: EpisodeGauge) {
+    val filled by animateFloatAsState(gauge.filled, tween(700), label = "filled")
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.fillMaxWidth(), Alignment.CenterStart) {
+            Box(Modifier.fillMaxWidth().padding(end = 14.dp).height(10.dp).background(Theme.veil(0.1f), CircleShape)) {
                 Box(Modifier.fillMaxWidth(filled).fillMaxHeight().background(Theme.brandBright, CircleShape))
             }
-            Text(note, style = Type.footnote.tabular, color = Theme.secondary)
+            Box(Modifier.align(Alignment.CenterEnd).size(28.dp).background(if (gauge.isReached) Theme.brand else Theme.overlay, CircleShape).border(2.dp, Theme.elevated, CircleShape), Alignment.Center) {
+                GlyphIcon(Glyph.Play, size = 13.dp, tint = if (gauge.isReached) Color.White else Theme.muted, filled = true)
+            }
         }
-        Coins(Modifier.graphicsLayer {
-            scaleX = bounce.value
-            scaleY = bounce.value
-        })
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(gauge.goal, Modifier.weight(1f), style = Type.footnote.semibold.tabular)
+            gauge.count?.let { Text(it, style = Type.footnote.tabular, color = Theme.secondary) }
+        }
     }
 }
 

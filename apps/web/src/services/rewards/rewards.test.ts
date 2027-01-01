@@ -28,6 +28,7 @@ const rewards = vi.fn().mockResolvedValue(REWARDS)
 
 const STATE: RewardStateRecord = {
   balance: 130,
+  earnedToday: 60,
   freeUsed: 3,
   attendance: { streakDay: 2, lastDay: '2026-12-30' },
   spunToday: true,
@@ -65,6 +66,7 @@ describe('getRewards', () => {
     expect(RewardsSchema.parse(result)).toEqual(result)
     expect(result).toMatchObject({
       balance: 130,
+      earnedToday: 60,
       freeEpisodesLeft: 7,
       attendance: { streakDay: 2, claimedToday: false },
       roulette: { spunToday: true },
@@ -98,6 +100,7 @@ describe('getRewards', () => {
     expect(readState).not.toHaveBeenCalled()
     expect(result).toMatchObject({
       balance: 0,
+      earnedToday: 0,
       freeEpisodesLeft: REWARD_POLICY.FREE_EPISODES,
       vip: { isActive: false, expiresAt: null, willRenew: false, store: null },
       storeAccountToken: null,

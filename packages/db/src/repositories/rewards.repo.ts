@@ -31,6 +31,8 @@ export interface VipRecord {
 
 export interface RewardStateRecord {
   readonly balance: number
+  /** 오늘 받은 것의 합. 쓴 것은 빼지 않는다. */
+  readonly earnedToday: number
   readonly freeUsed: number
   readonly attendance: AttendanceRecord
   readonly spunToday: boolean
@@ -92,9 +94,13 @@ export function readRewardState(
 ): Promise<RewardStateRecord> {
   return executeDb(async () => {
     const missionKeys = MISSION_KINDS.map((kind) => missionKey(kind, day))
-    const [wallet, spins, adsToday, vip, user, watch, missions] =
+    const [wallet, earned, spins, adsToday, vip, user, watch, missions] =
       await Promise.all([
         db.pointWallet.findUnique({ where: { userId } }),
+        db.pointEntry.aggregate({
+          where: { userId, day, amount: { gt: 0 } },
+          _sum: { amount: true },
+        }),
         db.pointEntry.count({ where: { userId, day, kind: 'ROULETTE' } }),
         db.pointEntry.count({ where: { userId, day, kind: 'AD_REWARD' } }),
         db.membership.findFirst({
@@ -118,6 +124,7 @@ export function readRewardState(
     const claimed = new Set(missions.map((entry) => entry.key))
     return {
       balance: wallet?.balance ?? 0,
+      earnedToday: earned._sum.amount ?? 0,
       freeUsed: wallet?.freeUsed ?? 0,
       attendance: {
         streakDay: wallet?.streakDay ?? 0,

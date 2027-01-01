@@ -154,7 +154,7 @@ private fun Works(title: String, works: List<FeedItem>, modifier: Modifier = Mod
 @Composable
 private fun WalletSkeleton() {
     Column(Modifier.widthIn(max = 640.dp).padding(horizontal = Theme.gutter).loadingLabel(), Arrangement.spacedBy(16.dp)) {
-        Skeleton(Modifier.fillMaxWidth().height(196.dp), 18.dp)
+        Skeleton(Modifier.fillMaxWidth().height(280.dp), 18.dp)
         Skeleton(Modifier.fillMaxWidth().height(232.dp), 18.dp)
     }
 }

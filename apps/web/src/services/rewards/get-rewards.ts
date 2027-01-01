@@ -26,6 +26,7 @@ export interface GetRewardsDependencies {
 
 const NOTHING_YET: RewardStateRecord = {
   balance: 0,
+  earnedToday: 0,
   freeUsed: 0,
   attendance: { streakDay: 0, lastDay: null },
   spunToday: false,
@@ -54,6 +55,7 @@ export async function getRewards(
 
   return {
     balance: state.balance,
+    earnedToday: state.earnedToday,
     freeEpisodesLeft: Math.max(0, REWARD_POLICY.FREE_EPISODES - state.freeUsed),
     episodeCost: REWARD_POLICY.EPISODE_COST,
     attendance: {
