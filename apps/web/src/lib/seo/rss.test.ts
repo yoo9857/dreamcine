@@ -34,6 +34,8 @@ function text(document: Document, selector: string): string | null | undefined {
 beforeEach(() => {
   vi.stubEnv('APP_URL', 'https://dreamfixo.com/')
   vi.stubEnv('CDN_BASE_URL', 'https://dreamfixo.com')
+  // 전체 검사에서는 이 값이 따로 있고, 주소를 만들 때 먼저 쓰인다.
+  vi.stubEnv('NEXT_PUBLIC_CDN_BASE_URL', 'https://dreamfixo.com')
   queries.listRssEpisodes.mockReset().mockResolvedValue([episode])
 })
 afterEach(() => vi.unstubAllEnvs())

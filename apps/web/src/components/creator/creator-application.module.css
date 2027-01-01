@@ -952,7 +952,8 @@
     padding: 48px var(--x) 32px;
   }
   .landingMark {
-    font-size: clamp(48px, min(15.6vw, 20vh), 118px);
+    /* 글자 폭이 넓은 기기 글꼴에서도 DREAMFIXO 가 한 줄에 들어가는 크기 */
+    font-size: clamp(40px, min(14vw, 20vh), 118px);
   }
   .guide {
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
