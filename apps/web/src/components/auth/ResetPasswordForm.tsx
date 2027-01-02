@@ -1,8 +1,7 @@
 'use client'
 
 import { ResetPasswordSchema, type ResetPasswordInput } from '@aidream/core'
-import { Button, EmptyState, Input, Stack } from '@aidream/ui'
-import { ShieldCheck } from 'lucide-react'
+import { Button, Input, Stack } from '@aidream/ui'
 import Link from 'next/link'
 import React, { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
@@ -10,6 +9,7 @@ import { useForm } from 'react-hook-form'
 import { readApiError, staticMessageFor } from '@/src/lib/error-messages'
 import { zodResolver } from '@/src/lib/zod-resolver'
 
+import { AuthNotice } from './AuthNotice'
 import { useFormReady } from './early-input'
 
 export function ResetPasswordForm({
@@ -55,22 +55,20 @@ export function ResetPasswordForm({
 
   if (complete) {
     return (
-      <EmptyState
-        icon={<ShieldCheck aria-hidden="true" className="size-8" />}
+      <AuthNotice
         title={english ? 'Password updated' : '비밀번호가 변경되었습니다'}
         description={
           english
             ? 'Your existing sessions have been signed out for security.'
             : '보안을 위해 기존 로그인 세션은 모두 종료되었습니다.'
         }
-        action={
-          <Button asChild>
-            <Link href={english ? '/login?lang=en' : '/login'}>
-              {english ? 'Sign in' : '로그인하기'}
-            </Link>
-          </Button>
-        }
-      />
+      >
+        <Button asChild size="lg" fullWidth className="ilog-login-submit">
+          <Link href={english ? '/login?lang=en' : '/login'}>
+            {english ? 'Sign in' : '로그인하기'}
+          </Link>
+        </Button>
+      </AuthNotice>
     )
   }
 

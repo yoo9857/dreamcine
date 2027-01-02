@@ -92,9 +92,11 @@ describe('VerifyStatus', () => {
 
     render(<VerifyStatus />)
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: '인증 메일 다시 받기' }),
-    )
+    expect(
+      await screen.findByRole('heading', {
+        name: '인증 링크가 만료되었습니다',
+      }),
+    ).toBeTruthy()
     fireEvent.change(screen.getByLabelText('이메일 주소'), {
       target: { value: 'viewer@mail.dreamfixo.com' },
     })

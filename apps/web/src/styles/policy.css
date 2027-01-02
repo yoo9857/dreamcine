@@ -113,21 +113,6 @@
   padding-top: 24px;
 }
 
-/* 수신거부 화면의 확인 버튼. */
-.policy-page button {
-  min-height: 48px;
-  margin: 24px 0 16px;
-  padding: 0 22px;
-  border-radius: 10px;
-  color: var(--color-bg);
-  background: var(--color-fg);
-  font-weight: 700;
-}
-
-.policy-page button:disabled {
-  opacity: 0.5;
-}
-
 /* 손가락으로 누를 수 있는 높이. */
 .policy-page footer a {
   display: inline-flex;
@@ -159,4 +144,57 @@
   color: #ff8585;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* 약관 위의 로고. 밝은 바탕에서는 어두운 글자 로고를 쓴다. */
+.policy-bar {
+  display: flex;
+  width: min(100% - 40px, 920px);
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-inline: auto;
+}
+
+.policy-bar a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-fg-secondary);
+  font-size: 14px;
+}
+
+.policy-bar a:hover {
+  color: var(--color-fg);
+}
+
+.policy-bar img {
+  width: 150px;
+  height: auto;
+}
+
+.policy-bar + .policy-page {
+  padding-top: 40px;
+}
+
+.policy-bar .policy-logo-ink {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .policy-logo-white {
+    display: none;
+  }
+  :root:not([data-theme='dark']) .policy-logo-ink {
+    display: block;
+  }
+}
+
+[data-theme='light'] .policy-logo-white {
+  display: none;
+}
+
+[data-theme='light'] .policy-logo-ink {
+  display: block;
 }

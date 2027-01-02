@@ -68,6 +68,8 @@ export function VerificationResendForm({
               : '가입할 때 사용한 실제 이메일 주소를 입력해 주세요.'
           }
           type="email"
+          size="lg"
+          className="ilog-login-input"
           autoComplete="email"
           placeholder="name@domain.com"
           {...(errors.email?.message === undefined
@@ -80,7 +82,13 @@ export function VerificationResendForm({
             {failure}
           </p>
         )}
-        <Button type="submit" loading={isSubmitting} fullWidth>
+        <Button
+          type="submit"
+          size="lg"
+          loading={isSubmitting}
+          fullWidth
+          className="ilog-login-submit"
+        >
           {english ? 'Send a new verification link' : '새 인증 링크 보내기'}
         </Button>
       </Stack>

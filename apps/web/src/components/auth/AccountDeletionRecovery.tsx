@@ -1,11 +1,13 @@
 'use client'
 
-import { Button, EmptyState, Stack } from '@aidream/ui'
+import { Button, Stack } from '@aidream/ui'
 import { RotateCcw, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
 
 import { readApiError, staticMessageFor } from '@/src/lib/error-messages'
+
+import { AuthNotice } from './AuthNotice'
 
 export function AccountDeletionRecovery({
   english,
@@ -50,28 +52,22 @@ export function AccountDeletionRecovery({
 
   if (restored) {
     return (
-      <div className="ilog-verify-card" aria-live="polite">
-        <EmptyState
-          icon={<ShieldCheck aria-hidden="true" className="size-8" />}
-          title={english ? 'Account restored' : '계정이 복구되었습니다'}
-          description={
-            english
-              ? 'Your profile and works are visible again. Sign in to continue.'
-              : '프로필과 작품이 다시 공개되었습니다. 계속하려면 새로 로그인해 주세요.'
-          }
-          action={
-            <Button asChild>
-              <Link
-                href={
-                  english ? '/login?lang=en&restored=1' : '/login?restored=1'
-                }
-              >
-                {english ? 'Sign in' : '로그인하기'}
-              </Link>
-            </Button>
-          }
-        />
-      </div>
+      <AuthNotice
+        title={english ? 'Account restored' : '계정이 복구되었습니다'}
+        description={
+          english
+            ? 'Your profile and works are visible again. Sign in to continue.'
+            : '프로필과 작품이 다시 공개되었습니다. 계속하려면 새로 로그인해 주세요.'
+        }
+      >
+        <Button asChild size="lg" fullWidth className="ilog-login-submit">
+          <Link
+            href={english ? '/login?lang=en&restored=1' : '/login?restored=1'}
+          >
+            {english ? 'Sign in' : '로그인하기'}
+          </Link>
+        </Button>
+      </AuthNotice>
     )
   }
 

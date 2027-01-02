@@ -27,7 +27,12 @@ export const metadata: Metadata = {
 export default async function SearchPage(): Promise<ReactNode> {
   const session = await getServerSession()
   return (
-    <div className="discovery-home search-page" id="discovery-top">
+    // 이 화면은 늘 어둡다. 기기가 밝은 모드여도 카드와 자리표시가 어두운 색을 쓴다.
+    <div
+      className="discovery-home search-page"
+      id="discovery-top"
+      data-theme="dark"
+    >
       <SearchResults user={session?.user ?? null} />
       <DiscoveryFooter handle={session?.user.handle ?? null} />
     </div>

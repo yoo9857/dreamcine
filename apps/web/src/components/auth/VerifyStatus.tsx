@@ -1,7 +1,6 @@
 'use client'
 
-import { Button, EmptyState, ErrorState, Spinner, Stack } from '@aidream/ui'
-import { MailCheck } from 'lucide-react'
+import { Button, Spinner } from '@aidream/ui'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import React, { useEffect, useState, type ReactNode } from 'react'
@@ -9,6 +8,7 @@ import React, { useEffect, useState, type ReactNode } from 'react'
 import { readApiError, staticMessageFor } from '@/src/lib/error-messages'
 import { messages } from '@/src/lib/messages'
 
+import { AuthNotice } from './AuthNotice'
 import { VerificationResendForm } from './VerificationResendForm'
 
 type VerifyState = 'checking' | 'success' | 'expired' | 'error'
@@ -102,7 +102,6 @@ export function VerifyStatus(): ReactNode {
     message: null,
     userId: null,
   })
-  const [showResend, setShowResend] = useState(false)
 
   useEffect(() => {
     if (token === null || token === '') {
@@ -171,70 +170,73 @@ export function VerifyStatus(): ReactNode {
     }
   }, [homeHref, loginHref, outcome.state, outcome.userId, router])
 
+  const english = locale === 'en'
+
   if (outcome.state === 'checking') {
     return (
-      <div className="ilog-verify-card" role="status" aria-live="polite">
-        <Stack gap={4} align="center">
-          <Spinner size="lg" label={text.auth.verifyChecking} />
-          <p
-            data-testid="verify-checking"
-            className="text-sm text-fg-secondary"
-          >
-            {text.auth.verifyChecking}
-          </p>
-        </Stack>
-      </div>
+      <p
+        className="ilog-login-google-wait"
+        role="status"
+        data-testid="verify-checking"
+      >
+        <Spinner /> {text.auth.verifyChecking}
+      </p>
     )
   }
 
   if (outcome.state === 'success') {
     return (
-      <div className="ilog-verify-card" aria-live="polite">
-        <EmptyState
-          icon={<MailCheck aria-hidden="true" className="size-8" />}
-          title={text.auth.verifySuccessTitle}
-          description={
-            locale === 'en'
-              ? 'Verification is complete. Taking you there…'
-              : '이메일 인증이 완료되었습니다. 잠시 후 이동합니다…'
-          }
-          action={
-            <Button asChild>
-              <Link href={loginHref} data-testid="verify-success">
-                {locale === 'en' ? 'Continue now' : '지금 이동하기'}
-              </Link>
-            </Button>
-          }
-        />
-      </div>
+      <AuthNotice
+        title={text.auth.verifySuccessTitle}
+        description={
+          english
+            ? 'Verification is complete. Taking you there…'
+            : '이메일 인증이 완료되었습니다. 잠시 후 이동합니다…'
+        }
+      >
+        <Button asChild size="lg" fullWidth className="ilog-login-submit">
+          <Link href={loginHref} data-testid="verify-success">
+            {english ? 'Continue now' : '지금 이동하기'}
+          </Link>
+        </Button>
+      </AuthNotice>
+    )
+  }
+
+  if (outcome.state === 'expired') {
+    return (
+      <AuthNotice
+        alert
+        testId="verify-error"
+        title={text.auth.verifyExpiredTitle}
+        description={
+          english
+            ? 'Enter your email and we will send a new link.'
+            : '이메일 주소를 입력하면 새 링크를 보내 드립니다.'
+        }
+      >
+        <VerificationResendForm locale={locale} />
+      </AuthNotice>
     )
   }
 
   return (
-    <div className="ilog-verify-card" data-testid="verify-error">
-      <ErrorState
-        title={
-          outcome.state === 'expired'
-            ? text.auth.verifyExpiredTitle
-            : text.auth.verifyFailedTitle
-        }
-        description={outcome.message ?? staticMessageFor('E_INTERNAL')}
-        retryLabel={
-          outcome.state === 'expired'
-            ? text.auth.resendVerification
-            : locale === 'en'
-              ? 'Try again'
-              : '다시 확인하기'
-        }
-        onRetry={() => {
-          if (outcome.state === 'expired') {
-            setShowResend(true)
-            return
-          }
+    <AuthNotice
+      alert
+      testId="verify-error"
+      title={text.auth.verifyFailedTitle}
+      description={outcome.message ?? staticMessageFor('E_INTERNAL')}
+    >
+      <Button
+        size="lg"
+        fullWidth
+        className="ilog-login-submit"
+        onClick={() => {
           window.location.reload()
         }}
-      />
-      {showResend ? <VerificationResendForm locale={locale} /> : null}
-    </div>
+      >
+        {english ? 'Try again' : '다시 확인하기'}
+      </Button>
+    </AuthNotice>
   )
 }

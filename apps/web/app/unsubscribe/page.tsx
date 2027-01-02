@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { MarketingUnsubscribeForm } from '@/src/components/auth/MarketingUnsubscribeForm'
@@ -15,12 +14,5 @@ export default async function UnsubscribePage({
   readonly searchParams: Promise<{ token?: string }>
 }): Promise<ReactNode> {
   const { token = '' } = await searchParams
-  return (
-    <main className="policy-page">
-      <MarketingUnsubscribeForm token={token} />
-      <footer>
-        <Link href="/">드림픽소 홈으로</Link>
-      </footer>
-    </main>
-  )
+  return <MarketingUnsubscribeForm token={token} />
 }

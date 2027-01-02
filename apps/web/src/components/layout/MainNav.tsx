@@ -28,7 +28,7 @@ export function MainNav({
           className="aidream-rail-brand"
           aria-label="드림픽소 홈"
         >
-          <LeftBrandLogo />
+          <LeftBrandLogo variant="mark" />
         </Link>
         {pending ? (
           <div className="aidream-nav-skeleton" aria-hidden="true">

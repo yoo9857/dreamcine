@@ -3,8 +3,27 @@ import type { ReactNode } from 'react'
 import { getServerSession } from '@/src/auth/server-session'
 import { FeedList } from '@/src/components/feed/FeedList'
 import type { Metadata } from 'next'
+import {
+  ShelfEmpty,
+  ShelfGrid,
+  ShelfPage,
+} from '@/src/components/shelf/ShelfPage'
+import { ShelfPicks } from '@/src/components/shelf/ShelfPicks'
+import { getFeed } from '@/src/services/feed/get-feed'
 import { getTagFeed } from '@/src/services/feed/search'
 import { absoluteUrlOrNull } from '@/src/lib/site-url'
+
+/**
+ * 주소의 태그를 사람이 읽는 글자로 되돌린다. 한글 태그는 주소에 `%EB…` 로
+ * 들어오므로, 되돌리지 않으면 제목이 깨지고 작품도 찾지 못한다.
+ */
+function readTag(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
 
 /**
  * 태그 피드.
@@ -18,8 +37,7 @@ export async function generateMetadata({
 }: {
   readonly params: Promise<{ tag: string }>
 }): Promise<Metadata> {
-  const { tag } = await params
-  const decoded = decodeURIComponent(tag)
+  const decoded = readTag((await params).tag)
   const canonical = absoluteUrlOrNull(`/tags/${encodeURIComponent(decoded)}`)
   return {
     title: `#${decoded}`,
@@ -42,18 +60,39 @@ export default async function TagPage({
 }: {
   readonly params: Promise<{ tag: string }>
 }): Promise<ReactNode> {
-  const { tag } = await params
+  const tag = readTag((await params).tag)
   const session = await getServerSession()
   const page = await getTagFeed(tag, { limit: 20 }, session)
+  const picks =
+    page.items.length === 0
+      ? (await getFeed({ type: 'popular', limit: 8 }, session)).items
+      : []
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold text-fg">#{tag}</h1>
-      <FeedList
-        type="latest"
-        initialItems={page.items}
-        initialCursor={page.nextCursor}
-        endpoint={`/api/tags/${encodeURIComponent(tag)}/episodes?limit=20`}
-      />
-    </div>
+    <ShelfPage
+      user={session?.user ?? null}
+      title={`#${tag}`}
+      description="이 태그가 붙은 작품입니다."
+    >
+      {page.items.length === 0 ? (
+        <>
+          <ShelfEmpty
+            title="이 태그가 붙은 작품이 아직 없습니다"
+            description="다른 작품에서 새로운 이야기를 찾아보세요."
+            href="/works"
+            action="작품 둘러보기"
+          />
+          <ShelfPicks title="지금 많이 보는 작품" items={picks} />
+        </>
+      ) : (
+        <ShelfGrid>
+          <FeedList
+            type="latest"
+            initialItems={page.items}
+            initialCursor={page.nextCursor}
+            endpoint={`/api/tags/${encodeURIComponent(tag)}/episodes?limit=20`}
+          />
+        </ShelfGrid>
+      )}
+    </ShelfPage>
   )
 }

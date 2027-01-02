@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { Suspense, type ReactNode } from 'react'
 
 import { AuthRecoveryShell } from '@/src/components/auth/AuthRecoveryShell'
@@ -11,6 +12,11 @@ import { VerifyStatus } from '@/src/components/auth/VerifyStatus'
  */
 export const dynamic = 'force-dynamic'
 
+export const metadata: Metadata = {
+  title: '이메일 인증',
+  robots: { index: false, follow: false },
+}
+
 export default async function VerifyPage({
   searchParams,
 }: {
@@ -22,10 +28,9 @@ export default async function VerifyPage({
       {/* useSearchParams 를 쓰는 컴포넌트는 Suspense 경계가 필요하다. */}
       <Suspense
         fallback={
-          <div className="ilog-verify-card" role="status" aria-live="polite">
-            <div className="ilog-verify-loader" aria-hidden="true" />
-            <p>{english ? 'Checking verification…' : '인증 확인 중…'}</p>
-          </div>
+          <p className="ilog-login-google-wait" role="status">
+            {english ? 'Checking verification…' : '인증을 확인하고 있습니다'}
+          </p>
         }
       >
         <VerifyStatus />

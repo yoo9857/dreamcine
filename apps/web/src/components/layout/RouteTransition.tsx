@@ -19,13 +19,16 @@ export function RouteTransition({
   const isCreatorsGallery =
     pathname === '/creators' || pathname.startsWith('/creators/')
   const isWatchExperience = pathname.startsWith('/watch/')
-  // 메시지함·공지사항·이벤트는 작가 페이지와 같은 틀을 쓴다. 상단 바가 로그인 버튼을
+  // 메시지함·공지사항·이벤트·목록 화면은 작가 페이지와 같은 틀을 쓴다. 상단 바가 로그인 버튼을
   // 가지므로 떠 있는 로그인 버튼을 숨겨야 겹치지 않는다.
   const isMessages =
     pathname === '/messages' ||
     pathname.startsWith('/messages/') ||
     pathname === '/notices' ||
-    pathname === '/events'
+    pathname === '/events' ||
+    pathname === '/following' ||
+    pathname === '/notifications' ||
+    pathname.startsWith('/tags/')
 
   return (
     <div

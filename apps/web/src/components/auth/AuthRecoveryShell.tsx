@@ -17,7 +17,7 @@ export function AuthRecoveryShell({
   const verification = mode === 'verification'
   const google = mode === 'google'
   return (
-    <main className="ilog-login-page">
+    <main className="ilog-login-page" data-theme="dark">
       <header className="ilog-login-header">
         <Link href="/" className="ilog-login-brand" aria-label="Dreamfixo home">
           <LeftBrandLogo priority />

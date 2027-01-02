@@ -64,8 +64,12 @@ test('US-05 팔로우한 제작자의 피드를 무한스크롤로 탐색한다'
   })
   await expect(page.locator('article')).toHaveCount(25)
 
+  // 목록 아래에 바닥글이 있다. 마지막 작품을 누르는 순간의 위치를 잰다.
+  const last = page.locator('article a').last()
+  await last.scrollIntoViewIfNeeded()
   const scrollBefore = await page.evaluate(() => window.scrollY)
-  await page.locator('article a').last().click()
+  expect(scrollBefore).toBeGreaterThan(200)
+  await last.click()
   await expect(page).toHaveURL(/\/watch\//u)
   await expect
     .poll(async () => {

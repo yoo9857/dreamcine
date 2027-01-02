@@ -15,6 +15,8 @@ import type { ReactNode } from 'react'
 
 import { getServerSession } from '@/src/auth/server-session'
 import { AgeGate } from '@/src/components/AgeGate'
+import { NoticeScreen } from '@/src/components/layout/NoticeScreen'
+import { PreparingNotice } from '@/src/components/watch/PreparingNotice'
 import { CommentThread } from '@/src/components/comment/CommentThread'
 import { DiscoveryTopbar } from '@/src/components/discovery/DiscoveryTopbar'
 import { WatchPlayer } from '@/src/components/player/WatchPlayer'
@@ -367,33 +369,28 @@ export default async function WatchPage(
       )
     }
     if (error instanceof AppError && error.code === 'E_ASSET_NOT_READY')
-      return (
-        <main className="mx-auto max-w-lg p-6">
-          <h1 className="text-xl font-bold">영상을 변환하고 있습니다</h1>
-          <p>잠시 후 페이지를 새로고침해 주세요.</p>
-        </main>
-      )
+      return <PreparingNotice />
     if (error instanceof AppError && error.code === 'E_EPISODE_NOT_PUBLISHED') {
       return (
-        <main className="watch-availability-notice">
-          <span>NOT PUBLISHED</span>
-          <h1>아직 공개되지 않은 영상입니다</h1>
-          <p>
-            영상은 등록되어 있지만 현재 초안·예약·숨김 상태입니다. 제작자가
-            공개하면 이 주소에서 바로 시청할 수 있습니다.
-          </p>
-          <div>
-            <Link href="/">홈으로 이동</Link>
-            {session === null ? (
-              <Link
-                href={`/login?next=${encodeURIComponent(`/watch/${episodeId}`)}`}
-                className="secondary"
-              >
-                제작자 계정으로 로그인
-              </Link>
-            ) : null}
-          </div>
-        </main>
+        <NoticeScreen
+          inShell
+          title="아직 공개되지 않은 영상입니다"
+          description="작가가 공개하면 이 주소에서 바로 볼 수 있습니다."
+          actions={
+            <>
+              <Link href="/works">다른 작품 보기</Link>
+              {session === null ? (
+                <Link
+                  href={`/login?next=${encodeURIComponent(`/watch/${episodeId}`)}`}
+                >
+                  작가 로그인
+                </Link>
+              ) : (
+                <Link href="/">홈으로</Link>
+              )}
+            </>
+          }
+        />
       )
     }
     notFound()

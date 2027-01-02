@@ -59,7 +59,6 @@ export interface Messages {
     readonly verifySuccessBody: string
     readonly verifyExpiredTitle: string
     readonly verifyFailedTitle: string
-    readonly resendVerification: string
     readonly toLogin: string
     readonly toSignup: string
     readonly hasAccount: string
@@ -136,7 +135,6 @@ const KO: Messages = {
     verifySuccessBody: '이제 로그인할 수 있습니다.',
     verifyExpiredTitle: '인증 링크가 만료되었습니다',
     verifyFailedTitle: '인증하지 못했습니다',
-    resendVerification: '인증 메일 다시 받기',
     toLogin: '로그인으로 이동',
     toSignup: '회원가입',
     hasAccount: '이미 계정이 있으신가요?',

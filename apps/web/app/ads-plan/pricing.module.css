@@ -52,7 +52,7 @@
 
 .logo :global(.brand-left-logo),
 .footerLogo :global(.brand-left-logo) {
-  width: 46px;
+  width: 168px;
   height: auto;
   object-fit: contain;
 }
@@ -1156,7 +1156,7 @@
 }
 
 .footerLogo :global(.brand-left-logo) {
-  width: 36px;
+  width: 132px;
   opacity: 0.78;
 }
 
@@ -1223,7 +1223,7 @@
     height: 72px;
   }
   .logo :global(.brand-left-logo) {
-    width: 40px;
+    width: 126px;
   }
   .loginLink {
     display: none;

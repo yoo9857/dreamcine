@@ -76,6 +76,10 @@
   line-height: 1;
   white-space: nowrap;
 }
+.admin-brand-mark img {
+  width: 62%;
+  height: auto;
+}
 .admin-brand-copy strong {
   font-size: 18px;
   letter-spacing: -0.04em;
@@ -4893,4 +4897,59 @@ body:has(.admin-shell) .aidream-theme-control {
   color: var(--color-danger);
   font-size: 14px;
   font-weight: 700;
+}
+
+/* 점검 결과와 조치 이력. 표 아래에 두는 보조 정보다. */
+.admin-side-note {
+  margin-top: 18px;
+}
+.admin-side-note h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.admin-side-note > p {
+  margin: 6px 0 0;
+  color: #767a83;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.admin-side-note dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+  margin: 16px 0 0;
+}
+.admin-side-note dl > div {
+  padding: 14px 16px;
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+}
+.admin-side-note dt {
+  color: #767a83;
+  font-size: 12px;
+}
+.admin-side-note dd {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.admin-side-note dd[data-alert='true'] {
+  color: #d3222f;
+}
+.admin-side-note ul {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-side-note li {
+  padding: 11px 0;
+  border-top: 1px solid var(--admin-line);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }

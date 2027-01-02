@@ -4,14 +4,15 @@ import {
   RequestPasswordResetSchema,
   type RequestPasswordResetInput,
 } from '@aidream/core'
-import { Button, EmptyState, Input, Stack } from '@aidream/ui'
-import { MailCheck } from 'lucide-react'
+import { Button, Input, Stack } from '@aidream/ui'
 import Link from 'next/link'
 import React, { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { readApiError, staticMessageFor } from '@/src/lib/error-messages'
 import { zodResolver } from '@/src/lib/zod-resolver'
+
+import { AuthNotice } from './AuthNotice'
 
 export function ForgotPasswordForm({
   locale = 'ko',
@@ -47,22 +48,21 @@ export function ForgotPasswordForm({
 
   if (sent) {
     return (
-      <EmptyState
-        icon={<MailCheck aria-hidden="true" className="size-8" />}
+      <AuthNotice
         title={english ? 'Check your inbox' : '메일함을 확인해 주세요'}
         description={
           english
             ? 'If the account exists, we sent a password reset link. Also check your spam folder.'
             : '가입된 계정이라면 비밀번호 재설정 링크를 보냈습니다. 스팸함도 함께 확인해 주세요.'
         }
-        action={
-          <Button variant="secondary" asChild>
-            <Link href={english ? '/login?lang=en' : '/login'}>
-              {english ? 'Back to sign in' : '로그인으로 돌아가기'}
-            </Link>
-          </Button>
-        }
-      />
+      >
+        <Link
+          href={english ? '/login?lang=en' : '/login'}
+          className="ilog-login-signup-link"
+        >
+          {english ? 'Back to sign in' : '로그인으로 돌아가기'}
+        </Link>
+      </AuthNotice>
     )
   }
 

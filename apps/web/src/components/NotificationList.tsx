@@ -1,99 +1,188 @@
 'use client'
 
-import type { Notification } from '@aidream/core'
-import { Button } from '@aidream/ui'
+import {
+  NotifType,
+  NotificationPayloadSchema,
+  type Notification,
+} from '@aidream/core'
+import {
+  Bell,
+  Captions,
+  CircleAlert,
+  Clapperboard,
+  Heart,
+  MessageCircle,
+  ShieldCheck,
+  UserPlus,
+  type LucideIcon,
+} from 'lucide-react'
+import Link from 'next/link'
 import React, { type ReactNode, useState } from 'react'
+import { z } from 'zod'
 
+import { listTime } from '@/src/components/messages/format-time'
 import { koMessages } from '@/src/lib/messages/ko'
-import { moderationNotificationLabel } from './moderation/notification-label'
+
+import styles from './notification-list.module.css'
+import { notificationHref, notificationLabel } from './notification-view'
 
 const MESSAGES = koMessages().social
 
-const LABELS: Readonly<Record<Notification['type'], string>> = {
-  NEW_FOLLOWER: '새 팔로워가 생겼습니다.',
-  NEW_LIKE: '에피소드에 새 좋아요가 있습니다.',
-  NEW_COMMENT: '에피소드에 새 댓글이 있습니다.',
-  NEW_EPISODE: '팔로우한 크리에이터가 새 에피소드를 공개했습니다.',
-  TRANSCODE_DONE: '영상 변환이 완료되었습니다.',
-  TRANSCODE_FAILED:
-    '영상 변환에 실패했습니다. 스튜디오에서 다시 시도해 주세요.',
-  PUBLISH_FAILED:
-    '에피소드 공개에 실패했습니다. 스튜디오에서 상태를 확인해 주세요.',
-  MODERATION: '콘텐츠 심사 결과가 도착했습니다.',
-  SUBTITLE_DONE: '한국어 자막이 완성되었습니다. 문장을 확인해 보세요.',
-  SUBTITLE_FAILED: '자막을 만들지 못했습니다. 스튜디오에서 다시 시도해 주세요.',
+const ICONS: Readonly<Record<Notification['type'], LucideIcon>> = {
+  NEW_FOLLOWER: UserPlus,
+  NEW_LIKE: Heart,
+  NEW_COMMENT: MessageCircle,
+  NEW_EPISODE: Clapperboard,
+  TRANSCODE_DONE: Clapperboard,
+  TRANSCODE_FAILED: CircleAlert,
+  PUBLISH_FAILED: CircleAlert,
+  MODERATION: ShieldCheck,
+  SUBTITLE_DONE: Captions,
+  SUBTITLE_FAILED: CircleAlert,
 }
+
+const PageSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      userId: z.string(),
+      type: z.enum(NotifType),
+      payload: NotificationPayloadSchema,
+      readAt: z.coerce.date().nullable(),
+      createdAt: z.coerce.date(),
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+})
 
 export function NotificationList({
   initialItems,
+  initialCursor = null,
 }: {
   readonly initialItems: readonly Notification[]
+  readonly initialCursor?: string | null
 }): ReactNode {
   const [items, setItems] = useState(initialItems)
+  const [cursor, setCursor] = useState(initialCursor)
+  const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
   const unreadIds = items
     .filter((item) => item.readAt === null)
     .map((item) => item.id)
 
-  async function markAllRead(): Promise<void> {
-    if (unreadIds.length === 0) return
+  async function markRead(ids: readonly string[]): Promise<void> {
+    if (ids.length === 0) return
+    const sent = ids.slice(0, 100)
     const response = await fetch('/api/notifications/read', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ids: unreadIds.slice(0, 100) }),
-    })
-    if (!response.ok) return
+      // 알림을 눌러 다른 화면으로 넘어가도 읽음 표시가 끊기지 않게 한다.
+      keepalive: true,
+      body: JSON.stringify({ ids: sent }),
+    }).catch(() => null)
+    if (!response?.ok) return
     const readAt = new Date()
-    setItems(
-      items.map((item) =>
-        unreadIds.includes(item.id) ? { ...item, readAt } : item,
+    setItems((current) =>
+      current.map((item) =>
+        sent.includes(item.id) && item.readAt === null
+          ? { ...item, readAt }
+          : item,
       ),
     )
   }
 
+  async function loadMore(): Promise<void> {
+    if (cursor === null || loading) return
+    setLoading(true)
+    setFailed(false)
+    try {
+      const response = await fetch(
+        `/api/notifications?limit=20&cursor=${encodeURIComponent(cursor)}`,
+        { cache: 'no-store', credentials: 'same-origin' },
+      )
+      if (!response.ok)
+        throw new Error(`notifications: ${String(response.status)}`)
+      const page = PageSchema.parse(await response.json())
+      setItems((current) => {
+        const seen = new Set(current.map((item) => item.id))
+        return [...current, ...page.items.filter((item) => !seen.has(item.id))]
+      })
+      setCursor(page.nextCursor)
+    } catch {
+      setFailed(true)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   if (items.length === 0)
     return (
-      <p className="py-12 text-center text-fg-muted">
-        {MESSAGES.notificationEmpty}
-      </p>
+      <div className={styles.empty}>
+        <Bell aria-hidden="true" />
+        <strong>{MESSAGES.notificationEmpty}</strong>
+        <p>팔로우한 작가의 새 작품과 내 작품의 반응을 알려 드립니다.</p>
+      </div>
     )
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <Button
-          variant="secondary"
-          size="sm"
+    <section className={styles.list} aria-label="알림 목록">
+      <div className={styles.tools}>
+        <p>읽지 않은 알림 {unreadIds.length}개</p>
+        <button
+          type="button"
           disabled={unreadIds.length === 0}
-          onClick={() => void markAllRead()}
+          onClick={() => void markRead(unreadIds)}
         >
           {MESSAGES.markAllRead}
-        </Button>
+        </button>
       </div>
-      <ol className="flex flex-col gap-2">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className="rounded-lg border border-border bg-bg-elevated p-4"
-          >
-            <p
-              className={
-                item.readAt === null
-                  ? 'font-semibold text-fg'
-                  : 'text-fg-secondary'
-              }
-            >
-              {item.type === 'MODERATION'
-                ? moderationNotificationLabel(item.payload)
-                : LABELS[item.type]}
-            </p>
-            <time
-              className="text-xs text-fg-muted"
-              dateTime={item.createdAt.toISOString()}
-            >
-              {item.createdAt.toLocaleString('ko-KR')}
-            </time>
-          </li>
-        ))}
+      <ol>
+        {items.map((item) => {
+          const Icon = ICONS[item.type]
+          const href = notificationHref(item)
+          const unread = item.readAt === null
+          const body = (
+            <>
+              <i
+                className={item.type.endsWith('_FAILED') ? styles.alert : ''}
+                aria-hidden="true"
+              >
+                <Icon />
+              </i>
+              <span>
+                <b>{notificationLabel(item)}</b>
+                <time dateTime={item.createdAt.toISOString()}>
+                  {listTime(item.createdAt.toISOString())}
+                </time>
+              </span>
+              {unread ? <em aria-label="읽지 않음" role="img" /> : null}
+            </>
+          )
+          return (
+            <li key={item.id} className={unread ? styles.unread : ''}>
+              {href !== null ? (
+                <Link href={href} onClick={() => void markRead([item.id])}>
+                  {body}
+                </Link>
+              ) : (
+                <div>{body}</div>
+              )}
+            </li>
+          )
+        })}
       </ol>
+      {cursor === null ? null : (
+        <div className={styles.more}>
+          {failed ? <p role="alert">알림을 더 불러오지 못했습니다.</p> : null}
+          <button
+            type="button"
+            disabled={loading}
+            aria-busy={loading}
+            onClick={() => void loadMore()}
+          >
+            {loading ? '불러오는 중' : '지난 알림 더 보기'}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

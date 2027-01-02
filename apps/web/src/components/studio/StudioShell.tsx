@@ -44,7 +44,7 @@ export function StudioShell({
             href={creator ? '/studio' : '/upload'}
             aria-label="드림픽소 스튜디오 홈"
           >
-            <LeftBrandLogo priority />
+            <LeftBrandLogo variant="mark" priority />
           </Link>
           <span>스튜디오</span>
         </div>
@@ -85,7 +85,7 @@ export function StudioShell({
             className="studio-topbar-brand"
             aria-label="드림픽소 홈"
           >
-            <LeftBrandLogo />
+            <LeftBrandLogo variant="mark" />
           </Link>
           {uploading ? (
             creator ? (

@@ -21,6 +21,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -98,7 +99,15 @@ export function AdminShell({
             href={adminHref(isAdmin ? '/admin' : '/admin/reports')}
             aria-label="드림픽소 관리자 홈"
           >
-            <span className="admin-brand-mark">i</span>
+            <span className="admin-brand-mark">
+              <Image
+                src="/brand/dreamfixo-mark.svg"
+                alt=""
+                width={220}
+                height={192}
+                unoptimized
+              />
+            </span>
             <span className="admin-brand-copy">
               <strong>Dreamfixo</strong>
               <small>CONTROL ROOM</small>

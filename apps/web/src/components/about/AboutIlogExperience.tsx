@@ -377,7 +377,7 @@ export function AboutIlogExperience() {
 
         <footer className={styles.footer}>
           <Link href="/" aria-label="드림픽소 홈">
-            <LeftBrandLogo />
+            <LeftBrandLogo variant="ink" />
           </Link>
           <p>© 2026 DREAMFIXO. STORIES NEED PEOPLE.</p>
           <div>

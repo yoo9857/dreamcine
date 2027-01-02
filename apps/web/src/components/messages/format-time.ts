@@ -2,9 +2,10 @@
 
 const ZONE = 'Asia/Seoul'
 
-const TIME = new Intl.DateTimeFormat('ko-KR', {
-  hour: 'numeric',
+const CLOCK = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
   timeZone: ZONE,
 })
 const MONTH_DAY = new Intl.DateTimeFormat('ko-KR', {
@@ -26,6 +27,16 @@ const DAY_KEY = new Intl.DateTimeFormat('en-CA', {
   timeZone: ZONE,
 })
 
+/**
+ * 오전·오후를 직접 쓴다. 같은 ko-KR 이라도 Node 는 `AM 9:54`, 브라우저는
+ * `오전 9:54` 를 내어 서버가 그린 글자와 어긋난다.
+ */
+function clock(date: Date): string {
+  const [hour = '0', minute = '00'] = CLOCK.format(date).split(':')
+  const value = Number(hour)
+  return `${value < 12 ? '오전' : '오후'} ${String(value % 12 === 0 ? 12 : value % 12)}:${minute}`
+}
+
 export function dayKey(iso: string): string {
   return DAY_KEY.format(new Date(iso))
 }
@@ -35,7 +46,7 @@ export function listTime(iso: string, now: Date = new Date()): string {
   const date = new Date(iso)
   const today = DAY_KEY.format(now)
   const key = DAY_KEY.format(date)
-  if (key === today) return TIME.format(date)
+  if (key === today) return clock(date)
   const yesterday = DAY_KEY.format(new Date(now.getTime() - 86_400_000))
   if (key === yesterday) return '어제'
   if (key.slice(0, 4) === today.slice(0, 4)) return MONTH_DAY.format(date)
@@ -43,7 +54,7 @@ export function listTime(iso: string, now: Date = new Date()): string {
 }
 
 export function messageTime(iso: string): string {
-  return TIME.format(new Date(iso))
+  return clock(new Date(iso))
 }
 
 export function dayLabel(iso: string): string {

@@ -40,7 +40,7 @@
 }
 
 .ilog-login-brand img {
-  width: 50px;
+  width: 176px;
   height: auto;
   object-fit: contain;
 }
@@ -117,6 +117,26 @@
   margin: 17px 0 0;
   color: #84919b;
   font-size: 14px;
+}
+
+/* 결과 안내(인증, 재설정 완료). 문장이라 한 단어 제목보다 작게 쓴다. */
+.ilog-auth-notice {
+  display: grid;
+  gap: 28px;
+}
+
+.ilog-auth-notice .ilog-login-form-heading h1 {
+  font-size: clamp(30px, 2.9vw, 42px);
+  line-height: 1.25;
+  letter-spacing: -0.05em;
+  word-break: keep-all;
+}
+
+.ilog-auth-notice .ilog-login-form-heading p {
+  margin-top: 12px;
+  color: #9aa5ad;
+  line-height: 1.65;
+  word-break: keep-all;
 }
 
 .ilog-login-form label {
@@ -675,7 +695,7 @@ button.ilog-signup-aside {
   }
 
   .ilog-signup-page .ilog-login-brand img {
-    width: 42px;
+    width: 152px;
   }
 
   .ilog-signup-page .ilog-login-form-panel {
@@ -718,19 +738,6 @@ button.ilog-signup-aside {
   }
 }
 
-.ilog-verify-card {
-  width: 100%;
-  max-width: 520px;
-  padding: clamp(28px, 5vw, 48px);
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 24px;
-  background:
-    radial-gradient(circle at 50% 0%, rgb(170 255 239 / 9%), transparent 48%),
-    rgb(12 16 18 / 86%);
-  box-shadow: 0 28px 80px rgb(0 0 0 / 36%);
-  text-align: center;
-}
-
 .account-recovery-note {
   display: flex;
   gap: 12px;
@@ -765,28 +772,6 @@ button.ilog-signup-aside {
   background: rgba(255, 64, 85, 0.08);
 }
 
-.ilog-verify-loader {
-  width: 42px;
-  height: 42px;
-  margin: 0 auto 18px;
-  border: 2px solid rgb(255 255 255 / 14%);
-  border-top-color: var(--color-accent, #aaffef);
-  border-radius: 999px;
-  animation: ilog-verify-spin 0.8s linear infinite;
-}
-
-@keyframes ilog-verify-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ilog-verify-loader {
-    animation-duration: 1.8s;
-  }
-}
-
 @media (max-width: 980px) {
   .ilog-login-layout {
     grid-template-columns: 1fr;
@@ -812,7 +797,7 @@ button.ilog-signup-aside {
   }
 
   .ilog-login-brand img {
-    width: 42px;
+    width: 146px;
     height: auto;
   }
 

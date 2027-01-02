@@ -1,15 +1,18 @@
 'use client'
 
 import type { AgeRating, PlaybackResponse } from '@aidream/core'
-import React, {
-  useCallback,
-  useEffect,
-  useState,
-  type ReactNode,
-  type SyntheticEvent,
-} from 'react'
+import Link from 'next/link'
+import React, { useCallback, useEffect, useState, type ReactNode } from 'react'
 
+import { NoticeScreen } from './layout/NoticeScreen'
 import { WatchPlayer } from './player/WatchPlayer'
+
+const RATINGS: Readonly<Record<AgeRating, string>> = {
+  ALL: '누구나',
+  A12: '12세 이상이',
+  A15: '15세 이상이',
+  A19: '19세 이상이',
+}
 
 export interface AgeGateProps {
   readonly episodeId: string
@@ -34,10 +37,7 @@ export function AgeGate(props: AgeGateProps): ReactNode {
     void loadPlayback().catch(() => undefined)
   }, [loadPlayback])
 
-  const submit = async (
-    event: SyntheticEvent<HTMLFormElement>,
-  ): Promise<void> => {
-    event.preventDefault()
+  const confirm = async (): Promise<void> => {
     setSubmitting(true)
     setError(null)
     try {
@@ -75,41 +75,41 @@ export function AgeGate(props: AgeGateProps): ReactNode {
     )
   }
 
+  const needsLogin = props.rating === 'A19' && !props.authenticated
   return (
-    <section
-      aria-labelledby="age-gate-title"
-      className="mx-auto max-w-lg rounded-lg border p-6"
-    >
-      <h1 id="age-gate-title" className="text-xl font-bold">
-        연령 확인이 필요합니다
-      </h1>
-      <p className="mt-2">이 영상은 {props.rating} 등급입니다.</p>
-      {props.rating === 'A19' && !props.authenticated ? (
-        <p className="mt-2">
-          19세 이상 콘텐츠는 로그인해야 확인할 수 있습니다.
-        </p>
-      ) : null}
-      <form
-        className="mt-4 grid gap-3"
-        onSubmit={(event) => {
-          void submit(event)
-        }}
-      >
-        {props.rating === 'A19' && props.authenticated ? (
-          <p className="mt-2">
-            가입 시 등록한 생년월일을 기준으로 성인 여부를 확인합니다.
-          </p>
-        ) : null}
-        {error === null ? null : <p role="alert">{error}</p>}
-        <button
-          type="submit"
-          disabled={
-            submitting || (props.rating === 'A19' && !props.authenticated)
-          }
-        >
-          {submitting ? '확인 중…' : '확인하고 재생'}
-        </button>
-      </form>
-    </section>
+    <NoticeScreen
+      inShell
+      alert={error !== null}
+      title="연령 확인이 필요합니다"
+      description={
+        error ??
+        (needsLogin
+          ? '19세 이상만 볼 수 있는 영상입니다. 로그인하면 확인할 수 있습니다.'
+          : props.rating === 'A19'
+            ? '19세 이상만 볼 수 있는 영상입니다. 가입 시 등록한 생년월일로 확인합니다.'
+            : `${RATINGS[props.rating]} 볼 수 있는 영상입니다.`)
+      }
+      actions={
+        <>
+          {needsLogin ? (
+            <Link
+              href={`/login?next=${encodeURIComponent(`/watch/${props.episodeId}`)}`}
+            >
+              로그인
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled={submitting}
+              aria-busy={submitting}
+              onClick={() => void confirm()}
+            >
+              {submitting ? '확인 중' : '확인하고 재생'}
+            </button>
+          )}
+          <Link href="/works">다른 작품 보기</Link>
+        </>
+      }
+    />
   )
 }

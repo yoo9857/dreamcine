@@ -328,11 +328,17 @@
   height: 28px;
   color: #a7b4bd;
 }
-.search-empty h2 {
-  color: white;
+/* 바깥 점선 틀 하나만 남긴다. 안쪽 카드는 테두리와 바탕을 지운다. */
+.search-empty > div {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 .search-empty p {
   color: #a7b4bd;
+}
+.search-empty p:first-child {
+  color: white;
 }
 .search-explore {
   display: inline-flex;

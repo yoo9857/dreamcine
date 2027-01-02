@@ -1,0 +1,174 @@
+.screen {
+  --notice-ground: #05060a;
+  --notice-gutter: clamp(112px, 9vw, 168px);
+  position: relative;
+  display: grid;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  padding: 32px var(--notice-gutter) 72px;
+  color: white;
+  background: var(--notice-ground);
+  isolation: isolate;
+}
+
+/* 메뉴가 있는 화면 안에서는 본문 여백과 상관없이 화면 전체를 쓴다. */
+.inShell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden auto;
+}
+
+body:has(.screen) :global(.aidream-theme-control),
+body:has(.screen) :global(.aidream-session-actions) {
+  display: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 54%;
+}
+.picture img {
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+/* 그림의 왼쪽과 아래를 바탕에 녹여 글자 자리를 만든다. */
+.picture::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    linear-gradient(90deg, var(--notice-ground), transparent 46%),
+    linear-gradient(0deg, var(--notice-ground), transparent 30%);
+}
+
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.brand img {
+  width: auto;
+  height: 29px;
+}
+
+.copy {
+  align-self: center;
+  max-width: min(620px, 42vw);
+  padding-bottom: 6vh;
+}
+.copy h1 {
+  margin: 0;
+  font-size: clamp(32px, 3.1vw, 50px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  word-break: keep-all;
+}
+.copy p {
+  margin: 16px 0 0;
+  color: rgb(255 255 255 / 76%);
+  font-size: clamp(15px, 1.2vw, 18px);
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 32px;
+}
+.actions > * {
+  display: inline-flex;
+  min-width: 116px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  color: white;
+  background: rgb(4 9 13 / 45%);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.actions > *:hover {
+  border-color: rgb(255 255 255 / 60%);
+}
+.actions > *:first-child {
+  border-color: #e11414;
+  background: #e11414;
+}
+.actions > *:first-child:hover {
+  border-color: #f02020;
+  background: #f02020;
+}
+.actions > *:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+.brand:focus-visible,
+.actions > *:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+/* 폰과 세로로 든 태블릿: 그림은 위, 글은 아래. */
+@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
+  .picture {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 82%;
+  }
+  .picture::after {
+    background:
+      linear-gradient(0deg, var(--notice-ground) 4%, transparent 52%),
+      linear-gradient(180deg, rgb(5 6 10 / 70%), transparent 20%);
+  }
+  .copy {
+    align-self: end;
+    max-width: none;
+    padding-bottom: 0;
+  }
+  .copy p {
+    margin-top: 10px;
+  }
+  .actions {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .screen {
+    --notice-gutter: 20px;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .brand img {
+    height: 24px;
+  }
+  .copy h1 {
+    font-size: clamp(25px, 7.3vw, 36px);
+  }
+  /* 오른쪽 아래의 상담 단추와 겹치지 않게 한다. */
+  .copy p {
+    max-width: calc(100% - 72px);
+  }
+  .actions > * {
+    min-width: 104px;
+    padding: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions > * {
+    transition: none;
+  }
+}
